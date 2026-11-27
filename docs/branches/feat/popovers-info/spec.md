@@ -5,7 +5,7 @@
 - **Título:** Un solo popover de información, anclado al dato
 - **Autor:** agente B5 (Claude Code)
 - **Fecha:** 2026-11-27
-- **Estado:** pendiente (sin aprobar)
+- **Estado:** en curso (aprobada el 2026-11-27; el código espera a B1 en `develop`)
 
 ## 2. Objetivo
 Un único componente `InfoPopover` para toda la información explicativa: anclado al dato, flotando por encima sin mover la página, con animación de entrada y de salida, usable con teclado y en el móvil. Sustituye a los dos actuales.
@@ -47,7 +47,7 @@ Los demás `title=` de `src/` son props de React (`EmptyState`, `SettingsRow`, t
 - [ ] **RF2 — Flota sin mover la página.** Portal en `body`, `position: fixed`. Abrir o cerrar no cambia la posición de ningún elemento ni el tamaño desplazable del documento. No bloquea el desplazamiento.
 - [ ] **RF3 — Anclado y dentro de la pantalla.** Encima o debajo del disparador según quepa (preferencia: encima), desplazado en horizontal para dejar ≥ 8 px a cada borde, respetando las áreas seguras y la barra inferior; flecha apuntando al disparador. Ancho `min(288px, 100vw − 16px)`; si el texto no cabe en alto, desplaza por dentro. Se recoloca al desplazar o cambiar el tamaño y se cierra si el disparador deja de verse (también al cambiar de pantalla en el carrusel móvil o de ruta).
 - [ ] **RF4 — Capa.** Nuevo token `--z-popover` por encima de hojas, visor, panel flotante y controles de Leaflet (400) y por debajo de los avisos (9999).
-- [ ] **RF5 — Apertura y cierre.** Clic, toque, Enter o Espacio alternan (hover: ver D4). Cierran: Escape, tocar fuera, salir con Tab y el propio disparador. Solo uno abierto a la vez. Un toque dentro del popover no activa gestos ni clics de lo que hay debajo (los eventos de React atraviesan el portal: se detienen).
+- [ ] **RF5 — Apertura y cierre.** Clic, toque, Enter o Espacio alternan (con ratón, además, el botón «?» abre al pasar por encima tras 150 ms; las cifras no). Cierran: Escape, tocar fuera, salir con Tab y el propio disparador. Solo uno abierto a la vez. Un toque dentro del popover no activa gestos ni clics de lo que hay debajo (los eventos de React atraviesan el portal: se detienen).
 - [ ] **RF6 — Teclado y lector de pantalla.** Disparador con `aria-expanded` y `aria-controls`; panel `role="dialog"` no modal con nombre accesible. Al abrir, el foco pasa al panel; al cerrar con Escape o Tab, vuelve al disparador (con Tab continúa desde él); al tocar fuera no se roba el foco. Escape dentro de un modal cierra solo el popover.
 - [ ] **RF7 — Animación.** Entrada: opacidad y escala 0,96 → 1 desde el lado del ancla, `--dur-base`. Salida: la inversa, `--dur-fast`, desmontando al terminar. Con `prefers-reduced-motion`, solo opacidad. Solo `opacity` y `transform` (`lint:motion` en 0).
 - [ ] **RF8 — Móvil.** Zona táctil ≥ 44 px en puntero grueso; el mismo popover anclado (ver D3).
@@ -80,7 +80,9 @@ Tooltips de gráfica (D2), heatmap, botón «Forma» y `PmcFloatingChart` (B4), 
 - **E2E (DOM, sin capturas):** `e2e/popovers.spec.js`, escritorio y móvil: no mueve la página, dentro de pantalla, teclado, toque, objetivo ≥ 44 px. `e2e/support/metrics.js` ignora `[data-info-popover]`.
 - **Verificación:** `AGENTS.md` §8 bis; revisión visual en el navegador integrado (puerto 5183; E2E local, si hace falta, `E2E_PORT=5283`).
 
-## 8. Decisiones pendientes del usuario
+## 8. Decisiones (aprobadas el 2026-11-27)
+
+**D1 = A, D2 = A, D3 = A, D4 = B, D5 = A**, y un popover por semana para las cifras del Calendario. Aprobación del usuario transmitida por la sesión PM («Apruebo las cuatro»).
 
 | | Pregunta | Opciones | Recomendación |
 |---|---|---|---|
@@ -90,7 +92,7 @@ Tooltips de gráfica (D2), heatmap, botón «Forma» y `PmcFloatingChart` (B4), 
 | **D4** | ¿Abrir al pasar el ratón? | **A)** No: solo clic, toque o teclado. **B)** Además, con ratón y tras 150 ms, solo en el icono «?». | **B**: no se pierde lo que hoy hace el «?»; las cifras del detalle no saltan solas |
 | **D5** | `title=` de los botones de icono | **A)** Se quedan (ya tienen nombre accesible; dan pista con ratón). **B)** Se quitan. | **A** |
 
-También conviene confirmar la propuesta de la tabla 3.2 para las cifras semanales del Calendario (un popover por semana).
+La columna «Recomendación» es la opción elegida en todas.
 
 ---
-Versión: 0.1.0 — 2026-11-27
+Versión: 0.2.0 — 2026-11-27

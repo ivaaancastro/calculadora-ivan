@@ -1,9 +1,9 @@
 # Plan: Un solo popover de información (`feat/popovers-info`)
 
-Spec: `spec.md`. Supone las recomendaciones de la §8; se ajusta con lo que decida el usuario.
+Spec: `spec.md`, aprobada el 2026-11-27 con las decisiones de la §8. Progreso en `tasks.md`.
 
 ## Condiciones de entrada
-1. Spec y plan aprobados → `tasks.md`.
+1. ~~Spec y plan aprobados → `tasks.md`.~~ Hecho.
 2. B1 en `develop` y confirmación de la PM → actualizar la rama desde `origin/develop` y repetir el inventario de §3 (B1 y B3 pueden haberlo movido).
 
 ## Fases
