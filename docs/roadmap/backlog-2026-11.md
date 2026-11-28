@@ -15,7 +15,7 @@ Base auditada: `develop` @ `cb595b8` (igual que `main` salvo el merge de la rele
 | B5 Popovers de información | 1 | código: tras B1 | En `develop`; falta probar en iPhone | `feat/popovers-info` | #178 | `b5-popovers` |
 | B8a Auditoría de datos | 1 | — | En `develop`, calibrada con datos reales; recortes por decidir | `docs/auditoria-datos-calibrada` (última) | #172, #177 | `b8a-datos` |
 | B2 Detalle de actividad | 2 | B1, B5 (y B3 por el mapa) | PR 1 de 2 en `develop`; PR 2 sin empezar | `feat/detalle-actividad` | #182 | `b2-detalle` |
-| B4 Calendario | 2 | B1, B5 | En revisión, con correcciones | `feat/calendario-heatmap` | #183 | `b4-calendario` |
+| B4 Calendario | 2 | B1, B5 | En `develop`; falta probar en iPhone | `feat/calendario-heatmap` | #183 | `b4-calendario` |
 | B7 Modo por deporte | 3 | B1 + brainstorming | Bloqueado | — | — | — |
 | B6 Lenguaje y no repetir | 3 | B1, B2, B7 | Bloqueado | — | — | — |
 | B8b Sincronización Strava | 4 | B8a | Pendiente | — | — | — |
