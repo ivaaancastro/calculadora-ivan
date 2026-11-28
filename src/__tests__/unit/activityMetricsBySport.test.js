@@ -1,12 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import {
     detectSportType, SPORTS, SPORT_BLOCKS, getTabsForSport, getZoneOptions,
-    getMetricsForSport, getMetabolicIntensity, applyChartBlocks,
+    getMetricsForSport, applyChartBlocks,
 } from '../../utils/activityMetricsBySport';
 
 const act = { type: 'Ciclismo', distance: 10000, duration: 60, elevation_gain: 200, hr_avg: 140, tss: 50, calories: 300 };
 const pro = {
-    ifFactor: 0.8, workKj: 250, avgWatts: 200, npWatts: 220,
+    ifFactor: 0.8, workKj: 250, avgWatts: 200, npWatts: 220, vi: 1.05,
     efObj: { value: '1.25', unit: 'w/bpm' }, decouplingObj: { value: '3.5', color: 'text-ok' }, cadenceAvg: 85,
 };
 const pace = { value: '5:00', unit: '/km', label: 'Ritmo Medio' };
@@ -26,7 +26,7 @@ describe('detectSportType', () => {
 
 describe('resumen por deporte', () => {
     it('bici: bloque completo de potencia', () => {
-        expect(ids('bike')).toEqual(['kcal', 'tss', 'if', 'np', 'work', 'wattsAvg', 'hrAvg', 'speed', 'cadence', 'distance', 'duration', 'elevation', 'ef', 'decoupling']);
+        expect(ids('bike')).toEqual(['kcal', 'tss', 'if', 'np', 'vi', 'work', 'wattsAvg', 'hrAvg', 'speed', 'cadence', 'distance', 'duration', 'elevation', 'ef', 'decoupling']);
     });
     it('carrera: sin EF ni potencia, con Drift y ritmo', () => {
         const r = ids('run', act, pro, pace);
@@ -54,14 +54,14 @@ describe('resumen por deporte', () => {
 
 describe('pestañas, zonas y bloques', () => {
     const labels = (s, o) => getTabsForSport(s, o).map((t) => t.id);
-    it('fuerza: sin Mapa ni Intervalos aunque haya GPS', () => expect(labels('strength', { hasGps: true, hasLaps: true })).toEqual(['analyze', 'data']));
-    it('sin GPS se oculta Mapa en cualquier deporte', () => expect(labels('bike', { hasGps: false })).toEqual(['analyze', 'laps', 'data']));
+    it('fuerza: sin Mapa ni Intervalos aunque haya GPS', () => expect(labels('strength', { hasGps: true, hasLaps: true })).toEqual(['analyze']));
+    it('sin GPS se oculta Mapa en cualquier deporte', () => expect(labels('bike', { hasGps: false })).toEqual(['analyze', 'laps']));
     it('con GPS: bici/carrera/senderismo tienen 4 pestañas', () => {
-        for (const s of ['bike', 'run', 'hike']) expect(labels(s, { hasGps: true })).toEqual(['analyze', 'map', 'laps', 'data']);
+        for (const s of ['bike', 'run', 'hike']) expect(labels(s, { hasGps: true })).toEqual(['analyze', 'map', 'laps']);
     });
     it('genérico: Intervalos solo con datos', () => {
-        expect(labels('generic', { hasGps: true })).toEqual(['analyze', 'map', 'data']);
-        expect(labels('generic', { hasGps: true, hasLaps: true })).toEqual(['analyze', 'map', 'laps', 'data']);
+        expect(labels('generic', { hasGps: true })).toEqual(['analyze', 'map']);
+        expect(labels('generic', { hasGps: true, hasLaps: true })).toEqual(['analyze', 'map', 'laps']);
     });
     it('ClimbPro solo en bici', () => {
         expect(Object.fromEntries(SPORTS.map((s) => [s, SPORT_BLOCKS[s].detail.climbPro]))).toEqual({ bike: true, run: false, hike: false, strength: false, generic: false });
@@ -72,13 +72,6 @@ describe('pestañas, zonas y bloques', () => {
         expect(getZoneOptions('run', all).map((z) => z.value)).toEqual(['hr', 'pace']);
         expect(getZoneOptions('hike', all).map((z) => z.value)).toEqual(['hr']);
         expect(getZoneOptions('run', { hasHr: true })).toHaveLength(1);
-    });
-    it('intensidad metabólica: IF en bici, % FC en carrera, nada en fuerza/genérico', () => {
-        expect(getMetabolicIntensity('bike', act, pro, 180)).toBe(0.8);
-        expect(getMetabolicIntensity('run', act, pro, 200)).toBeCloseTo(0.7);
-        expect(getMetabolicIntensity('run', act, pro, null)).toBeNull();
-        expect(getMetabolicIntensity('strength', act, pro, 180)).toBeNull();
-        expect(getMetabolicIntensity('generic', act, pro, 180)).toBeNull();
     });
     it('applyChartBlocks anula potencia en carrera y todo en fuerza', () => {
         const d = [{ speed: 10, pace: 5, watts: 200, cadence: 80, alt: 100, hr: 140 }];

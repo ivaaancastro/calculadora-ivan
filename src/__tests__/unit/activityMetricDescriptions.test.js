@@ -4,7 +4,7 @@ import { ACTIVITY_METRIC_DESCRIPTIONS, getActivityMetricDescription } from '../.
 describe('utils/activityMetricDescriptions', () => {
   const expectedIds = [
     'tss', 'if', 'np', 'work', 'hrAvg', 'pace', 'speed', 'distance', 'duration',
-    'elevation', 'cadence', 'wattsAvg', 'ef', 'decoupling',
+    'elevation', 'cadence', 'wattsAvg', 'vi', 'ef', 'decoupling',
   ];
 
   it('todas las métricas esperadas existen con id, label y description no vacíos', () => {

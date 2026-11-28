@@ -7,6 +7,13 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Changed — Detalle de actividad, estructura (B2, PR 1, `feat/detalle-actividad`)
+Spec, plan y tareas en `docs/branches/feat/detalle-actividad/`.
+- `feat(detalle):` cifras a todo el ancho y, debajo, gráficas con un mapa fijo (a la derecha en escritorio, arriba en móvil); zonas, picos y valoración van después.
+- `feat(detalle):` desaparece la pestaña «Detalle»: tiempo en zonas con barras y rangos a la vista, picos de potencia y subidas en Análisis; VI pasa a las cifras. Se quitan «Métricas de Eficiencia», «Perfil metabólico» y la FC máxima repetida.
+- `feat(detalle):` la fecha lleva el día abreviado («Sáb 13 jun 2026»); «Intervalos» con el diseño actual.
+- `fix(detalle):` ya no salen picos de 0 W ni tarjetas vacías.
+
 ### Changed — Un solo popover de información (B5, `feat/popovers-info`)
 Spec, plan y tareas en `docs/branches/feat/popovers-info/`.
 - `feat(ui):` `InfoPopover` sustituye a `InfoTooltip` y `MetricTooltip`: anclado al dato, flota sin mover la página ni salirse de la pantalla, entra y sale animado, se maneja con teclado y con el dedo (≥ 44 px) y en móvil ya no es una hoja inferior.

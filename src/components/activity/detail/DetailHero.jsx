@@ -28,25 +28,15 @@ const MetricInfo = ({ metric, children }) => {
 };
 
 /**
- * Héroe del detalle, como Strava (RF-D5): en escritorio, el mapa grande a la izquierda y el
- * título y las cifras clave a la derecha; en móvil, primero el mapa y después las cifras. Sin
- * mapa (fuerza, natación…) las cifras ocupan todo el ancho: la rejilla se recompone.
+ * Cabecera del detalle: título, fecha y cifras a todo el ancho. El mapa va debajo, junto a las
+ * gráficas (spec-detalle-actividad, D1).
  */
-export const DetailHero = memo(function DetailHero({ activity, dateStr, metrics, themeColor, map }) {
+export const DetailHero = memo(function DetailHero({ activity, dateStr, metrics, themeColor }) {
     const sport = detectSportType(activity.type);
     const { label, icon: Icon } = SPORT_META[sport] || SPORT_META.generic;
     const { hero, rest } = pickHeroMetrics(sport, metrics);
     return (
-        <section
-            data-detail="hero"
-            className={`grid gap-6 lg:gap-8 ${map ? 'lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]' : ''}`}
-        >
-            {map && (
-                <div data-detail="map" className="h-[260px] sm:h-[340px] lg:h-auto lg:min-h-[440px] rounded-2xl sm:rounded-3xl overflow-hidden shadow-card">
-                    {map}
-                </div>
-            )}
-
+        <section data-detail="hero" className="min-w-0">
             <div
                 className="hero-rule relative pt-5 min-w-0 flex flex-col gap-5 [font-feature-settings:'tnum'_1,'cv11'_1,'ss03'_1]"
                 style={{ '--hero-accent': themeColor }}
@@ -81,7 +71,7 @@ export const DetailHero = memo(function DetailHero({ activity, dateStr, metrics,
                                 <div data-detail="figure" className="min-w-0 px-3 first:pl-0 last:pr-0 sm:px-5 lg:px-4 motion-safe:animate-rise motion-safe:[animation-delay:0.12s]">
                                     <div className="text-2xs font-semibold uppercase tracking-[0.08em] text-ink-4 truncate">{m.label}</div>
                                     <div className="mt-1.5 flex items-baseline gap-1 min-w-0">
-                                        <span className={`text-[28px] sm:text-[40px] ${map ? 'lg:text-[34px] xl:text-[38px]' : 'lg:text-[44px]'} leading-none font-semibold tracking-[-0.04em] tabular-nums truncate ${m.accent || 'text-ink'}`}>{m.value}</span>
+                                        <span className={`text-[28px] sm:text-[40px] lg:text-[44px] leading-none font-semibold tracking-[-0.04em] tabular-nums truncate ${m.accent || 'text-ink'}`}>{m.value}</span>
                                         {m.unit && <span className="text-[12px] font-medium text-ink-4 shrink-0">{m.unit}</span>}
                                     </div>
                                 </div>
@@ -91,7 +81,7 @@ export const DetailHero = memo(function DetailHero({ activity, dateStr, metrics,
                 )}
 
                 {rest.length > 0 && (
-                    <div data-detail="stats" className={`grid grid-cols-2 gap-x-6 ${map ? '' : 'sm:grid-cols-3 xl:grid-cols-4'}`}>
+                    <div data-detail="stats" className="grid grid-cols-2 gap-x-6 sm:grid-cols-3 xl:grid-cols-4">
                         {rest.map((m) => (
                             <MetricInfo key={m.id} metric={m}>
                                 <div data-detail="ledger-row" className="flex items-baseline justify-between gap-3 py-2.5 border-b border-hairline min-w-0">

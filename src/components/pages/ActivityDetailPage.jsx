@@ -15,8 +15,11 @@ import { ActivityCharts } from '../activity/detail/ActivityCharts';
 import { AnalysisSidebar } from '../activity/detail/AnalysisSidebar';
 import { MapTab } from '../activity/detail/MapTab';
 import { LapsTab } from '../activity/detail/LapsTab';
-import { DataTab } from '../activity/detail/DataTab';
+import { ZonesCard } from '../activity/detail/ZonesCard';
+import { PowerPeaksCard } from '../activity/detail/PowerPeaksCard';
+import { ClimbsCard } from '../activity/detail/ClimbsCard';
 import { getBlocksForSport, getTabsForSport, getZoneOptions, applyChartBlocks, getMetricsForSport } from '../../utils/activityMetricsBySport';
+import { formatDayShort } from '../../utils/dates';
 
 export const ActivityDetailPage = ({ activity, settings, fetchStreams, onBack, onDelete }) => {
     const ct = useChartTheme();
@@ -38,7 +41,6 @@ export const ActivityDetailPage = ({ activity, settings, fetchStreams, onBack, o
         proMetrics,
         trainingEffect,
         chartData: rawChartData,
-        maxHr,
         fitnessAnalysis
     } = useActivityMetrics(activity, streams, settings);
 
@@ -53,23 +55,25 @@ export const ActivityDetailPage = ({ activity, settings, fetchStreams, onBack, o
 
     if (!activity) return null;
 
-    const dateStr = new Date(activity.date).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+    const zonesByType = { hr: exactZoneAnalysis, pace: exactPaceZoneAnalysis, power: exactPowerZoneAnalysis };
+
+    const day = formatDayShort(activity.date, { year: true });
+    const dateStr = day.charAt(0).toUpperCase() + day.slice(1);
     const speedMetric = getSpeedOrPace(activity, isPaceBased);
     const metrics = getMetricsForSport(sport, activity, proMetrics, speedMetric);
     const themeColor = getSportTheme(activity.type, ct);
 
     // El mapa es memo (RF-C5): con estas props estables, el cursor no lo vuelve a pintar.
-    const heroMap = showMap
+    const routeMap = showMap
         ? <InteractiveMap polyline={activity.map_polyline} highResCoords={streams?.latlng?.data} color={themeColor} />
         : null;
 
-    // Alto de la pantalla: la ventana menos la cabecera de la app y, desde `sm`, el relleno
-    // vertical de `main`. En Análisis la página crece en móvil; en escritorio la caja queda fija
-    // y se desplaza el contenido. Las demás pestañas tienen alto fijo (mapa a pantalla completa).
+    // Alto fijo en todas las pestañas: la ventana menos la cabecera de la app y, desde `sm`, el
+    // relleno vertical de `main`. Análisis se desplaza por dentro, y así el mapa puede quedarse fijo.
     const analyze = effectiveTab === 'analyze';
     return (
         <CursorContext.Provider value={cursor}>
-        <div className={`animate-in fade-in duration-500 bg-sunken-2 ${analyze ? 'min-h-[calc(100dvh-var(--nav-h-total))] sm:min-h-[calc(100dvh-var(--nav-h-total)-1rem)] lg:h-[calc(100dvh-var(--nav-h-total)-1rem)]' : 'h-[calc(100dvh-var(--nav-h-total))] sm:h-[calc(100dvh-var(--nav-h-total)-1rem)]'} flex flex-col font-sans pb-safe`}>
+        <div className="animate-in fade-in duration-500 bg-sunken-2 h-[calc(100dvh-var(--nav-h-total))] sm:h-[calc(100dvh-var(--nav-h-total)-1rem)] flex flex-col font-sans pb-safe">
             <DetailHeader
                 activity={activity}
                 activeTab={effectiveTab}
@@ -82,25 +86,47 @@ export const ActivityDetailPage = ({ activity, settings, fetchStreams, onBack, o
             <div className="flex-1 min-h-0 overflow-hidden relative flex flex-col w-full">
                 {loadingStreams ? (
                     <div data-detail="loading" role="status" aria-label="Procesando telemetría" className="absolute inset-0 z-20 bg-surface-9 overflow-hidden">
-                        <div className="max-w-content mx-auto px-4 md:px-6 py-6 md:py-8 grid gap-6 lg:gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-                            <Skeleton className="h-[260px] lg:h-[440px]" />
+                        <div className="max-w-content mx-auto px-4 md:px-6 py-6 md:py-8 space-y-6">
                             <div className="space-y-4">
                                 <Skeleton className="h-3 w-40" />
                                 <Skeleton className="h-8 w-2/3" />
                                 <div className="grid grid-cols-3 gap-4"><Skeleton className="h-12" /><Skeleton className="h-12" /><Skeleton className="h-12" /></div>
+                            </div>
+                            <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-8">
+                                <Skeleton className="h-[200px] sm:h-[260px] lg:h-[440px] lg:order-2" />
                                 <ChartSkeleton className="h-48" label="Procesando telemetría" />
                             </div>
                         </div>
                     </div>
                 ) : null}
 
-                {/* --- pestaña: ANÁLISIS --- héroe (mapa | cifras), impacto y Coach, gráficas */}
+                {/* --- ANÁLISIS --- cifras, gráficas con el mapa fijo, zonas, potencia, subidas y valoración */}
                 {analyze && (
                     <div data-detail="analyze" className="flex-1 min-h-0 overflow-y-auto custom-scrollbar touch-scroll pb-24 lg:pb-0">
                         <div className="max-w-content mx-auto px-4 md:px-6 py-6 md:py-8 flex flex-col gap-section md:gap-section-lg">
-                            <DetailHero activity={activity} dateStr={dateStr} metrics={metrics} themeColor={themeColor} map={heroMap} />
+                            <DetailHero activity={activity} dateStr={dateStr} metrics={metrics} themeColor={themeColor} />
+                            {/* En móvil es una columna (el mapa queda pegado arriba mientras duran las gráficas);
+                                en escritorio, gráficas a la izquierda y mapa fijo a la derecha. */}
+                            <div data-detail="route" className={routeMap ? 'flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-8 lg:items-start' : ''}>
+                                {routeMap && (
+                                    <div data-detail="map" className="sticky top-0 z-10 -mx-4 px-4 py-2 bg-sunken-2 md:-mx-6 md:px-6 lg:order-2 lg:top-4 lg:m-0 lg:p-0">
+                                        <div className="h-[200px] sm:h-[260px] lg:h-[min(520px,calc(100dvh-var(--nav-h-total)-8rem))] rounded-2xl sm:rounded-3xl overflow-hidden shadow-card">
+                                            {routeMap}
+                                        </div>
+                                    </div>
+                                )}
+                                <ActivityCharts chartData={chartData} isPaceBased={isPaceBased} blocks={blocks} />
+                            </div>
+                            <ZonesCard
+                                zoneType={effectiveZone}
+                                zoneOptions={zoneOptions}
+                                onZoneTypeChange={setZoneType}
+                                data={zonesByType[effectiveZone]}
+                                paceThresholdIsDefault={paceThresholdIsDefault}
+                            />
+                            {blocks.detail.powerPeaks && <PowerPeaksCard peaks={proMetrics.powerCurve} />}
+                            {blocks.detail.climbPro && <ClimbsCard climbs={proMetrics.climbPro} />}
                             <AnalysisSidebar trainingEffect={trainingEffect} fitnessAnalysis={fitnessAnalysis} />
-                            <ActivityCharts chartData={chartData} isPaceBased={isPaceBased} blocks={blocks} />
                         </div>
                     </div>
                 )}
@@ -108,22 +134,6 @@ export const ActivityDetailPage = ({ activity, settings, fetchStreams, onBack, o
                 {effectiveTab === 'map' && <MapTab activity={activity} streams={streams} themeColor={themeColor} />}
 
                 {effectiveTab === 'laps' && <LapsTab proMetrics={proMetrics} isPaceBased={isPaceBased} />}
-
-                {effectiveTab === 'data' && (
-                    <DataTab
-                        sport={sport}
-                        zoneType={effectiveZone}
-                        zoneOptions={zoneOptions}
-                        onZoneTypeChange={setZoneType}
-                        exactZoneAnalysis={exactZoneAnalysis}
-                        exactPaceZoneAnalysis={exactPaceZoneAnalysis}
-                        exactPowerZoneAnalysis={exactPowerZoneAnalysis}
-                        paceThresholdIsDefault={paceThresholdIsDefault}
-                        proMetrics={proMetrics}
-                        activity={activity}
-                        maxHr={maxHr}
-                    />
-                )}
             </div>
             <ConfirmDeleteActivityModal activity={del.pending} busy={del.busy} onConfirm={del.confirm} onCancel={del.cancel} />
         </div>

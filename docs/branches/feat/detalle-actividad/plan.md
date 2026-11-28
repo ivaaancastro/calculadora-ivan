@@ -1,6 +1,6 @@
 # Plan: Detalle de actividad (B2)
 
-Derivado de [spec.md](spec.md). Sin aprobación de D1–D7 no hay `tasks.md` ni código.
+Derivado de [spec.md](spec.md). Aprobado el 2026-11-28; progreso en [tasks.md](tasks.md).
 
 ## Entrega: dos PR a `develop`, en orden
 

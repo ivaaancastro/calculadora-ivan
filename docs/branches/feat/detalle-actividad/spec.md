@@ -5,7 +5,7 @@
 - **Título:** Una sola pantalla de análisis, con zoom y cursor sincronizado
 - **Autor:** agente B2 (Claude Code)
 - **Fecha:** 2026-11-28
-- **Estado:** pendiente de aprobación (D1–D7)
+- **Estado:** en curso (aprobada el 2026-11-28, D1–D7 opción A)
 
 ## 2. Objetivo
 Que el detalle se lea de arriba abajo (cifras, recorrido y gráficas, zonas, valoración), sin la pestaña «Detalle», y que gráficas y mapa funcionen como un solo instrumento: señalar en cualquiera mueve todos, y se amplía arrastrando o pellizcando.
