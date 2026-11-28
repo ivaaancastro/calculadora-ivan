@@ -5,14 +5,14 @@ export const INFO_POPOVER = {
    * negativos compensan para que el icono de 14 px no mueva el texto que lo rodea.
    */
   button:
-    'inline-flex items-center justify-center w-6 h-6 -m-[5px] ml-0 rounded-full align-middle cursor-help text-ink-4 hover:text-action-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action-bright [@media(pointer:coarse)]:w-11 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:-m-[15px] [@media(pointer:coarse)]:-ml-[11px]',
+    'inline-flex shrink-0 items-center justify-center w-6 h-6 -m-[5px] ml-0 rounded-full align-middle cursor-help text-ink-4 hover:text-action-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action-bright [@media(pointer:coarse)]:w-11 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:-m-[15px] [@media(pointer:coarse)]:-ml-[11px]',
   icon: 'opacity-70',
   /** Disparador alrededor de un dato: toda la ficha, con 44 px como mínimo. */
   area:
     'block min-w-[44px] min-h-[44px] cursor-pointer touch-manipulation rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action-bright',
-  /** Zona de la ventana que el panel puede ocupar: sin áreas seguras, cabecera ni barra inferior. */
+  /** Zona de la ventana que el panel puede ocupar: sin áreas seguras ni cabecera (la barra inferior se mide). */
   layer:
-    'fixed z-popover pointer-events-none top-[var(--nav-h-total)] left-[env(safe-area-inset-left,0px)] right-[env(safe-area-inset-right,0px)] bottom-[env(safe-area-inset-bottom,0px)] max-md:bottom-[calc(var(--bottom-nav-h)+var(--bottom-nav-gap)+env(safe-area-inset-bottom,0px))]',
+    'fixed z-popover pointer-events-none top-[var(--nav-h-total)] left-[env(safe-area-inset-left,0px)] right-[env(safe-area-inset-right,0px)] bottom-[env(safe-area-inset-bottom,0px)]',
   /** Panel. `left` y `top` los escribe el componente; la animación solo toca opacidad y transformación. */
   panel:
     'group fixed w-[min(18rem,calc(100vw-1rem))] rounded-xl border border-line bg-surface text-left normal-case tracking-normal font-normal shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-action-bright pointer-events-auto data-[state=open]:animate-popover-in data-[state=closed]:animate-popover-out data-[state=closed]:pointer-events-none motion-reduce:data-[state=open]:animate-popover-fade-in motion-reduce:data-[state=closed]:animate-popover-fade-out',

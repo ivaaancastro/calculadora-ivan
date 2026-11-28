@@ -29,6 +29,14 @@ function isAnchorHidden(el, rect, area) {
   return !seen;
 }
 
+/** La capa (ventana sin áreas seguras ni cabecera), recortada por la barra inferior si se ve. */
+function usableArea(layer) {
+  const { left, top, right, bottom } = layer.getBoundingClientRect();
+  const dock = document.querySelector('[data-shell="dock"]')?.getBoundingClientRect();
+  const floor = dock?.height ? Math.min(bottom, dock.top) : bottom;
+  return { left, top, right, bottom: floor, width: right - left, height: floor - top };
+}
+
 const stop = (e) => e.stopPropagation();
 
 /**
@@ -133,7 +141,7 @@ export function InfoPopover({ content, title, label = 'Más información', child
       const panel = panelRef.current;
       const scroll = scrollRef.current;
       if (!trigger || !panel || !scroll) return;
-      const area = layerRef.current.getBoundingClientRect();
+      const area = usableArea(layerRef.current);
       const anchor = trigger.getBoundingClientRect();
       if (isAnchorHidden(trigger, anchor, area)) {
         close({ restore: true });
