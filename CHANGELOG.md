@@ -7,6 +7,13 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Changed — Detalle de actividad, estructura (B2, PR 1, `feat/detalle-actividad`)
+Spec, plan y tareas en `docs/branches/feat/detalle-actividad/`.
+- `feat(detalle):` cifras a todo el ancho y, debajo, gráficas con un mapa fijo (a la derecha en escritorio, arriba en móvil); zonas, picos y valoración van después.
+- `feat(detalle):` desaparece la pestaña «Detalle»: tiempo en zonas con barras y rangos a la vista, picos de potencia y subidas en Análisis; VI pasa a las cifras. Se quitan «Métricas de Eficiencia», «Perfil metabólico» y la FC máxima repetida.
+- `feat(detalle):` la fecha lleva el día abreviado («Sáb 13 jun 2026»); «Intervalos» con el diseño actual.
+- `fix(detalle):` ya no salen picos de 0 W ni tarjetas vacías.
+
 ### Fixed — Auto-sync de Intervals.icu (`fix/intervals-auto-sync`)
 Spec, plan y tareas en `docs/branches/fix/intervals-auto-sync/`.
 - `fix(intervals):` la sincronización automática se intenta una sola vez por apertura; ya no lanza decenas a la vez ni deja la app en la pantalla de error. Si falla, avisa y lo reintenta al volver a abrir.

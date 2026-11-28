@@ -31,6 +31,11 @@ export const ACTIVITY_METRIC_DESCRIPTIONS = {
     label: 'NP',
     description: 'La Potencia Normalizada (NP) es una potencia media ajustada que tiene en cuenta los cambios de ritmo y los esfuerzos puntuales. Refleja mejor el esfuerzo fisiológico real que la potencia media simple, sobre todo en sesiones con subidas, sprints o cambios de ritmo.',
   },
+  vi: {
+    id: 'vi',
+    label: 'VI',
+    description: 'El Índice de Variabilidad (VI) divide la potencia normalizada entre la potencia media. Cerca de 1,00 el esfuerzo fue constante; por encima de 1,10, con muchos cambios de ritmo.',
+  },
   work: {
     id: 'work',
     label: 'Trabajo',

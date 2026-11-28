@@ -12,8 +12,8 @@ vi.mock('recharts', () => {
     const Box = ({ children }) => <div>{children}</div>;
     const Nada = () => null;
     return {
-        ResponsiveContainer: Box, AreaChart: Box, BarChart: Box, Bar: Box,
-        Area: Nada, Cell: Nada, XAxis: Nada, YAxis: Nada, CartesianGrid: Nada, Tooltip: Nada,
+        ResponsiveContainer: Box, AreaChart: Box, 
+        Area: Nada, XAxis: Nada, YAxis: Nada, CartesianGrid: Nada, Tooltip: Nada,
     };
 });
 
@@ -26,9 +26,10 @@ const renderAct = (over) => render(<ActivityDetailPage activity={{ ...base, ...o
 const hasTab = (name) => screen.queryAllByRole('button', { name }).length > 0;
 
 describe('detalle por deporte (integración)', () => {
-    it('bici: 4 pestañas, Kcal y velocidad', () => {
+    it('bici: 3 pestañas, Kcal y velocidad', () => {
         renderAct({ type: 'Ciclismo' });
-        for (const t of ['Análisis', 'Mapa', 'Intervalos', 'Detalle']) expect(hasTab(t)).toBe(true);
+        for (const t of ['Análisis', 'Mapa', 'Intervalos']) expect(hasTab(t)).toBe(true);
+        expect(hasTab('Detalle')).toBe(false);
         expect(screen.getAllByText('Kcal totales').length).toBeGreaterThan(0);
         expect(screen.getAllByText('Vel. Media').length).toBeGreaterThan(0);
         expect(screen.queryAllByText('Ritmo Medio')).toHaveLength(0);
@@ -52,7 +53,6 @@ describe('detalle por deporte (integración)', () => {
         expect(hasTab('Mapa')).toBe(false);
         expect(hasTab('Intervalos')).toBe(false);
         expect(hasTab('Análisis')).toBe(true);
-        expect(hasTab('Detalle')).toBe(true);
         expect(screen.queryAllByTestId('map')).toHaveLength(0);
         expect(screen.queryAllByText('Distancia')).toHaveLength(0);
         expect(screen.getAllByText('Kcal totales').length).toBeGreaterThan(0);

@@ -17,6 +17,7 @@
 - **Datos (B8a, `docs/auditoria-datos`):** informe y recortes en `docs/branches/docs/auditoria-datos/informe.md`. Urgente: el auto-sync de Intervals rompe la app (S1, `fix` aparte; también en `main`). Recalibrado con datos reales (2026-11-28): 533 actividades, 8,5 MB por arranque, 90 % streams.
 - **Auto-sync de Intervals (`fix/intervals-auto-sync`):** corregido el bucle S1 (guarda en memoria: un intento por carga, día y credenciales). El E2E usa credenciales falsas vía `state.profile`. **Pendiente:** hotfix a `main` (`plan.md` de la rama).
 - **Popovers (B5, `feat/popovers-info`):** toda explicación usa `ui/InfoPopover` (API y cuándo no usarlo en `docs/design/forma.md`); `--z-popover: 500`. Los tooltips de gráfica siguen con `ChartTooltip` (B2); heatmap y segmentos del visor, sin tocar (B4).
+- **Detalle (B2, `feat/detalle-actividad`):** sin pestaña «Detalle»; Análisis se desplaza por dentro con el mapa fijo. PR 2 (zoom, cursor, tooltips) en `tasks.md`; avisar a la PM antes de empezarlo.
 - **Pendiente después:** Capa 7 (iOS). Roadmap: `docs/branches/feat/webapp-redesign/plan.md`.
 - **Pendientes de producto:** funciones de pago a futuro (no prometer gratuidad); Strava se replantea por sus límites de API y se estudiará **Garmin**. Deuda de la Capa 4: `robots.txt`/`og:image` y CSS bloqueante.
 - `feat/webapp-redesign` remoto = intento descartado: no hacer `git pull` ahí ni usar `archive/webapp-redesign-v1` ni `stash@{0}`.

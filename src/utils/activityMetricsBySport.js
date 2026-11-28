@@ -37,50 +37,44 @@ export const isPaceSport = (sport) => sport === 'run' || sport === 'hike';
  *  - metrics:   ids del resumen superior, en orden ('speedPace' = ritmo o velocidad).
  *  - tabs:      pestañas opcionales ('map' requiere GPS; 'laps' en genérico requiere datos).
  *  - charts:    gráficas de Análisis y picos asociados.
- *  - detail:    bloques de la pestaña Detalle.
+ *  - detail:    bloques propios del deporte bajo las gráficas (subidas y picos de potencia).
  *  - zones:     tipos de zonas ofrecidos (FC por defecto).
- *  - metabolic: base del perfil metabólico ('if' | 'hr' | null).
  */
 export const SPORT_BLOCKS = {
     bike: {
-        metrics: ['kcal', 'tss', 'if', 'np', 'work', 'wattsAvg', 'hrAvg', 'speedPace', 'cadence', 'distance', 'duration', 'elevation', 'ef', 'decoupling'],
+        metrics: ['kcal', 'tss', 'if', 'np', 'vi', 'work', 'wattsAvg', 'hrAvg', 'speedPace', 'cadence', 'distance', 'duration', 'elevation', 'ef', 'decoupling'],
         tabs: { map: true, laps: 'always' },
         charts: { speed: true, power: true, cadence: true, altitude: true },
-        detail: { climbPro: true, efficiency: true, powerHitos: true },
+        detail: { climbPro: true, powerPeaks: true },
         zones: ['hr', 'power'],
-        metabolic: 'if',
     },
     run: {
         metrics: ['kcal', 'hrAvg', 'speedPace', 'cadence', 'distance', 'duration', 'elevation', 'tss', 'decoupling'],
         tabs: { map: true, laps: 'always' },
         charts: { speed: true, power: false, cadence: true, altitude: true },
-        detail: { climbPro: false, efficiency: false, powerHitos: false },
+        detail: { climbPro: false, powerPeaks: false },
         zones: ['hr', 'pace'],
-        metabolic: 'hr',
     },
     hike: {
         metrics: ['kcal', 'hrAvg', 'speedPace', 'distance', 'duration', 'elevation', 'tss'],
         tabs: { map: true, laps: 'always' },
         charts: { speed: true, power: false, cadence: false, altitude: true },
-        detail: { climbPro: false, efficiency: false, powerHitos: false },
+        detail: { climbPro: false, powerPeaks: false },
         zones: ['hr'],
-        metabolic: 'hr',
     },
     strength: {
         metrics: ['kcal', 'duration', 'hrAvg', 'tss'],
         tabs: { map: false, laps: 'never' },
         charts: { speed: false, power: false, cadence: false, altitude: false },
-        detail: { climbPro: false, efficiency: false, powerHitos: false },
+        detail: { climbPro: false, powerPeaks: false },
         zones: ['hr'],
-        metabolic: null,
     },
     generic: {
         metrics: ['kcal', 'distance', 'duration', 'elevation', 'hrAvg', 'speedPace', 'tss'],
         tabs: { map: true, laps: 'ifData' },
         charts: { speed: true, power: false, cadence: false, altitude: true },
-        detail: { climbPro: false, efficiency: false, powerHitos: false },
+        detail: { climbPro: false, powerPeaks: false },
         zones: ['hr'],
-        metabolic: null,
     },
 };
 
@@ -90,14 +84,13 @@ const positive = (v) => Number.isFinite(Number(v)) && Number(v) > 0;
 
 /**
  * Pestañas visibles. `hasGps`: hay polyline o latlng; `hasLaps`: hay intervalos.
- * Análisis y Detalle siempre; Mapa solo con GPS; Intervalos según deporte.
+ * Análisis siempre; Mapa solo con GPS; Intervalos según deporte.
  */
 export function getTabsForSport(sport, { hasGps = false, hasLaps = false } = {}) {
     const b = getBlocksForSport(sport);
     const tabs = [{ id: 'analyze', label: 'Análisis' }];
     if (b.tabs.map && hasGps) tabs.push({ id: 'map', label: 'Mapa' });
     if (b.tabs.laps === 'always' || (b.tabs.laps === 'ifData' && hasLaps)) tabs.push({ id: 'laps', label: 'Intervalos' });
-    tabs.push({ id: 'data', label: 'Detalle' });
     return tabs;
 }
 
@@ -110,20 +103,6 @@ export function getZoneOptions(sport, { hasHr = false, hasPace = false, hasPower
         if (z === 'power' && hasPower) opts.push({ value: 'power', label: 'Potencia' });
     }
     return opts;
-}
-
-/**
- * Intensidad relativa (0-1) para el perfil metabólico: IF en bici, FC media / FC máx.
- * en carrera y senderismo. null si el deporte no lo muestra o falta el dato.
- */
-export function getMetabolicIntensity(sport, activity, proMetrics, maxHr) {
-    const mode = getBlocksForSport(sport).metabolic;
-    if (mode === 'if') return positive(proMetrics?.ifFactor) ? Number(proMetrics.ifFactor) : null;
-    if (mode === 'hr') {
-        if (!positive(activity?.hr_avg) || !positive(maxHr)) return null;
-        return Math.min(1, activity.hr_avg / maxHr);
-    }
-    return null;
 }
 
 /** Definiciones de todas las métricas posibles del resumen (show = tiene dato). */
@@ -142,6 +121,7 @@ export function buildMetricDefs(activity, proMetrics, sport, speedMetric) {
             : { id: 'speedPace', show: false },
         tss: { id: 'tss', metricId: 'tss', label: 'Carga', value: Math.round(activity.tss || 0), unit: 'TSS', accent: 'text-load', show: positive(activity.tss) },
         if: { id: 'if', metricId: 'if', label: 'IF', value: positive(pm.ifFactor) ? formatNumber(pm.ifFactor, 2) : pm.ifFactor, unit: null, accent: 'text-power', show: positive(pm.ifFactor) },
+        vi: { id: 'vi', metricId: 'vi', label: 'VI', value: formatNumber(pm.vi, 2), unit: null, accent: 'text-power', show: positive(pm.vi) },
         work: { id: 'work', metricId: 'work', label: 'Trabajo', value: pm.workKj, unit: 'kJ', show: positive(pm.workKj) },
         wattsAvg: { id: 'wattsAvg', metricId: 'wattsAvg', label: 'W Media', value: pm.avgWatts, unit: 'w', accent: 'text-power', show: positive(pm.avgWatts) },
         np: { id: 'np', metricId: 'np', label: 'NP', value: pm.npWatts, unit: 'w', accent: 'text-power-strong', show: positive(pm.npWatts) },
