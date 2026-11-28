@@ -1,8 +1,9 @@
 import React, { memo } from 'react';
 import { Bike, Footprints, Mountain, Dumbbell, Activity as ActivityIcon, ArrowUpRight } from 'lucide-react';
-import { MetricTooltip } from '../../ui';
+import { InfoPopover } from '../../ui';
 import { detectSportType, pickHeroMetrics } from '../../../utils/activityMetricsBySport';
 import { activityTypeLabel } from '../../../utils/sport';
+import { getActivityMetricDescription } from '../../../utils/activityMetricDescriptions';
 
 const SPORT_META = {
     bike: { label: 'Ciclismo', icon: Bike },
@@ -10,6 +11,20 @@ const SPORT_META = {
     hike: { label: 'Senderismo', icon: Mountain },
     strength: { label: 'Fuerza', icon: Dumbbell },
     generic: { label: 'Actividad', icon: ActivityIcon },
+};
+
+/** Cada cifra es su propio disparador: al pulsarla se explica qué es. */
+const MetricInfo = ({ metric, children }) => {
+    const text = getActivityMetricDescription(metric.metricId);
+    return (
+        <InfoPopover
+            title={text?.label ?? metric.label}
+            content={text?.description}
+            label={`${metric.label}: ${[metric.value, metric.unit].filter(Boolean).join(' ')}. Más información`}
+        >
+            {children}
+        </InfoPopover>
+    );
 };
 
 /**
@@ -62,7 +77,7 @@ export const DetailHero = memo(function DetailHero({ activity, dateStr, metrics,
                 {hero.length > 0 && (
                     <div data-detail="figures" style={{ gridTemplateColumns: `repeat(${hero.length}, minmax(0, 1fr))` }} className="grid [&>*+*]:border-l [&>*+*]:border-line">
                         {hero.map((m) => (
-                            <MetricTooltip key={m.id} metricId={m.metricId}>
+                            <MetricInfo key={m.id} metric={m}>
                                 <div data-detail="figure" className="min-w-0 px-3 first:pl-0 last:pr-0 sm:px-5 lg:px-4 motion-safe:animate-rise motion-safe:[animation-delay:0.12s]">
                                     <div className="text-2xs font-semibold uppercase tracking-[0.08em] text-ink-4 truncate">{m.label}</div>
                                     <div className="mt-1.5 flex items-baseline gap-1 min-w-0">
@@ -70,7 +85,7 @@ export const DetailHero = memo(function DetailHero({ activity, dateStr, metrics,
                                         {m.unit && <span className="text-[12px] font-medium text-ink-4 shrink-0">{m.unit}</span>}
                                     </div>
                                 </div>
-                            </MetricTooltip>
+                            </MetricInfo>
                         ))}
                     </div>
                 )}
@@ -78,7 +93,7 @@ export const DetailHero = memo(function DetailHero({ activity, dateStr, metrics,
                 {rest.length > 0 && (
                     <div data-detail="stats" className={`grid grid-cols-2 gap-x-6 ${map ? '' : 'sm:grid-cols-3 xl:grid-cols-4'}`}>
                         {rest.map((m) => (
-                            <MetricTooltip key={m.id} metricId={m.metricId}>
+                            <MetricInfo key={m.id} metric={m}>
                                 <div data-detail="ledger-row" className="flex items-baseline justify-between gap-3 py-2.5 border-b border-hairline min-w-0">
                                     <span className="text-[12px] font-medium text-ink-3 truncate">{m.label}</span>
                                     <span className="flex items-baseline gap-1 shrink-0">
@@ -86,7 +101,7 @@ export const DetailHero = memo(function DetailHero({ activity, dateStr, metrics,
                                         {m.unit && <span className="text-2xs font-medium text-ink-4">{m.unit}</span>}
                                     </span>
                                 </div>
-                            </MetricTooltip>
+                            </MetricInfo>
                         ))}
                     </div>
                 )}

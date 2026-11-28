@@ -27,9 +27,10 @@ describe('tokens de la shell', () => {
     expect(token('--z-modal')).toBe('60');
     expect(token('--z-floating')).toBe('80');
     expect(token('--z-map')).toBe('400');
+    expect(token('--z-popover')).toBe('500');
 
     // Los modales ganan a los tooltips y el panel flotante del Calendario, a los dos.
-    const order = ['sticky', 'nav', 'nav-menu', 'sheet', 'tooltip', 'modal', 'floating', 'map'].map((n) =>
+    const order = ['sticky', 'nav', 'nav-menu', 'sheet', 'tooltip', 'modal', 'floating', 'map', 'popover'].map((n) =>
       Number(token(`--z-${n}`)),
     );
     expect(order).toEqual([...order].sort((a, b) => a - b));
@@ -46,6 +47,7 @@ describe('tokens de la shell', () => {
       ['tooltip', 'modal', 'visor del Calendario (60) sobre los tooltips (50)'],
       ['sheet', 'tooltip', 'tooltip sobre la hoja: antes empataban y ganaba por orden del DOM'],
       ['floating', 'map', 'controles del mapa (400) sobre todo lo de la app'],
+      ['map', 'popover', 'el popover del detalle abre junto al mapa'],
     ];
     for (const [below, above, why] of pairs) {
       expect(Number(token(`--z-${below}`)), why).toBeLessThan(Number(token(`--z-${above}`)));
@@ -54,7 +56,7 @@ describe('tokens de la shell', () => {
 
   it('Tailwind expone un nombre por token de capa', () => {
     const config = readFileSync(join(ROOT, 'tailwind.config.js'), 'utf8');
-    for (const name of ['sticky', 'nav', 'nav-menu', 'sheet', 'tooltip', 'modal', 'floating', 'map', 'toast']) {
+    for (const name of ['sticky', 'nav', 'nav-menu', 'sheet', 'tooltip', 'modal', 'floating', 'map', 'popover', 'toast']) {
       const key = name.includes('-') ? `'${name}'` : name;
       expect(config).toContain(`${key}: 'var(--z-${name})'`);
     }
