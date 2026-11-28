@@ -18,6 +18,11 @@ st as (
   select case when dia >= current_date - 95 then 'ultimos_95d' else 'anteriores' end as tramo, s
   from a where s is not null
 ),
+disco as (
+  select case when left(to_jsonb(t) ->> 'date', 10)::date >= current_date - 95 then 'ultimos_95d' else 'anteriores' end as tramo,
+         pg_column_size(t.streams_data) as b
+  from public.activities t where t.streams_data is not null
+),
 w as (select to_jsonb(t) as j, date as dia from public.wellness_data t),
 p as (select to_jsonb(t) as j from public.profiles t),
 pw as (select to_jsonb(t) as j from public.planned_workouts t)
@@ -49,7 +54,8 @@ union all select '6 streams ' || tramo, 'actividades', count(*) from st group by
 union all select '6 streams ' || tramo, 'bytes JSON totales', sum(octet_length(s::text)) from st group by tramo
 union all select '6 streams ' || tramo, 'bytes JSON por actividad (media)', round(avg(octet_length(s::text))) from st group by tramo
 union all select '6 streams ' || tramo, 'bytes JSON por actividad (máx.)', max(octet_length(s::text)) from st group by tramo
-union all select '6 streams ' || tramo, 'bytes en disco (comprimido)', sum(pg_column_size(s)) from st group by tramo
+union all select '6 streams ' || tramo, 'bytes en disco (comprimido)', sum(b) from disco group by tramo
+union all select '6 streams ' || tramo, 'bytes JSON solo time+heartrate+watts+velocity_smooth', sum(octet_length(jsonb_build_object('time', s -> 'time', 'heartrate', s -> 'heartrate', 'watts', s -> 'watts', 'velocity_smooth', s -> 'velocity_smooth')::text)) from st group by tramo
 union all select '6 streams ' || tramo, 'puntos por actividad (media)', round(avg(jsonb_array_length(s -> 'time' -> 'data'))) from st where jsonb_typeof(s -> 'time' -> 'data') = 'array' group by tramo
 union all select '7 streams por clave: ' || tramo, k.key, sum(octet_length(k.value::text))
   from st, jsonb_each(st.s) k group by tramo, k.key

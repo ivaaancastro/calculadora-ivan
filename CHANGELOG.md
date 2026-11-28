@@ -16,6 +16,7 @@ Spec, plan y tareas en `docs/branches/feat/calculos-centralizados/`; fórmulas e
 ### Docs — Auditoría de carga de datos (`docs/auditoria-datos`, B8a)
 Informe, mediciones y `consultas.sql` en `docs/branches/docs/auditoria-datos/`. Sin cambios de código.
 - `docs(auditoria-datos):` medido con datos simulados qué carga cada pantalla; confirmados el bucle del auto-sync de Intervals y el resto de sospechas, con recortes priorizados.
+- `docs(auditoria-datos):` cifras recalibradas con agregados reales: 8,5 MB por arranque, 90 % streams.
 
 ### Changed — Tema del sistema y mapa según el tema (`feat/tema-sistema`)
 Spec, plan y tareas en `docs/branches/feat/tema-sistema/`.

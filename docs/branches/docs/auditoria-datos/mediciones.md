@@ -1,7 +1,47 @@
 # Mediciones — B8a
 
-**Todas las cifras son de datos simulados** (no hay todavía agregados reales) salvo que se diga «lectura de código».
-Commit medido: `b4c82d9` (código de `develop` en `0d21f36`), build de producción. Los scripts están en el scratchpad de la sesión y no se versionan.
+Dos fuentes, indicadas en cada apartado: **agregado real** (SQL de solo lectura contra el proyecto de producción, 2026-11-28) y **simulada** (build de producción en local). Commit medido: `1886c87` (`develop`) para el perfil calibrado, S1, S2, S5, S6 y S7; `b4c82d9` para los perfiles pequeño, provisional y grande. Los scripts están en el scratchpad de la sesión y no se versionan. En los agregados reales KB = 1000 B; en las tablas simuladas KB = 1024 B. El informe redondea a MB y mezcla ambas (diferencia < 5 %).
+
+## Agregados reales
+
+Fuente: agregado real, [`consultas.sql`](consultas.sql) ejecutada por el agente con el conector de Supabase y permiso del usuario. Solo recuentos, bytes y nombres. Bytes = texto JSON de Postgres, sin comprimir.
+
+| Dato | Valor |
+|------|------:|
+| Actividades (todas de una cuenta) | 533 en 4,6 años |
+| …en los últimos 95 días | 68 |
+| …con streams / de Strava sin streams | 532 / 1 |
+| `strava_id` repetidos | 0 |
+| Bienestar: filas / en 180 días | 403 / 179 |
+| Entrenos planificados / perfiles | 5 / 2 |
+| Filas ligeras (todas las columnas menos streams) | 557 KB |
+| …de ello `map_polyline` | 295 KB (solo valores) |
+| Bienestar 180 días, todas las columnas | 92 KB |
+| Perfil (una fila) | 1,9 KB |
+| Streams, 68 actividades recientes | 7 942 KB (117 KB de media, máx. 522) |
+| Streams, 464 anteriores | 61 872 KB (133 KB de media, máx. 703) |
+| Solo `time`+`heartrate`+`watts`+`velocity_smooth`, recientes / anteriores | 2 835 KB (36 %) / 21 376 KB (35 %) |
+| Streams almacenados (comprimidos en disco) | 28,5 MB |
+| Base de datos completa / tabla `activities` | 44,9 MB / 30,8 MB |
+| Actividades con `laps: []` | 0 |
+
+| Clave (recientes) | KB | % |
+|-------------------|---:|--:|
+| `latlng` | 2 781 | 35 |
+| `distance` | 955 | 12 |
+| `time` | 835 | 11 |
+| `velocity_smooth` | 790 | 10 |
+| `heartrate` | 705 | 9 |
+| `altitude` | 657 | 8 |
+| `watts` | 501 | 6 |
+| `cadence` | 463 | 6 |
+| `laps` | 248 | 3 |
+
+Columnas sin ningún valor: en `wellness_data`, `avg_sleeping_hr`, `body_fat`, `hrv_sdnn`, `readiness`, `respiration`, `soreness` y `stress` (0 de 403; `vo2max` 64, `weight` 10, `spo2` 5). En `activities` ocupan lo que ocupa un nulo `effort_perceived`, `notes`, `tss`, `np`, `intensity_factor` y `tss_method`; `description` va vacía.
+
+La base tiene columnas que no salen en `migrations/`: `activities.tss`, `np`, `intensity_factor`, `tss_method`; y en `profiles`, entre otras, `intervalsId`, `intervalsKey`, `fc_max`, `lthr` y `zones_mode` (el cliente las recibe con `select=*`; no se miró si tienen valor).
+
+Índices: clave primaria en las cuatro tablas, único `(user_id, date)` en bienestar y único `user_id` en perfiles. **`activities` no tiene unicidad sobre `strava_id`.** El límite «Max rows» de la API no consta en la base: sin verificar.
 
 ## Cómo se mide
 
@@ -10,14 +50,15 @@ Vite en 5184 con variables falsas, `e2e/support/mockApp.js` y encima un PostgRES
 | Perfil | Actividades | Streams | Bienestar |
 |--------|------------:|---------|----------:|
 | pequeño | 85 (las de los E2E) | 6 actividades de 120 puntos | 61 días |
-| **real (provisional)** | 600 a 4/semana | todas, 1 Hz, 30–150 min (media 75), 8 claves + vueltas | 181 días |
+| **calibrado** | 533, 68 en 95 días | tamaño medio real (117 y 133 KB por actividad) | 181 días |
+| provisional (solo en S6 antiguo y tabla de composición) | 600 a 4/semana | 1 Hz, media 75 min | 181 días |
 | grande | 1500 | como real | 181 días |
 
-El perfil «real» es un **supuesto** hasta ejecutar [`consultas.sql`](consultas.sql).
+El perfil calibrado reproduce los bytes reales de streams y de la consulta ligera (medido 489 KB, 7 724 KiB de streams recientes); el contenido es sintético, así que **el gzip es orientativo**. El bienestar simulado pesa 81 KB y el real 92 KB.
 
 ## S1 · Auto-sync de Intervals — **CONFIRMADA**
 
-Medido primero con `develop` en `f471136` y repetido en `b4c82d9` (éxito y 401): mismo resultado.
+Medido primero con `develop` en `f471136` y repetido en `b4c82d9` y `1886c87` (éxito y 401): mismo resultado.
 
 **Fuente: simulada.** `e2e/support/mockApp.js` con perfil con credenciales falsas; `intervals.icu` interceptado (respuesta a 150 ms, salvo el caso lento) y toda la red externa abortada. Vite en 5184, a 1440 y 390 px, ventana de 30 s, desarrollo y build de producción. Los hooks, `main.jsx`, el store y `ErrorBoundary` son iguales en `origin/main`.
 
@@ -83,22 +124,22 @@ Fuente: simulada. «Tareas largas»: suma de tareas > 50 ms en la máquina de me
 | pequeno | `/activity (reciente)` | 390 | 6 | 81 | 15 | 1× perfil, 1× act. ligera, 2× planificados, 1× streams 1 act., 1× streams 95 d | 63 |
 | pequeno | `/activity (antigua)` | 390 | 6 | 74 | 13 | 1× perfil, 1× act. ligera, 2× planificados, 1× streams 1 act., 1× streams 95 d | 0 |
 | pequeno | `/profile` | 390 | 5 | 74 | 13 | 1× perfil, 1× act. ligera, 2× planificados, 1× streams 95 d | 0 |
-| real | `/` | 1440 | 11 | 14 099 | 4 139 | 1× perfil, 1× act. ligera, 2× planificados, 2× bienestar último, 4× bienestar 180 d, 1× streams 95 d | 1892 |
-| real | `/stats` | 1440 | 12 | 14 261 | 4 146 | 1× perfil, 1× act. ligera, 2× planificados, 1× bienestar último, 6× bienestar 180 d, 1× streams 95 d | 2270 |
-| real | `/calendar` | 1440 | 10 | 14 099 | 4 139 | 1× perfil, 1× act. ligera, 2× planificados, 1× bienestar último, 4× bienestar 180 d, 1× streams 95 d | 1476 |
-| real | `/health` | 1440 | 12 | 14 261 | 4 146 | 1× perfil, 1× act. ligera, 2× planificados, 1× bienestar último, 6× bienestar 180 d, 1× streams 95 d | 1475 |
-| real | `/history` | 1440 | 10 | 14 099 | 4 139 | 1× perfil, 1× act. ligera, 2× planificados, 1× bienestar último, 4× bienestar 180 d, 1× streams 95 d | 1469 |
-| real | `/activity (reciente)` | 1440 | 6 | 13 872 | 4 154 | 1× perfil, 1× act. ligera, 2× planificados, 1× streams 1 act., 1× streams 95 d | 63 |
-| real | `/activity (antigua)` | 1440 | 6 | 14 265 | 4 264 | 1× perfil, 1× act. ligera, 2× planificados, 1× streams 1 act., 1× streams 95 d | 56 |
-| real | `/profile` | 1440 | 5 | 13 775 | 4 124 | 1× perfil, 1× act. ligera, 2× planificados, 1× streams 95 d | 0 |
-| real | `/` | 390 | 11 | 14 099 | 4 139 | 1× perfil, 1× act. ligera, 2× planificados, 2× bienestar último, 4× bienestar 180 d, 1× streams 95 d | 1768 |
-| real | `/stats` | 390 | 12 | 14 261 | 4 146 | 1× perfil, 1× act. ligera, 2× planificados, 1× bienestar último, 6× bienestar 180 d, 1× streams 95 d | 2303 |
-| real | `/calendar` | 390 | 10 | 14 099 | 4 139 | 1× perfil, 1× act. ligera, 2× planificados, 1× bienestar último, 4× bienestar 180 d, 1× streams 95 d | 1848 |
-| real | `/health` | 390 | 12 | 14 261 | 4 146 | 1× perfil, 1× act. ligera, 2× planificados, 1× bienestar último, 6× bienestar 180 d, 1× streams 95 d | 1500 |
-| real | `/history` | 390 | 10 | 14 099 | 4 139 | 1× perfil, 1× act. ligera, 2× planificados, 1× bienestar último, 4× bienestar 180 d, 1× streams 95 d | 1521 |
-| real | `/activity (reciente)` | 390 | 6 | 13 872 | 4 154 | 1× perfil, 1× act. ligera, 2× planificados, 1× streams 1 act., 1× streams 95 d | 65 |
-| real | `/activity (antigua)` | 390 | 6 | 14 265 | 4 264 | 1× perfil, 1× act. ligera, 2× planificados, 1× streams 1 act., 1× streams 95 d | 55 |
-| real | `/profile` | 390 | 5 | 13 775 | 4 124 | 1× perfil, 1× act. ligera, 2× planificados, 1× streams 95 d | 0 |
+| calibrado | `/` | 1440 | 11 | 8 538 | 2 588 | 1× perfil, 1× act. ligera, 2× planificados, 2× bienestar último, 4× bienestar 180 d, 1× streams 95 d | 1355 |
+| calibrado | `/stats` | 1440 | 12 | 8 700 | 2 596 | 1× perfil, 1× act. ligera, 2× planificados, 1× bienestar último, 6× bienestar 180 d, 1× streams 95 d | 1780 |
+| calibrado | `/calendar` | 1440 | 10 | 8 538 | 2 588 | 1× perfil, 1× act. ligera, 2× planificados, 1× bienestar último, 4× bienestar 180 d, 1× streams 95 d | 1156 |
+| calibrado | `/health` | 1440 | 12 | 8 700 | 2 596 | 1× perfil, 1× act. ligera, 2× planificados, 1× bienestar último, 6× bienestar 180 d, 1× streams 95 d | 1110 |
+| calibrado | `/history` | 1440 | 10 | 8 538 | 2 588 | 1× perfil, 1× act. ligera, 2× planificados, 1× bienestar último, 4× bienestar 180 d, 1× streams 95 d | 1130 |
+| calibrado | `/activity (reciente)` | 1440 | 6 | 8 328 | 2 608 | 1× perfil, 1× act. ligera, 2× planificados, 1× streams 1 act., 1× streams 95 d | 95 |
+| calibrado | `/activity (antigua)` | 1440 | 6 | 8 344 | 2 613 | 1× perfil, 1× act. ligera, 2× planificados, 1× streams 1 act., 1× streams 95 d | 82 |
+| calibrado | `/profile` | 1440 | 5 | 8 214 | 2 574 | 1× perfil, 1× act. ligera, 2× planificados, 1× streams 95 d | 0 |
+| calibrado | `/` | 390 | 11 | 8 538 | 2 588 | 1× perfil, 1× act. ligera, 2× planificados, 2× bienestar último, 4× bienestar 180 d, 1× streams 95 d | 1286 |
+| calibrado | `/stats` | 390 | 12 | 8 700 | 2 596 | 1× perfil, 1× act. ligera, 2× planificados, 1× bienestar último, 6× bienestar 180 d, 1× streams 95 d | 1542 |
+| calibrado | `/calendar` | 390 | 10 | 8 538 | 2 588 | 1× perfil, 1× act. ligera, 2× planificados, 1× bienestar último, 4× bienestar 180 d, 1× streams 95 d | 1105 |
+| calibrado | `/health` | 390 | 12 | 8 700 | 2 596 | 1× perfil, 1× act. ligera, 2× planificados, 1× bienestar último, 6× bienestar 180 d, 1× streams 95 d | 1128 |
+| calibrado | `/history` | 390 | 10 | 8 538 | 2 588 | 1× perfil, 1× act. ligera, 2× planificados, 1× streams 95 d, 1× bienestar último, 4× bienestar 180 d | 1816 |
+| calibrado | `/activity (reciente)` | 390 | 6 | 8 328 | 2 608 | 1× perfil, 1× act. ligera, 2× planificados, 1× streams 1 act., 1× streams 95 d | 85 |
+| calibrado | `/activity (antigua)` | 390 | 6 | 8 344 | 2 613 | 1× perfil, 1× act. ligera, 2× planificados, 1× streams 1 act., 1× streams 95 d | 75 |
+| calibrado | `/profile` | 390 | 5 | 8 214 | 2 574 | 1× perfil, 1× act. ligera, 2× planificados, 1× streams 95 d | 0 |
 | grande | `/` | 1440 | 9 | 14 343 | 4 301 | 1× perfil, 1× act. ligera, 2× planificados, 1× streams 95 d, 2× bienestar último, 2× bienestar 180 d | 193 |
 | grande | `/stats` | 1440 | 9 | 14 424 | 4 305 | 1× perfil, 1× act. ligera, 2× planificados, 1× streams 95 d, 1× bienestar último, 3× bienestar 180 d | 171 |
 | grande | `/calendar` | 1440 | 8 | 14 343 | 4 301 | 1× perfil, 1× act. ligera, 2× planificados, 1× bienestar último, 2× bienestar 180 d, 1× streams 95 d | 164 |
@@ -118,18 +159,18 @@ Fuente: simulada. «Tareas largas»: suma de tareas > 50 ms en la máquina de me
 
 En `grande`, el corte deja 1000 de 1500 filas. En el simulador se quedan las más antiguas, así que faltan las recientes (por eso hay menos peticiones y la actividad reciente no se abre). Sin `order`, el servidor real no garantiza cuáles faltarían.
 
-`/` a 1440 px, perfil real:
+`/` a 1440 px, perfil calibrado:
 
 | Consulta | Filas | KB | KB gzip |
 |----------|------:|---:|--------:|
-| `activities` streams 95 días | 55 | 13 166 | 3 869 |
-| `activities` ligera | 600 | 608 | 255 |
+| `activities` streams 95 días | 68 | 7 724 | 2 376 |
+| `activities` ligera | 533 | 489 | 197 |
 | `wellness_data *` (4 veces) | 181 | 324 | 14 |
 | `planned_workouts *` (2), `profiles *`, bienestar último (2) | — | ~2 | ~1 |
 
 Al cargar `/` se descargan además los trozos de `CalendarPage`, `FitnessStatsPage` y `HealthPage`.
 
-## Composición de las respuestas (perfil real)
+## Composición de las respuestas (perfil provisional; las proporciones reales están arriba)
 
 | Respuesta | KB | KB gzip |
 |-----------|---:|--------:|
@@ -149,20 +190,22 @@ Al cargar `/` se descargan además los trozos de `CalendarPage`, `FitnessStatsPa
 | Bienestar 181 días, `*` | 81 | 3,6 |
 | Bienestar, solo columnas usadas | 34 | 2,1 |
 
-## Flujos (perfil real)
+## Flujos (perfil calibrado)
 
 ### Cambiar de pestaña (1440 px, tras el arranque)
 `/stats`, `/health` y volver a `/`: 1 petición de bienestar cada vez. `/calendar` y `/history`: 0. Recargar repite el arranque completo (12 peticiones): no hay caché persistente.
 
 ### S2 · Rango «Todo», alta manual y vuelta
 
-| Actividades | Telemetría al arrancar | «Todo» descarga | Telemetría tras «Todo» | El alta manual vuelve a descargar | Telemetría después | Pedir «Todo» otra vez |
-|---:|---|---|---|---|---|---|
-| 200 | 55/200 | 35 601 KB (145 act.) | 200/200 | 13 164 KB de streams | **55/201** | no pide nada, sigue 55/201 |
-| 300 | 55/300 | 59 589 KB (245 act.) | 300/300 | 13 164 KB de streams | **55/301** | no pide nada, sigue 55/301 |
-| 600 | 55/600 | 133 140 KB (545 act.), 40 MB gzip | no leída | — | — | — |
+| Paso | Telemetría | Descarga |
+|------|-----------|----------|
+| Arranque | 68/533 | 7 724 KB de streams |
+| Rango «Todo» | 533/533 | 60 295 KB (465 actividades) y 3 de bienestar |
+| Alta manual | — | 8 909 KB en 10 peticiones: otra vez 7 726 KB de streams |
+| Volver a Potencia | **68/534** | — |
+| Pedir «Todo» otra vez | **68/534** | no pide streams |
 
-Con 600, el navegador de la prueba se cerró tras recibir la respuesta. Puede ser un límite del banco (respuesta interceptada de ese tamaño): **no se atribuye a la app**. Cada alta manual cuesta 10 peticiones, 7 de ellas de bienestar (6 de 180 días); «Todo» provoca además 3.
+7 de las 10 peticiones del alta son de bienestar (6 de 180 días).
 
 ### S5 · Sync de Strava con 20 actividades pendientes
 
@@ -178,12 +221,12 @@ Cada actividad guardada provoca 2 recargas de bienestar de 180 días. Las guarda
 
 | Ancho | Ruta | Nodos en el árbol móvil | Nodos en el árbol de escritorio | Árbol visible |
 |--:|------|--:|--:|--|
-| 1440 | `/` | 23 786 | 274 | escritorio |
-| 1440 | `/history` | 23 786 | 450 | escritorio |
-| 390 | `/` | 2 015 | 145 | móvil |
-| 390 | `/history` | 2 015 | 22 278 | móvil |
+| 1440 | `/` | 21 770 | 273 | escritorio |
+| 1440 | `/history` | 21 770 | 482 | escritorio |
+| 390 | `/` | 2 083 | 144 | móvil |
+| 390 | `/history` | 2 083 | 20 226 | móvil |
 
-El panel de historial (≈ 22 000 nodos) existe siempre en uno de los dos árboles, esté o no visible.
+El panel de historial (≈ 20 000 nodos) existe siempre en uno de los dos árboles, esté o no visible.
 
 ### S7 · `wellness_data` vacía con Intervals configurado y ya sincronizado hoy
 
@@ -206,6 +249,7 @@ El panel de historial (≈ 22 000 nodos) existe siempre en uno de los dos árbol
 | `strava_id` | `useStravaSync`, detalle, borrado |
 | `map_polyline` | **solo detalle** (`ActivityDetailPage`, `MapTab`) |
 | `streams_data` | ver tabla siguiente |
+| `tss`, `np`, `intensity_factor`, `tss_method` | existen en la base, vacías; el cliente no las pide y calcula esos valores |
 | `created_at`, `effort_perceived`, `notes`, `user_id` | sin lector encontrado (`user_id` solo se usa como filtro) |
 | `description` | se escribe desde Strava; no se encontró lector para actividades hechas (las lecturas son de entrenos planificados). Confirmar antes de quitarla |
 
