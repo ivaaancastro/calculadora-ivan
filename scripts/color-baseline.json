@@ -1,11 +1,11 @@
 {
   "$comment": "Línea base de scripts/check-colors.mjs. Solo debe bajar (npm run lint:colors -- --update). Subirla a mano exige justificarlo en el PR.",
   "totals": {
-    "palette": 291,
+    "palette": 222,
     "arbitrary": 1,
-    "hex": 60,
+    "hex": 28,
     "rgb": 0,
-    "dark": 67
+    "dark": 52
   },
   "files": {
     "src/App.jsx": {
@@ -22,33 +22,12 @@
       "rgb": 0,
       "dark": 2
     },
-    "src/components/activity/ActivitySharedUI.jsx": {
-      "palette": 4,
-      "arbitrary": 0,
-      "hex": 0,
-      "rgb": 0,
-      "dark": 0
-    },
     "src/components/activity/detail/AnalysisSidebar.jsx": {
       "palette": 4,
       "arbitrary": 0,
       "hex": 0,
       "rgb": 0,
       "dark": 0
-    },
-    "src/components/activity/detail/DataTab.jsx": {
-      "palette": 50,
-      "arbitrary": 0,
-      "hex": 0,
-      "rgb": 0,
-      "dark": 10
-    },
-    "src/components/activity/detail/LapsTab.jsx": {
-      "palette": 15,
-      "arbitrary": 0,
-      "hex": 0,
-      "rgb": 0,
-      "dark": 5
     },
     "src/components/activity/detail/TelemetryPanel.jsx": {
       "palette": 3,
@@ -200,7 +179,7 @@
     "src/hooks/useFitnessAnalytics.js": {
       "palette": 0,
       "arbitrary": 0,
-      "hex": 20,
+      "hex": 17,
       "rgb": 0,
       "dark": 0
     },
@@ -214,7 +193,7 @@
     "src/utils/fitnessStatsEngine.ts": {
       "palette": 11,
       "arbitrary": 0,
-      "hex": 38,
+      "hex": 9,
       "rgb": 0,
       "dark": 0
     }

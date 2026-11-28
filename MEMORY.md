@@ -18,6 +18,7 @@
 - **Auto-sync de Intervals (`fix/intervals-auto-sync`):** corregido el bucle S1 (guarda en memoria: un intento por carga, día y credenciales). El E2E usa credenciales falsas vía `state.profile`. **Pendiente:** hotfix a `main` (`plan.md` de la rama).
 - **Popovers (B5, `feat/popovers-info`):** toda explicación usa `ui/InfoPopover` (API y cuándo no usarlo en `docs/design/forma.md`); `--z-popover: 500`. Los tooltips de gráfica siguen con `ChartTooltip` (B2); segmentos del visor, sin tocar.
 - **Calendario (B4, `feat/calendario-heatmap`):** mapa de carga y tinte del mes con la misma escala fija (`docs/design/forma.md`); sin botón «Forma»; `formatWeekdayShort` en `dates.js`. **Bug previo:** en móvil, el visor y el planificador del Calendario se abren fuera de pantalla (dentro del carrusel). Sin uso: `chartTheme.pmc`, `--chart-pmc-*` y `--z-floating`.
+- **Detalle (B2, `feat/detalle-actividad`):** sin pestaña «Detalle»; Análisis se desplaza por dentro con el mapa fijo. PR 2 (zoom, cursor, tooltips) en `tasks.md`; avisar a la PM antes de empezarlo.
 - **Pendiente después:** Capa 7 (iOS). Roadmap: `docs/branches/feat/webapp-redesign/plan.md`.
 - **Pendientes de producto:** funciones de pago a futuro (no prometer gratuidad); Strava se replantea por sus límites de API y se estudiará **Garmin**. Deuda de la Capa 4: `robots.txt`/`og:image` y CSS bloqueante.
 - `feat/webapp-redesign` remoto = intento descartado: no hacer `git pull` ahí ni usar `archive/webapp-redesign-v1` ni `stash@{0}`.

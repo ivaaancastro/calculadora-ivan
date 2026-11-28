@@ -27,9 +27,10 @@ test.describe(`Detalle por deporte`, () => {
   };
 
   for (const id of ['s-run', 's-ride', 's-hike']) {
-    test(`${id}: Análisis, Mapa, Intervalos y Detalle`, async ({ page }) => {
+    test(`${id}: Análisis, Mapa e Intervalos, sin Detalle`, async ({ page }) => {
       await open(page, id);
-      for (const n of ['Análisis', 'Mapa', 'Intervalos', 'Detalle']) await expect(tab(page, n).first()).toBeVisible();
+      for (const n of ['Análisis', 'Mapa', 'Intervalos']) await expect(tab(page, n).first()).toBeVisible();
+      await expect(tab(page, 'Detalle')).toHaveCount(0);
     });
   }
 
@@ -41,29 +42,24 @@ test.describe(`Detalle por deporte`, () => {
     await expect(page.getByText('Kcal totales').filter({ visible: true }).first()).toBeVisible();
   });
 
-  test('natación (genérico): sin ClimbPro en Detalle', async ({ page }) => {
+  test('natación (genérico): sin subidas ni picos de potencia', async ({ page }) => {
     await open(page, 's-swim');
-    await tab(page, 'Detalle').first().click();
-    await expect(page.getByText('Análisis de Ascensiones (ClimbPro)')).toHaveCount(0);
+    await expect(page.locator('[data-detail="hero"]')).toBeVisible();
+    await expect(page.locator('[data-detail="climbs"], [data-detail="power-peaks"]')).toHaveCount(0);
   });
 
-  test('ClimbPro solo en bici; ritmo en senderismo', async ({ page }) => {
-    await open(page, 's-ride');
-    await tab(page, 'Detalle').first().click();
-    await expect(page.getByText('Análisis de Ascensiones (ClimbPro)')).toBeVisible();
+  test('ritmo en senderismo, sin bloques de bici', async ({ page }) => {
     await open(page, 's-hike');
     await expect(page.getByText('Ritmo Medio').filter({ visible: true }).first()).toBeVisible();
-    await tab(page, 'Detalle').first().click();
-    await expect(page.getByText('Análisis de Ascensiones (ClimbPro)')).toHaveCount(0);
+    await expect(page.locator('[data-detail="climbs"], [data-detail="power-peaks"]')).toHaveCount(0);
   });
 
   test('carrera: selector de zonas FC / Ritmo', async ({ page }) => {
     await open(page, 's-run');
-    await tab(page, 'Detalle').first().click();
-    const ritmo = page.getByRole('button', { name: 'Ritmo', exact: true });
+    const ritmo = page.locator('[data-detail="zone-type"]').getByRole('button', { name: 'Ritmo', exact: true });
     if (await ritmo.count()) {
-      await ritmo.first().click();
-      await expect(page.locator('[data-detail="pace-zones"]')).toBeVisible();
+      await ritmo.click();
+      await expect(page.locator('[data-detail="zones"]')).toContainText('/km');
     }
   });
 });
