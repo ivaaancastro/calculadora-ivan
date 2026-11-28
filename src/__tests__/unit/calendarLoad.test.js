@@ -7,13 +7,13 @@ describe('buildDayLoadLevels', () => {
     it('sin actividad no hay niveles', () => {
         expect(buildDayLoadLevels({}, grid)).toEqual({});
     });
-    it('el día más cargado es nivel 4 y el resto es proporcional', () => {
+    it('usa los cortes fijos del heatmap y deja fuera los planes', () => {
         const byDate = {
-            '2026-06-01': [{ tss: 100 }],
-            '2026-06-02': [{ tss: 50 }, { tss: 0 }],
+            '2026-06-01': [{ tss: 60 }, { tss: 50 }],
+            '2026-06-02': [{ tss: 0 }],
             '2026-06-03': [{ tss: 200, isPlanned: true }],
         };
-        expect(buildDayLoadLevels(byDate, grid)).toEqual({ '2026-06-01': 4, '2026-06-02': 2 });
+        expect(buildDayLoadLevels(byDate, grid)).toEqual({ '2026-06-01': 3, '2026-06-02': 1 });
     });
 });
 
@@ -45,6 +45,6 @@ describe('planProgress (BUG-9)', () => {
 
 describe('buildDayLoadLevels con claves locales (BUG-7)', () => {
     it('la clave del día 1 de la cuadrícula es la local', () => {
-        expect(buildDayLoadLevels({ '2026-06-01': [{ tss: 50 }] }, grid)).toEqual({ '2026-06-01': 4 });
+        expect(buildDayLoadLevels({ '2026-06-01': [{ tss: 50 }] }, grid)).toEqual({ '2026-06-01': 2 });
     });
 });

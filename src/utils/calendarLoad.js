@@ -1,28 +1,17 @@
 // Carga por día y estado de las sesiones del Calendario (Fase Premium D5, PR 2). Sin React.
-import { heatmapLevel } from './heatmapGrid';
+import { dayTotals, loadLevel } from './heatmapGrid';
 import { toDateKey as key } from './dates';
 
-/** TSS realizado por día (solo reales). */
-const realTssByDate = (activitiesByDate) => {
-    const out = {};
-    Object.entries(activitiesByDate || {}).forEach(([k, acts]) => {
-        const sum = (acts || []).reduce((s, a) => s + (!a.isPlanned && a.tss > 0 ? a.tss : 0), 0);
-        if (sum > 0) out[k] = sum;
-    });
-    return out;
-};
-
 /**
- * Nivel de carga 1–4 por día de la cuadrícula visible, relativo al día más cargado del mes mostrado.
- * Los días sin carga no aparecen en el mapa.
+ * Nivel de carga 1–4 por día de la cuadrícula visible, con la escala del heatmap (`loadLevel`).
+ * Los días sin sesión realizada no aparecen en el mapa.
  */
 export const buildDayLoadLevels = (activitiesByDate, calendarGrid) => {
-    const tss = realTssByDate(activitiesByDate);
-    const keys = (calendarGrid || []).flat().map((d) => key(d.date));
-    const max = keys.reduce((m, k) => Math.max(m, tss[k] || 0), 0);
     const levels = {};
-    keys.forEach((k) => {
-        const level = heatmapLevel(tss[k] || 0, max);
+    (calendarGrid || []).flat().forEach((d) => {
+        const k = key(d.date);
+        const { tss, sessions } = dayTotals(activitiesByDate?.[k]);
+        const level = loadLevel(tss, sessions > 0);
         if (level > 0) levels[k] = level;
     });
     return levels;

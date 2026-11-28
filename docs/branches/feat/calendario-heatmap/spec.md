@@ -3,7 +3,7 @@
 - **ID:** spec-b4-calendario-heatmap
 - **Autor:** sesión B4
 - **Fecha:** 2026-11-28
-- **Estado:** pendiente de aprobación
+- **Estado:** aprobada el 2026-11-28 (D1=A, D2=A, D3=B, D4=A, D5=A, D6=A)
 
 ## 1. Objetivo
 Que el mapa de calor del Calendario se entienda sin explicación externa, quitar el botón «Forma»

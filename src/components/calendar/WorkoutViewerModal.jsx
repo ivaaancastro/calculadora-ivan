@@ -2,6 +2,7 @@ import { Bike, Dumbbell, Activity, X, User, Waves } from 'lucide-react';
 import React from 'react';
 import { Modal } from '../ui';
 import { getZoneColor } from './calendarHelpers';
+import { formatDayShort, planDayKey } from '../../utils/dates';
 import { formatNumber } from '../../utils/formatters';
 
 // ── Workout Viewer Modal Component ──────────────────────────────────────────
@@ -82,7 +83,7 @@ export const WorkoutViewerModal = ({ workout, onClose, onDelete, onEdit }) => {
                         </h3>
                         <div className="flex items-center gap-2 mt-1.5">
                             <span className="text-[12px] font-medium text-ink-4">
-                                {workout.date ? new Date(workout.date).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'short' }) : ''}
+                                {formatDayShort(planDayKey(workout.date), { capital: true })}
                             </span>
                             <span className="text-2xs text-faint">•</span>
                             <span className={`text-2xs font-semibold uppercase tracking-[0.05em] ${sport.accent}`}>{sport.label}</span>

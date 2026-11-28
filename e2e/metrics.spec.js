@@ -45,10 +45,14 @@ test('CTL, ATL y TSB cuadran entre sí y entre pantallas', async ({ page }) => {
   await expect(page.locator('[data-stats="hero"]').filter({ visible: true })).toBeVisible();
   expect(await read('tsb')).toBe(first.tsb);
 
+  // El Calendario enseña el cierre de cada semana: la misma resta vale en todas.
   await nav('Calendario');
-  await page.locator('[data-cal="pmc-toggle"]').filter({ visible: true }).click();
-  const stats = page.locator('[data-cal="pmc"]').locator('[data-cal="pmc-stat"]');
-  await expect(stats).toHaveText([`CTL ${first.ctl}`, `ATL ${first.atl}`, new RegExp(`^TSB \\+?${first.tsb}$`)]);
+  const weeks = page.locator('[data-cal="week-panel"] [data-info-trigger]').filter({ visible: true });
+  await expect(weeks.first()).toBeVisible();
+  for (const label of await weeks.evaluateAll((els) => els.map((el) => el.getAttribute('aria-label')))) {
+    const [ctl, atl, tsb] = label.match(/-?\d+/g).map(Number);
+    expect(tsb, label).toBe(ctl - atl);
+  }
 
   await nav('Dashboard');
   await expect.poll(dashboard).toEqual(first);

@@ -6,6 +6,7 @@ import { Button, Input, Modal, Segmented, Select } from '../ui';
 import { WORKOUT_TEMPLATES } from '../../utils/calendarTemplates';
 import { DurationInput } from './DurationInput';
 import { zoneColors } from './calendarHelpers';
+import { formatDayShort } from '../../utils/dates';
 import { POWER_ZONES, POWER_RAMPS } from '../../utils/zones';
 
 export const PlannerModal = ({
@@ -44,7 +45,7 @@ export const PlannerModal = ({
                                 {editingPlanId ? 'Editar Entrenamiento' : 'Planificar Entrenamiento'}
                             </h3>
                             <p className="text-[13px] text-ink-4 mt-0.5">
-                                {selectedDateForPlan?.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}
+                                {formatDayShort(selectedDateForPlan, { capital: true })}
                             </p>
                         </div>
                         <button type="button" aria-label="Cerrar" onClick={() => setIsModalOpen(false)} data-cal="modal-close" className="shrink-0 ml-4 w-11 h-11 flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-surface-2 rounded-lg transition-colors"><X size={15} /></button>

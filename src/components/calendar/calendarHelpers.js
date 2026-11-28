@@ -1,8 +1,5 @@
 import { getChartTheme } from '../charts/chartTheme';
 
-export const WEEKDAYS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
-
-
 // Shared zone styling used in both planner and viewer
 const ZONES = getChartTheme('light').zones.all;
 export const zoneColors = {

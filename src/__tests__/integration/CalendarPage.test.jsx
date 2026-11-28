@@ -29,4 +29,26 @@ describe('CalendarPage (vista de mes)', () => {
         fireEvent.click(screen.getAllByText(/Series/)[0]);
         expect(document.querySelector('[role="dialog"]')).toBeTruthy();
     });
+    it('no tiene botón «Forma» y escribe el día junto a cada fecha', () => {
+        render(<CalendarPage {...base} />);
+        expect(screen.queryByRole('button', { name: /^forma$/i })).toBeNull();
+        const dates = [...document.querySelectorAll('[data-cal="date"]')].map((el) => el.textContent);
+        expect(dates).toContain('Sáb13');
+    });
+    it('recorre el mapa de carga con el teclado y Escape cierra el detalle', () => {
+        vi.useFakeTimers({ now: new Date(2026, 5, 15, 12), toFake: ['Date'] });
+        render(<CalendarPage {...base} />);
+        const map = screen.getByRole('group', { name: /mapa de carga/i });
+        const tip = () => document.querySelector('[data-heat="tooltip"]')?.textContent;
+        fireEvent.keyDown(map, { key: 'ArrowUp' });
+        expect(tip()).toBe('Lun 15 jun · 50 TSS1 sesión · 40m');
+        fireEvent.keyDown(map, { key: 'ArrowUp' });
+        expect(tip()).toBe('Dom 14 jun · Sin actividad');
+        fireEvent.keyDown(map, { key: 'End' });
+        fireEvent.keyDown(map, { key: 'ArrowDown' });
+        expect(tip()).toMatch(/^Lun 15 jun/); // no pasa de hoy
+        fireEvent.keyDown(map, { key: 'Escape' });
+        expect(tip()).toBeUndefined();
+        vi.useRealTimers();
+    });
 });
