@@ -56,8 +56,8 @@ async function setupIntervals(page, { status = 200, failLastSynced = false } = {
 /** Provoca nuevos renderizados recorriendo la app y comprueba que sigue en pie. */
 async function expectAlive(page, errors) {
   await page.getByRole('link', { name: 'Actividades' }).first().click();
-  await expect(page).toHaveURL(/\/activities/);
-  await page.getByRole('link', { name: 'Inicio' }).first().click();
+  await expect(page).toHaveURL(/\/history/);
+  await page.getByRole('link', { name: 'Dashboard' }).first().click();
   await expect(page.getByText('Vaya, algo se ha roto')).toHaveCount(0);
   expect(errors.filter((e) => e.includes('Maximum update depth'))).toEqual([]);
 }

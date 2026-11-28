@@ -7,6 +7,11 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Fixed — Auto-sync de Intervals.icu (`fix/intervals-auto-sync`)
+Spec, plan y tareas en `docs/branches/fix/intervals-auto-sync/`.
+- `fix(intervals):` la sincronización automática se intenta una sola vez por apertura; ya no lanza decenas a la vez ni deja la app en la pantalla de error. Si falla, avisa y lo reintenta al volver a abrir.
+- `fix(intervals):` si no se puede guardar la fecha de la última sincronización, se avisa del error en lugar de mostrar éxito.
+
 ### Changed — Un solo popover de información (B5, `feat/popovers-info`)
 Spec, plan y tareas en `docs/branches/feat/popovers-info/`.
 - `feat(ui):` `InfoPopover` sustituye a `InfoTooltip` y `MetricTooltip`: anclado al dato, flota sin mover la página ni salirse de la pantalla, entra y sale animado, se maneja con teclado y con el dedo (≥ 44 px) y en móvil ya no es una hoja inferior.
