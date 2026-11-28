@@ -12,13 +12,13 @@ Base auditada: `develop` @ `cb595b8` (igual que `main` salvo el merge de la rele
 | **Fix auto-sync de Intervals (urgente, afecta a `main`)** | 1 | — | Por lanzar | `fix/intervals-auto-sync` (prevista) | — | — |
 | B1 Cálculos centralizados | 1 | — | En `develop` | `feat/calculos-distribucion` (última) | #168, #171, #175 | `b1-calculos` |
 | B3 Tema | 1 | — | En `develop` | `feat/tema-sistema` | #169 | `b3-tema` (archivada) |
-| B5 Popovers de información | 1 | código: tras B1 | Implementando | `feat/popovers-info` | — | `b5-popovers` |
-| B8a Auditoría de datos | 1 | — | En `develop`; falta calibrar con datos reales | `docs/auditoria-datos` | #172 | `b8a-datos` |
-| B2 Detalle de actividad | 2 | B1, B5 (y B3 por el mapa) | Bloqueado | — | — | — |
-| B4 Calendario | 2 | B1, B5 | Bloqueado | — | — | — |
+| B5 Popovers de información | 1 | código: tras B1 | En `develop`; falta probar en iPhone | `feat/popovers-info` | #178 | `b5-popovers` |
+| B8a Auditoría de datos | 1 | — | En `develop`, calibrada con datos reales; recortes por decidir | `docs/auditoria-datos-calibrada` (última) | #172, #177 | `b8a-datos` |
+| B2 Detalle de actividad | 2 | B1, B5 (y B3 por el mapa) | Pendiente (desbloqueado) | — | — | — |
+| B4 Calendario | 2 | B1, B5 | Pendiente (desbloqueado) | — | — | — |
 | B7 Modo por deporte | 3 | B1 + brainstorming | Bloqueado | — | — | — |
 | B6 Lenguaje y no repetir | 3 | B1, B2, B7 | Bloqueado | — | — | — |
-| B8b Sincronización Strava | 4 | B8a | Bloqueado | — | — | — |
+| B8b Sincronización Strava | 4 | B8a | Pendiente | — | — | — |
 | B9 Integraciones de salud (investigación) | 4 | — | Pendiente | — | — | — |
 | B10 Marca, iOS y marketing | 5 | B9 (iOS) | Bloqueado | — | — | — |
 
@@ -40,17 +40,15 @@ Los 3 PR (fechas y zonas; PMC y carga; distribución de carga) están en `develo
 - **Falta:** módulo único de zonas y carga, convención hoy/ayer documentada, tests de ATL/TSB, redondeo, TSS por stream, hrTSS y tiempo en zonas.
 
 ### B3 Tema
-- **Existe:** `useTheme` y el pre-pintado leen `prefers-color-scheme` si no hay preferencia guardada; `mapTiles.js` tiene tiles claros y oscuros.
-- **Falta:** reaccionar a cambios del sistema, volver a «Sistema» tras tocar el interruptor, mapa según el tema (`ActivityMap.jsx` arranca en claro), `theme-color` por tema.
+Hecho (#169): opción «Sistema» en Ajustes, mapa según el tema y `theme-color` por tema.
 
 ### B5 Popovers de información
-- **Existe:** dos componentes, `ui/InfoTooltip` y `ui/MetricTooltip`, además de varios `title=` nativos.
-- **Falta:** un solo componente con portal y colisiones, animación de salida, foco y móvil. Pendiente decidir si entran los tooltips de gráfica.
+Hecho (#178): un solo `ui/InfoPopover` sustituye a `InfoTooltip`, `MetricTooltip` y los `title=` informativos del Calendario. Revisado a 1440 y 390 px, claro y oscuro, con datos simulados. **Falta probarlo en un iPhone real.** Fuera: tooltips de gráfica (B2) y heatmap (B4).
 
 ### B8a Auditoría de datos
-Informe y recortes priorizados: `docs/branches/docs/auditoria-datos/informe.md`. Medido con datos simulados; falta ejecutar `consultas.sql`. Un arranque descarga 14,1 MB (93 % streams).
+Informe y recortes priorizados: `docs/branches/docs/auditoria-datos/informe.md`. Tamaños reales (SQL de solo lectura, 2026-11-28) y peticiones simuladas: un arranque descarga 8,5 MB (≈ 2,6 MB con gzip, estimado), 90 % streams; 533 actividades.
 
-Sospechas iniciales, ya confirmadas (el corte a 1.000 filas, solo en el código):
+Sospechas iniciales, ya confirmadas (el corte a 1.000 filas, solo en el código y hoy sin efecto):
 1. **Confirmado con datos simulados (2026-11-27):** el auto-sync de Intervals lanza ~53 sincronizaciones a la vez y la app cae en la pantalla de error (`useIntervalsAutoSync.js`). El código es igual en `main`.
 2. Streams de 95 días descargados al arrancar; un refetch borra los históricos.
 3. `wellness_data select('*')` de 180 días repetido y sin caché.
