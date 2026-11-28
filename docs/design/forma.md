@@ -80,6 +80,12 @@ Una receta de sección (`pages/profile/SettingsSection.jsx`): grupo con cabecera
 El estado de forma (TSB) usa `form-peak`, `form-productive`, `form-overload` y `form-critical`
 (chip del `Hero`, colores de `Delta`). En JS, los mismos valores salen de `chartTheme.js`.
 
+### Mapa de carga (Calendario)
+`charts/ActivityHeatmap` y el tinte de los días del mes comparten escala (`loadLevel` en
+`utils/heatmapGrid.js`): cortes fijos de 50, 100 y 150 TSS sobre `--chart-tss`. El mapa entero es
+un solo control (los cuadros no llegan a 44 px): ratón, arrastre del dedo y flechas; su detalle es
+propio, no `InfoPopover`, y no tapa la cabecera ni la barra inferior.
+
 ## 6. Movimiento
 
 - Nunca `transition-all` (trinquete `npm run lint:motion`, línea base 0). Se anima solo
