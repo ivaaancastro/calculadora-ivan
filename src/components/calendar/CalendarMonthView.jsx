@@ -5,6 +5,7 @@ import { getSportCategory } from '../../utils/tssEngine';
 import { getComplianceForDay, computeWeekStats, findWeekPmc, getWeekNumber } from '../../utils/calendarEngine';
 import { WEEKDAYS, getZoneColor } from './calendarHelpers';
 import { SportIcon } from '../common/SportIcon';
+import { InfoPopover } from '../ui';
 import { formatMinutes, formatNumber } from '../../utils/formatters';
 import { toDateKey } from '../../utils/dates';
 import { getSessionState, planProgress } from '../../utils/calendarLoad';
@@ -46,11 +47,23 @@ const ACT_STATE = {
 };
 
 /** Cifra del resumen semanal: etiqueta pequeña encima, valor tabular debajo. */
-const WeekFigure = ({ label, title, value, tone = 'text-ink-2-soft' }) => (
-    <div className="min-w-0" title={title}>
+const WeekFigure = ({ label, value, tone = 'text-ink-2-soft' }) => (
+    <div className="min-w-0">
         <div className="text-[11px] leading-4 text-ink-4">{label}</div>
         <div className={`text-[12px] leading-4 font-semibold tabular-nums ${tone}`}>{value}</div>
     </div>
+);
+
+/** Qué son las tres cifras de la semana (antes, un `title` por cifra). */
+const WeekLegend = ({ projected }) => (
+    <>
+        <ul className="m-0 p-0 list-none">
+            <li>Fitness (CTL)</li>
+            <li>Fatiga (ATL)</li>
+            <li>Forma (TSB)</li>
+        </ul>
+        {projected && <p className="mt-1.5">Valores proyectados</p>}
+    </>
 );
 
 export const CalendarMonthView = ({
@@ -112,7 +125,7 @@ export const CalendarMonthView = ({
                                         <div data-cal="week-panel" className="hidden lg:flex flex-col gap-3 px-3 py-3 border-r border-line-faint select-none">
                                             <div className="flex items-center justify-between gap-2">
                                                 <span className="text-[12px] font-medium text-ink-4">Semana {weekNum}</span>
-                                                {isProjected && <span className="text-[11px] font-semibold text-action" title="Valores proyectados">Proy.</span>}
+                                                {isProjected && <span className="text-[11px] font-semibold text-action">Proy.</span>}
                                             </div>
 
                                             {/* Lo realizado: carga y tiempo, con la distancia como contexto. Sin sesiones no se pinta un «0». */}
@@ -128,11 +141,17 @@ export const CalendarMonthView = ({
 
                                             {/* Estado de carga al cierre de la semana (Intervals.icu). */}
                                             {weekPmc.ctl != null && (
-                                                <div className="grid grid-cols-3 gap-1.5">
-                                                    <WeekFigure label="Fitness" title="Fitness (CTL)" value={weekPmc.ctl} tone="text-metric-ctl-ink" />
-                                                    <WeekFigure label="Fatiga" title="Fatiga (ATL)" value={weekPmc.atl} tone="text-metric-atl-ink" />
-                                                    <WeekFigure label="Forma" title="Forma (TSB)" value={weekPmc.tsb} tone="text-metric-tsb-ink" />
-                                                </div>
+                                                <InfoPopover
+                                                    title={`Semana ${weekNum}`}
+                                                    content={<WeekLegend projected={isProjected} />}
+                                                    label={`Fitness ${weekPmc.ctl}, Fatiga ${weekPmc.atl}, Forma ${weekPmc.tsb}${isProjected ? ', proyectado' : ''}. Más información`}
+                                                >
+                                                    <div className="grid grid-cols-3 gap-1.5">
+                                                        <WeekFigure label="Fitness" value={weekPmc.ctl} tone="text-metric-ctl-ink" />
+                                                        <WeekFigure label="Fatiga" value={weekPmc.atl} tone="text-metric-atl-ink" />
+                                                        <WeekFigure label="Forma" value={weekPmc.tsb} tone="text-metric-tsb-ink" />
+                                                    </div>
+                                                </InfoPopover>
                                             )}
                                             {ramp != null && (
                                                 <div className="text-[11px] text-ink-4 tabular-nums">
@@ -332,7 +351,7 @@ export const CalendarMonthView = ({
                                                                                 <span className={`shrink-0 ${sportColors.accent}`}><SportIcon type={act.type} size={13} /></span>
                                                                                 <span className="text-[12px] font-semibold leading-none text-ink-2-soft tabular-nums">{formatMinutes(act.duration, { compact: true })}</span>
                                                                                 {act.tss > 0 && <span className="ml-auto text-[11px] font-semibold text-ink-3 tabular-nums">{Math.round(act.tss)} TSS</span>}
-                                                                                {isFulfilled && <span data-cal="check" className="text-[11px] font-bold text-form-peak bg-form-peak/[0.14] rounded-full px-1.5 py-px" title="Plan completado">✓</span>}
+                                                                                {isFulfilled && <span data-cal="check" className="text-[11px] font-bold text-form-peak bg-form-peak/[0.14] rounded-full px-1.5 py-px"><span aria-hidden="true">✓</span><span className="sr-only">Plan completado</span></span>}
                                                                             </div>
                                                                             <div className="flex flex-col gap-0.5">
                                                                                 <span className="text-[12px] font-medium leading-tight truncate text-body">

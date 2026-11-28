@@ -7,7 +7,7 @@ import { MousePointer2, RefreshCw } from 'lucide-react';
 import { formatInterval, formatPace } from '../../hooks/useFitnessAnalytics';
 import { useChartTheme } from '../charts/useChartTheme';
 import { useChartMotion } from '../charts/useChartMotion';
-import { Button, ChartTooltip, InfoTooltip, Segmented } from '../ui';
+import { Button, ChartTooltip, InfoPopover, Segmented } from '../ui';
 import { StatsCard } from './StatsCard';
 import { formatNumber } from '../../utils/formatters';
 import { chartFigureProps, summarizeSeries, summarizeCategories } from '../charts/chartA11y';
@@ -84,7 +84,7 @@ export const MmpAndEfCard = ({
                         </div>
                     </div>
                     <div className="border-t border-slate-200/50 dark:border-zinc-700/50 pt-2 mt-1">
-                        <p className="text-[12px] text-body-2 truncate font-semibold" title={data.name}>{data.name}</p>
+                        <p className="text-[12px] text-body-2 truncate font-semibold">{data.name}</p>
                         <p className="text-2xs text-slate-500">{new Date(data.date).toLocaleDateString()}</p>
                         <div className="flex items-center gap-1 text-2xs text-blue-500 mt-2 font-medium">
                             <MousePointer2 size={10} /> Clic en el punto para abrir
@@ -141,7 +141,7 @@ export const MmpAndEfCard = ({
                             <span className="flex items-center gap-1.5">
                                 <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full ${telemetryStats.percentage >= 85 ? 'bg-positive' : (telemetryStats.percentage >= 40 ? 'bg-warning' : 'bg-danger')}`} />
                                 Telemetría: {telemetryStats.withStreams}/{telemetryStats.total} ({telemetryStats.percentage} %)
-                                <InfoTooltip text="Las curvas MMP requieren telemetría detallada. Las sincronizaciones rápidas de Strava solo traen resúmenes hasta procesar el Deep Sync." />
+                                <InfoPopover label="Más información sobre la telemetría" content="Las curvas MMP requieren telemetría detallada. Las sincronizaciones rápidas de Strava solo traen resúmenes hasta procesar el Deep Sync." />
                             </span>
                         )}
                         {isLoadingHistoricalStreams && (
@@ -167,7 +167,7 @@ export const MmpAndEfCard = ({
                             <div className={`px-2 py-0.5 rounded-full text-2xs font-bold uppercase whitespace-nowrap ${curveSport === 'bike' ? 'bg-power-tint text-power-ink-2' : 'bg-sport-run-tint text-sport-run-ink-3'}`}>
                                 {curveSport === 'bike' ? 'Potencia / FC' : 'Ritmo / FC'}
                             </div>
-                            <InfoTooltip text={curveSport === 'bike' ? "Relación entre vatios medios y pulso medio. Un EF al alza indica que eres más eficiente (generas más vatios a menos pulso)." : "Relación entre velocidad (m/min) y pulso medio. Un EF al alza indica que eres más eficiente (corres más rápido a menos pulso)."} />
+                            <InfoPopover label="Más información sobre la eficiencia aeróbica" content={curveSport === 'bike' ? "Relación entre vatios medios y pulso medio. Un EF al alza indica que eres más eficiente (generas más vatios a menos pulso)." : "Relación entre velocidad (m/min) y pulso medio. Un EF al alza indica que eres más eficiente (corres más rápido a menos pulso)."} />
                         </div>
                         <div className="h-[220px] w-full" {...chartFigureProps('Factor de eficiencia (EF)', summarizeSeries(analytics?.efData?.[curveSport] || [], [{ key: 'ef', label: 'EF' }]))}>
                             <ResponsiveContainer width="100%" height="100%">
@@ -201,7 +201,7 @@ export const MmpAndEfCard = ({
                     <div className="flex flex-col lg:col-span-1 lg:border-x border-line lg:px-6">
                         <div className="flex items-center gap-2 mb-4">
                             <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-3">Curva MMP</span>
-                            <InfoTooltip text="Tu mejor potencia/ritmo para cada duración. Refleja tu perfil de capacidades y récords históricos." />
+                            <InfoPopover label="Más información sobre la curva MMP" content="Tu mejor potencia/ritmo para cada duración. Refleja tu perfil de capacidades y récords históricos." />
                         </div>
                         <div className="h-[220px] w-full" {...chartFigureProps(curveType === 'power' ? 'Curva de potencia máxima' : curveType === 'speed' ? 'Curva de velocidad máxima' : 'Curva de FC máxima', summarizeCategories(currentCurve, 'name', 'value'))}>
                             <ResponsiveContainer width="100%" height="100%">
@@ -234,7 +234,7 @@ export const MmpAndEfCard = ({
                                 <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-3">
                                     {peaksViewMode === 'alltime' ? 'Récords absolutos' : `Récords (${mmpTimeframe === 'all' ? 'Todo' : mmpTimeframe.toUpperCase()})`}
                                 </span>
-                                <InfoTooltip text={peaksViewMode === 'alltime' ? "Tus mejores marcas de todos los tiempos en actividades con telemetría registrada." : "Tus mejores marcas dentro del periodo seleccionado arriba (90d / 1y / Todo)."} />
+                                <InfoPopover label="Más información sobre los récords" content={peaksViewMode === 'alltime' ? "Tus mejores marcas de todos los tiempos en actividades con telemetría registrada." : "Tus mejores marcas dentro del periodo seleccionado arriba (90d / 1y / Todo)."} />
                             </div>
                             <Segmented
                                 variant="card"

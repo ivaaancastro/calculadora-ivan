@@ -19,7 +19,7 @@ const E2E_ENV = {
 };
 
 // Specs que también corren en un teléfono (390 px con toque). El resto, solo en escritorio.
-const MOBILE_SPECS = /(layout|mobile)\.spec\.js/;
+const MOBILE_SPECS = /(layout|mobile|popovers)\.spec\.js/;
 
 export default defineConfig({
   testDir: './e2e',

@@ -7,6 +7,12 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Changed — Un solo popover de información (B5, `feat/popovers-info`)
+Spec, plan y tareas en `docs/branches/feat/popovers-info/`.
+- `feat(ui):` `InfoPopover` sustituye a `InfoTooltip` y `MetricTooltip`: anclado al dato, flota sin mover la página ni salirse de la pantalla, entra y sale animado, se maneja con teclado y con el dedo (≥ 44 px) y en móvil ya no es una hoja inferior.
+- `feat(calendario):` las cifras de cada semana abren un popover con sus nombres, en lugar de `title=` nativos.
+- `fix(detalle):` la explicación de una cifra ya no aparece fuera de la pantalla.
+
 ### Changed — Cálculos centralizados (B1, #168, #171 y `feat/calculos-distribucion`)
 Spec, plan y tareas en `docs/branches/feat/calculos-centralizados/`; fórmulas en `docs/architecture/metricas.md`. **Algunas cifras cambian respecto a antes: es la corrección buscada.**
 - `feat(calculos):` fechas y zonas en un solo sitio; las zonas ya no pierden segundos entre rangos y el detalle de una salida en bici usa las zonas de bici.
