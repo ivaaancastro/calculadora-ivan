@@ -5,7 +5,7 @@
 - **Título:** Un solo popover de información, anclado al dato
 - **Autor:** agente B5 (Claude Code)
 - **Fecha:** 2026-11-27
-- **Estado:** en curso (aprobada el 2026-11-27; el código espera a B1 en `develop`)
+- **Estado:** implementada (aprobada el 2026-11-27; PR a `develop` pendiente de revisión)
 
 ## 2. Objetivo
 Un único componente `InfoPopover` para toda la información explicativa: anclado al dato, flotando por encima sin mover la página, con animación de entrada y de salida, usable con teclado y en el móvil. Sustituye a los dos actuales.
@@ -43,28 +43,28 @@ Los demás `title=` de `src/` son props de React (`EmptyState`, `SettingsRow`, t
 
 ## 4. Requisitos funcionales
 
-- [ ] **RF1 — Un componente.** `ui/InfoPopover.jsx` + `infoPopoverClasses.js`. Sin hijos, pinta el botón «?» de hoy (nombre accesible «Más información sobre …»). Con hijos, todo el hijo es el disparador, sin icono (como hoy en el detalle). Props: `title` (opcional), `content` (texto o nodos), `label`, `children`.
-- [ ] **RF2 — Flota sin mover la página.** Portal en `body`, `position: fixed`. Abrir o cerrar no cambia la posición de ningún elemento ni el tamaño desplazable del documento. No bloquea el desplazamiento.
-- [ ] **RF3 — Anclado y dentro de la pantalla.** Encima o debajo del disparador según quepa (preferencia: encima), desplazado en horizontal para dejar ≥ 8 px a cada borde, respetando las áreas seguras y la barra inferior; flecha apuntando al disparador. Ancho `min(288px, 100vw − 16px)`; si el texto no cabe en alto, desplaza por dentro. Se recoloca al desplazar o cambiar el tamaño y se cierra si el disparador deja de verse (también al cambiar de pantalla en el carrusel móvil o de ruta).
-- [ ] **RF4 — Capa.** Nuevo token `--z-popover` por encima de hojas, visor, panel flotante y controles de Leaflet (400) y por debajo de los avisos (9999).
-- [ ] **RF5 — Apertura y cierre.** Clic, toque, Enter o Espacio alternan (con ratón, además, el botón «?» abre al pasar por encima tras 150 ms; las cifras no). Cierran: Escape, tocar fuera, salir con Tab y el propio disparador. Solo uno abierto a la vez. Un toque dentro del popover no activa gestos ni clics de lo que hay debajo (los eventos de React atraviesan el portal: se detienen).
-- [ ] **RF6 — Teclado y lector de pantalla.** Disparador con `aria-expanded` y `aria-controls`; panel `role="dialog"` no modal con nombre accesible. Al abrir, el foco pasa al panel; al cerrar con Escape o Tab, vuelve al disparador (con Tab continúa desde él); al tocar fuera no se roba el foco. Escape dentro de un modal cierra solo el popover.
-- [ ] **RF7 — Animación.** Entrada: opacidad y escala 0,96 → 1 desde el lado del ancla, `--dur-base`. Salida: la inversa, `--dur-fast`, desmontando al terminar. Con `prefers-reduced-motion`, solo opacidad. Solo `opacity` y `transform` (`lint:motion` en 0).
-- [ ] **RF8 — Móvil.** Zona táctil ≥ 44 px en puntero grueso; el mismo popover anclado (ver D3).
-- [ ] **RF9 — Sustitución completa.** Todas las llamadas migradas con los textos actuales sin cambios; `InfoTooltip`, `MetricTooltip`, sus recetas, sus tokens `--tooltip-info*` y la clase `z-popover` suelta desaparecen; ambos componentes entran en `scripts/ui-retired.json`.
-- [ ] **RF10 — `title=`.** Se aplica la tabla 3.2.
-- [ ] **RF11 — Documentación.** `docs/design/forma.md`: primitiva `InfoPopover`, cuándo usarla (y cuándo no: acciones, gráficas, texto truncado) y su API, para B2 y B4.
+- [x] **RF1 — Un componente.** `ui/InfoPopover.jsx` + `infoPopoverClasses.js`. Sin hijos, pinta el botón «?» de hoy (nombre accesible «Más información sobre …»). Con hijos, todo el hijo es el disparador, sin icono (como hoy en el detalle). Props: `title` (opcional), `content` (texto o nodos), `label`, `children`.
+- [x] **RF2 — Flota sin mover la página.** Portal en `body`, `position: fixed`. Abrir o cerrar no cambia la posición de ningún elemento ni el tamaño desplazable del documento. No bloquea el desplazamiento.
+- [x] **RF3 — Anclado y dentro de la pantalla.** Encima o debajo del disparador según quepa (preferencia: encima), desplazado en horizontal para dejar ≥ 8 px a cada borde, respetando las áreas seguras y la barra inferior; flecha apuntando al disparador. Ancho `min(288px, 100vw − 16px)`; si el texto no cabe en alto, desplaza por dentro. Se recoloca al desplazar o cambiar el tamaño y se cierra si el disparador deja de verse (también al cambiar de pantalla en el carrusel móvil o de ruta).
+- [x] **RF4 — Capa.** Nuevo token `--z-popover` por encima de hojas, visor, panel flotante y controles de Leaflet (400) y por debajo de los avisos (9999).
+- [x] **RF5 — Apertura y cierre.** Clic, toque, Enter o Espacio alternan (con ratón, además, el botón «?» abre al pasar por encima tras 150 ms; las cifras no). Cierran: Escape, tocar fuera, salir con Tab y el propio disparador. Solo uno abierto a la vez. Un toque dentro del popover no activa gestos ni clics de lo que hay debajo (los eventos de React atraviesan el portal: se detienen).
+- [x] **RF6 — Teclado y lector de pantalla.** Disparador con `aria-expanded` y `aria-controls`; panel `role="dialog"` no modal con nombre accesible. Al abrir, el foco pasa al panel; al cerrar con Escape o Tab, vuelve al disparador (con Tab continúa desde él); al tocar fuera no se roba el foco. Escape dentro de un modal cierra solo el popover.
+- [x] **RF7 — Animación.** Entrada: opacidad y escala 0,96 → 1 desde el lado del ancla, `--dur-base`. Salida: la inversa, `--dur-fast`, desmontando al terminar. Con `prefers-reduced-motion`, solo opacidad. Solo `opacity` y `transform` (`lint:motion` en 0).
+- [x] **RF8 — Móvil.** Zona táctil ≥ 44 px en puntero grueso; el mismo popover anclado (ver D3).
+- [x] **RF9 — Sustitución completa.** Todas las llamadas migradas con los textos actuales sin cambios; `InfoTooltip`, `MetricTooltip`, sus recetas, sus tokens `--tooltip-info*` y la clase `z-popover` suelta desaparecen; ambos componentes entran en `scripts/ui-retired.json`.
+- [x] **RF10 — `title=`.** Se aplica la tabla 3.2.
+- [x] **RF11 — Documentación.** `docs/design/forma.md`: primitiva `InfoPopover`, cuándo usarla (y cuándo no: acciones, gráficas, texto truncado) y su API, para B2 y B4.
 
 ### Fuera de alcance
 Tooltips de gráfica (D2), heatmap, botón «Forma» y `PmcFloatingChart` (B4), tema (B3), motores de cálculo (B1), textos nuevos o reescritos, y el `Modal` (se sigue usando donde ya se usa).
 
 ## 5. Criterios de aceptación
-- [ ] `grep` en `src/` no encuentra `InfoTooltip` ni `MetricTooltip`.
-- [ ] A 390 y 1440 px, abrir cualquier popover no mueve nada (`scrollWidth`/`scrollHeight` y cajas vecinas iguales) y el panel queda entero dentro de la pantalla, también tras desplazar.
-- [ ] Teclado completo (Tab, Enter, Escape, retorno del foco) y toque (abrir, cerrar fuera) probados.
-- [ ] Salida animada; sin animación de escala con movimiento reducido.
-- [ ] `npm run verify` en verde; CI en verde en < 5 min.
-- [ ] Capturas antes/después a 390 y 1440 px, claro y oscuro, en el PR.
+- [x] `grep` en `src/` no encuentra `InfoTooltip` ni `MetricTooltip`.
+- [x] A 390 y 1440 px, abrir cualquier popover no mueve nada (`scrollWidth`/`scrollHeight` y cajas vecinas iguales) y el panel queda entero dentro de la pantalla, también tras desplazar.
+- [x] Teclado completo (Tab, Enter, Escape, retorno del foco) y toque (abrir, cerrar fuera) probados.
+- [x] Salida animada; sin animación de escala con movimiento reducido.
+- [ ] `npm run verify` en verde (hecho); CI en verde en < 5 min (se comprueba en el PR).
+- [ ] Capturas antes/después a 390 y 1440 px, claro y oscuro, en el PR. No adjuntas: revisión visual parcial en el navegador integrado (ver `tasks.md`).
 
 ## 6. Diseño técnico
 - **Nuevo:** `src/components/ui/InfoPopover.jsx`, `infoPopoverClasses.js`, `popoverPosition.js` (función pura: rectángulos y ventana → posición, lado y flecha; ver D1).

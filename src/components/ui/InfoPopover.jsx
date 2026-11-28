@@ -55,6 +55,7 @@ export function InfoPopover({ content, title, label = 'Más información', child
   const timerRef = useRef(null);
   const id = useId();
   const titleId = `${id}-title`;
+  const bodyId = `${id}-body`;
   const open = status === 'open';
 
   const clearTimer = () => clearTimeout(timerRef.current);
@@ -243,6 +244,7 @@ export function InfoPopover({ content, title, label = 'Más información', child
               role="dialog"
               aria-labelledby={title ? titleId : undefined}
               aria-label={title ? undefined : label}
+              aria-describedby={bodyId}
               aria-hidden={open ? undefined : true}
               tabIndex={-1}
               data-state={open ? 'open' : 'closed'}
@@ -264,7 +266,9 @@ export function InfoPopover({ content, title, label = 'Más información', child
                     {title}
                   </div>
                 )}
-                <div className={C.body}>{content}</div>
+                <div id={bodyId} className={C.body}>
+                  {content}
+                </div>
               </div>
             </div>
           </div>,

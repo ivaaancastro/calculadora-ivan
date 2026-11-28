@@ -32,7 +32,7 @@ Cada métrica aparece **una vez** por pantalla, donde mejor se entiende. Si hace
 bloque, se enlaza o se resume sin repetir la cifra. La cifra principal lleva
 `data-metric="<clave>"` (las primitivas lo ponen con la prop `metric`): el E2E
 `e2e/metrics.spec.js` falla si una clave se ve dos veces (helper `e2e/support/metrics.js`).
-Lo que no se ve no cuenta: pestañas fuera de pantalla, tooltips y el readout de un gráfico
+Lo que no se ve no cuenta: pestañas fuera de pantalla, popovers, tooltips y el readout de un gráfico
 mientras no se pasa el cursor (debe estar oculto, no mostrar «hoy»).
 
 Claves en uso: `ctl`, `atl`, `tsb`, `acwr`, `ramp`, `vo2max` (`vo2max-run`, `vo2max-bike` en
@@ -131,6 +131,25 @@ regla vive fuera), `label` (contexto para lectores de pantalla), `size` `sm | md
 ### `EmptyState`
 `icon`, `title`, `description`, `tone` (`neutral | info | warning | danger`; `danger` es el
 estado de error, con `role="alert"`), `action` (o `children`), `surface`, `className`.
+
+### `InfoPopover`
+El **único** popover de información. Anclado a su disparador, flota en un portal (no mueve la
+página), no se sale de la pantalla ni tapa la cabecera o la barra inferior, y entra y sale
+animado. Clic, toque, Enter o Espacio abren; Escape, Tab, tocar fuera o el disparador cierran;
+solo hay uno abierto.
+
+| Prop | Qué |
+|---|---|
+| `content` | texto o nodos del panel |
+| `title` | encabezado opcional |
+| `label` | nombre accesible del disparador («Más información sobre …»); con `children`, que incluya el valor |
+| `children` | si lo hay, todo el hijo es el disparador (≥ 44 px, sin icono); si no, se pinta el botón «?», que además abre al pasar el ratón |
+
+Úsalo para **explicar un dato**. No para: nombrar un botón de icono (`aria-label`, y `title` si
+se quiere pista con ratón), valores que siguen al cursor en una gráfica (`ChartTooltip`) ni
+texto recortado de una fila que ya se puede abrir. No lo pongas dentro de otro control pulsable
+ni dentro de un `Modal` con `trapFocus`. Ejemplos: `fitness/StatsCard.jsx` (prop `info`),
+`activity/detail/DetailHero.jsx` y el resumen semanal de `calendar/CalendarMonthView.jsx`.
 
 ### `Segmented tabs`
 Con `tabs` e `idPrefix` (y `options`), el control es una lista de pestañas accesible:

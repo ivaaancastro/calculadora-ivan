@@ -35,6 +35,8 @@ describe('ui/InfoPopover · botón «?»', () => {
     expect(trigger().getAttribute('aria-expanded')).toBe('true');
     expect(trigger().getAttribute('aria-controls')).toBe(d.id);
     expect(d.getAttribute('aria-label')).toBe('Más información');
+    // El texto se anuncia al recibir el foco.
+    expect(document.getElementById(d.getAttribute('aria-describedby')).textContent).toBe('Hola');
   });
 
   it('con título, el panel toma su nombre de él', () => {
