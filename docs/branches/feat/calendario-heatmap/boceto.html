@@ -1,0 +1,28 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boceto heatmap B4</title>
+<style>
+body{margin:0;padding:24px 16px;font:12px system-ui,sans-serif;background:#eef1f8;color:#0c0f16;display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.card{background:#fff;border:1px solid #dde1ec;border-radius:12px;padding:14px;width:332px;box-sizing:content-box}
+h1{width:100%;font-size:14px;margin:0}.k{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#59606e}
+.q{display:inline-block;width:16px;height:16px;border:1px solid #aab;border-radius:50%;text-align:center;line-height:16px;margin-left:6px}
+.legend{display:flex;gap:10px;margin-top:10px;font-size:11px;color:#59606e;flex-wrap:wrap}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
+svg text{font-size:11px;fill:#59606e}.cal{display:grid;grid-template-columns:repeat(4,1fr);width:332px;background:#fff;border:1px solid #dde1ec}
+.cal div{height:70px;padding:8px;border-right:1px solid #eee;font-weight:600}
+</style><body>
+<h1>Heatmap propuesto (D1=A, D2=A, D3=B, D4=A) · datos inventados</h1>
+<div class="card"><div class="k">Carga diaria · TSS<span class="q">?</span></div><svg id="hm" width="332" height="158"></svg>
+<div class="legend" id="lg"></div></div>
+<h1>Día junto a la fecha (D6=A)</h1>
+<div class="cal"><div style="background:#7c3aed12">Jue 11</div><div>Vie 12</div><div style="background:#7c3aed0a">Sáb 13</div><div>Dom 14</div></div>
+<script>
+const NS='http://www.w3.org/2000/svg',s=document.getElementById('hm');
+const el=(t,a,x)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x)e.textContent=x;s.appendChild(e)};
+const op=[0,.25,.45,.7,1],S=16,P=19,L=28,T=18;
+[['Mar',0],['Abr',3],['May',7],['Jun',12]].forEach(([m,c])=>el('text',{x:L+c*P,y:11},m));
+[['Lun',0],['Mié',2],['Vie',4]].forEach(([d,r])=>el('text',{x:0,y:T+r*P+12},d));
+let n=7;for(let c=0;c<16;c++)for(let r=0;r<7;r++){n=(n*73+41)%101;const f=c==15&&r>0;
+const v=f||n<35?0:1+(n%4);el('rect',{x:L+c*P,y:T+r*P,width:S,height:S,rx:4,fill:v?'#7c3aed':'#eceef5','fill-opacity':f?0:v?op[v]:1,stroke:c==15&&r==0?'#2457ff':f?'#e4e7ef':'none','stroke-width':c==15&&r==0?2:1})}
+el('rect',{x:150,y:50,width:178,height:42,rx:8,fill:'#0c0f16'});
+[['Sáb 16 may · 112 TSS',68,700],['2 sesiones · 2 h 29 m',83,400]].forEach(([t,y,w])=>{el('text',{x:160,y,style:`fill:#fff;font-weight:${w}`},t)});
+document.getElementById('lg').innerHTML=['Sin carga','1–49','50–99','100–149','150 o más'].map((t,i)=>`<span><i style="background:${i?'#7c3aed':'#eceef5'};opacity:${i?op[i]:1}"></i>${t}</span>`).join('');
+</script></body></html>
