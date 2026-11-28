@@ -8,7 +8,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useChartTheme } from './useChartTheme';
 import { chartFigureProps } from './chartA11y';
 import { InfoPopover } from '../ui';
-import { popoverPosition } from '../ui/popoverPosition';
+import { intersectRects, popoverPosition } from '../ui/popoverPosition';
 import { buildHeatmap, dayTotals, LOAD_LEVEL_LABELS, LOAD_THRESHOLDS } from '../../utils/heatmapGrid';
 import { activityDayKey, formatDayShort } from '../../utils/dates';
 import { formatMinutes } from '../../utils/formatters';
@@ -44,16 +44,24 @@ const Explanation = ({ weeks }) => (
   </>
 );
 
-/** Zona de la ventana que el detalle puede ocupar: bajo la cabecera y sobre la barra inferior. */
-function usableArea() {
+/**
+ * Zona de la ventana que el detalle puede ocupar: bajo la cabecera, sobre la barra inferior y
+ * dentro de los contenedores que recortan lo que sobresale (la tarjeta del Calendario, el carrusel).
+ */
+function usableArea(el) {
   const nav = document.querySelector('nav.glass-nav')?.getBoundingClientRect();
   const dock = document.querySelector('[data-shell="dock"]')?.getBoundingClientRect();
-  return {
-    left: 0,
-    top: Math.max(0, nav?.bottom ?? 0),
-    right: document.documentElement.clientWidth || window.innerWidth,
-    bottom: dock?.height ? dock.top : window.innerHeight,
-  };
+  const top = Math.max(0, nav?.bottom ?? 0);
+  const right = document.documentElement.clientWidth || window.innerWidth;
+  const bottom = dock?.height ? dock.top : window.innerHeight;
+  let area = { left: 0, top, right, bottom, width: right, height: bottom - top };
+  for (let n = el.parentElement; n && n !== document.body; n = n.parentElement) {
+    const { overflowX, overflowY } = getComputedStyle(n);
+    if ((overflowX || 'visible') !== 'visible' || (overflowY || 'visible') !== 'visible') {
+      area = intersectRects(area, n.getBoundingClientRect()) ?? area;
+    }
+  }
+  return area;
 }
 
 export function ActivityHeatmap({ activities, weeks = 16 }) {
@@ -76,7 +84,9 @@ export function ActivityHeatmap({ activities, weeks = 16 }) {
     };
   }, [activities, weeks]);
 
-  const [selected, setSelected] = useState(null);
+  // `spoken`: el detalle se lee en voz alta (teclado o toque), no al pasar el ratón o arrastrar.
+  const [{ index: selected, spoken }, setSelection] = useState({ index: null, spoken: false });
+  const select = (index, spoken = false) => setSelection({ index, spoken });
   const rootRef = useRef(null);
   const svgRef = useRef(null);
   const tipRef = useRef(null);
@@ -96,20 +106,29 @@ export function ActivityHeatmap({ activities, weeks = 16 }) {
     const index = col * 7 + row;
     return index <= lastIndex ? index : null;
   };
-  const point = (e) => setSelected(indexAt(e));
+  const press = (e) => select(indexAt(e), e.pointerType !== 'mouse');
+  // Moverse dentro del mismo día no cambia nada: el toque recién anunciado se queda anunciado.
+  const move = (e) => {
+    const index = indexAt(e);
+    if (index !== selected) select(index);
+  };
 
   const onKeyDown = (e) => {
-    if (e.key === 'Escape') { setSelected(null); return; }
+    if (e.key === 'Escape') { select(null); return; }
     const step = ARROWS[e.key];
     if (step === undefined) return;
     e.preventDefault();
-    setSelected((s) => (s == null && Number.isFinite(step) ? lastIndex : Math.min(Math.max((s ?? lastIndex) + step, 0), lastIndex)));
+    if (!Number.isFinite(step)) { select(step < 0 ? 0 : lastIndex, true); return; }
+    if (selected == null) { select(lastIndex, true); return; }
+    // En un borde no se mueve: recortar el salto de semana cambiaría de día de la semana.
+    const next = selected + step;
+    if (next >= 0 && next <= lastIndex) select(next, true);
   };
 
   // Con el dedo el detalle se queda al levantarlo: lo cierra un toque fuera del mapa.
   useEffect(() => {
     if (selected == null) return undefined;
-    const outside = (e) => { if (!svgRef.current?.contains(e.target)) setSelected(null); };
+    const outside = (e) => { if (!svgRef.current?.contains(e.target)) setSelection({ index: null, spoken: false }); };
     document.addEventListener('pointerdown', outside, true);
     return () => document.removeEventListener('pointerdown', outside, true);
   }, [selected]);
@@ -123,7 +142,7 @@ export function ActivityHeatmap({ activities, weeks = 16 }) {
     const pos = popoverPosition({
       anchor: mark.getBoundingClientRect(),
       panel: { width: tip.offsetWidth, height: tip.offsetHeight },
-      area: usableArea(),
+      area: usableArea(rootRef.current),
     });
     tip.style.left = `${pos.left - origin.left}px`;
     tip.style.top = `${pos.top - origin.top}px`;
@@ -138,9 +157,11 @@ export function ActivityHeatmap({ activities, weeks = 16 }) {
       <div
         role="group"
         tabIndex={0}
+        // Arrastrar el dedo recorre los días: el carrusel móvil no debe cambiar de pestaña.
+        data-no-swipe=""
         aria-label={`Días del mapa de carga, últimas ${weeks} semanas. Usa las flechas para recorrerlos.`}
         onKeyDown={onKeyDown}
-        onBlur={() => setSelected(null)}
+        onBlur={() => select(null)}
         className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action-bright"
       >
         <svg
@@ -149,15 +170,24 @@ export function ActivityHeatmap({ activities, weeks = 16 }) {
           width={width}
           height={height}
           className="block max-w-full h-auto touch-pan-y select-none cursor-pointer"
-          onPointerDown={point}
-          onPointerMove={point}
-          onPointerLeave={(e) => { if (e.pointerType === 'mouse') setSelected(null); }}
-          onPointerCancel={() => setSelected(null)}
+          onPointerDown={press}
+          onPointerMove={move}
+          onPointerLeave={(e) => { if (e.pointerType === 'mouse') select(null); }}
+          onPointerCancel={() => select(null)}
           {...chartFigureProps('Mapa de carga diaria', `Últimas ${weeks} semanas: ${days} días con actividad, ${total} TSS en total`)}
         >
           <g fontSize="11" className="fill-ink-4" aria-hidden="true">
+            {/* En la última columna el nombre no cabe hacia la derecha: se alinea con su borde. */}
             {months.map((m) => (
-              <text key={m.col} data-heat="month" x={LEFT + m.col * STEP} y={11}>{m.label}</text>
+              <text
+                key={m.col}
+                data-heat="month"
+                x={LEFT + m.col * STEP + (m.col === weeks - 1 ? CELL : 0)}
+                y={11}
+                textAnchor={m.col === weeks - 1 ? 'end' : 'start'}
+              >
+                {m.label}
+              </text>
             ))}
             {WEEKDAY_ROWS.map(([label, row]) => (
               <text key={label} data-heat="weekday" x={0} y={TOP + row * STEP + 12}>{label}</text>
@@ -213,7 +243,7 @@ export function ActivityHeatmap({ activities, weeks = 16 }) {
           {detail.text && <div className="text-[11px]">{detail.text}</div>}
         </div>
       )}
-      <p className="sr-only" aria-live="polite">{detail ? [detail.title, detail.text].filter(Boolean).join('. ') : ''}</p>
+      <p className="sr-only" aria-live="polite">{detail && spoken ? [detail.title, detail.text].filter(Boolean).join('. ') : ''}</p>
     </div>
   );
 }

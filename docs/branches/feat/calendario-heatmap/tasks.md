@@ -16,3 +16,10 @@ Spec aprobada el 2026-11-28 (D1=A, D2=A, D3=B, D4=A, D5=A, D6=A).
 - La leyenda dice «1–49»; «Sin sesión» es el cuadro gris.
 - `e2e/metrics`: el Calendario no enseña las cifras de hoy sin la gráfica flotante; se comprueba
   `TSB = CTL − ATL` en cada semana.
+
+## Revisión del PR #183 (sesión PM)
+- [x] Arrastrar por el mapa cambiaba de pestaña en móvil (`data-no-swipe`, E2E con arrastre real)
+- [x] El detalle se cortaba en la tarjeta (el área se limita a los contenedores que recortan)
+- [x] Mes cortado en la última columna
+- [x] Izquierda/derecha en un borde ya no cambia de día de la semana
+- [x] `aria-live` solo anuncia con teclado o toque

@@ -51,4 +51,31 @@ describe('CalendarPage (vista de mes)', () => {
         expect(tip()).toBeUndefined();
         vi.useRealTimers();
     });
+    it('en un borde del mapa, saltar de semana no cambia de día', () => {
+        vi.useFakeTimers({ now: new Date(2026, 5, 17, 12), toFake: ['Date'] }); // miércoles
+        render(<CalendarPage {...base} />);
+        const map = screen.getByRole('group', { name: /mapa de carga/i });
+        const tip = () => document.querySelector('[data-heat="tooltip"]').textContent;
+        fireEvent.keyDown(map, { key: 'Home' }); // lunes de la primera semana
+        fireEvent.keyDown(map, { key: 'ArrowDown' });
+        const first = tip();
+        expect(first).toMatch(/^Mar /);
+        fireEvent.keyDown(map, { key: 'ArrowLeft' });
+        expect(tip()).toBe(first);
+        fireEvent.keyDown(map, { key: 'End' });
+        fireEvent.keyDown(map, { key: 'ArrowUp' }); // martes de esta semana
+        fireEvent.keyDown(map, { key: 'ArrowRight' });
+        expect(tip()).toMatch(/^Mar 16 jun/);
+        vi.useRealTimers();
+    });
+    it('anuncia el detalle con el teclado, no al pasar el ratón', () => {
+        render(<CalendarPage {...base} />);
+        const map = screen.getByRole('group', { name: /mapa de carga/i });
+        const live = () => document.querySelector('[data-chart="heatmap"] [aria-live]').textContent;
+        fireEvent.pointerMove(map.querySelector('svg'), { pointerType: 'mouse', clientX: 40, clientY: 30 });
+        expect(document.querySelector('[data-heat="tooltip"]')).toBeTruthy();
+        expect(live()).toBe('');
+        fireEvent.keyDown(map, { key: 'End' });
+        expect(live()).not.toBe('');
+    });
 });
