@@ -9,13 +9,13 @@ Base auditada: `develop` @ `cb595b8` (igual que `main` salvo el merge de la rele
 
 | Bloque | Oleada | Depende de | Estado | Rama | PR | Sesión |
 |--------|--------|-----------|--------|------|----|--------|
-| **Fix auto-sync de Intervals (urgente, afecta a `main`)** | 1 | — | Spec (en redacción) | `fix/intervals-auto-sync` | — | `fix-urgente-bucle-de-aut` |
+| **Fix auto-sync de Intervals (urgente, afecta a `main`)** | 1 | — | Implementando | `fix/intervals-auto-sync` | — | `fix-urgente-bucle-de-aut` |
 | B1 Cálculos centralizados | 1 | — | En `develop` | `feat/calculos-distribucion` (última) | #168, #171, #175 | `b1-calculos` |
 | B3 Tema | 1 | — | En `develop` | `feat/tema-sistema` | #169 | `b3-tema` (archivada) |
 | B5 Popovers de información | 1 | código: tras B1 | En `develop`; falta probar en iPhone | `feat/popovers-info` | #178 | `b5-popovers` |
 | B8a Auditoría de datos | 1 | — | En `develop`, calibrada con datos reales; recortes por decidir | `docs/auditoria-datos-calibrada` (última) | #172, #177 | `b8a-datos` |
-| B2 Detalle de actividad | 2 | B1, B5 (y B3 por el mapa) | Spec (en redacción) | `feat/detalle-actividad` | — | `b2-detalle` |
-| B4 Calendario | 2 | B1, B5 | Spec (en redacción) | `feat/calendario-heatmap` | — | `b4-calendario` |
+| B2 Detalle de actividad | 2 | B1, B5 (y B3 por el mapa) | Implementando (PR 1 de 2) | `feat/detalle-actividad` | — | `b2-detalle` |
+| B4 Calendario | 2 | B1, B5 | Implementando | `feat/calendario-heatmap` | — | `b4-calendario` |
 | B7 Modo por deporte | 3 | B1 + brainstorming | Bloqueado | — | — | — |
 | B6 Lenguaje y no repetir | 3 | B1, B2, B7 | Bloqueado | — | — | — |
 | B8b Sincronización Strava | 4 | B8a | Pendiente | — | — | — |
@@ -110,7 +110,12 @@ Cada sesión usa su worktree desde `origin/develop` y redacta `spec.md` y `plan.
 | B2 | `components/activity/**`, `ActivityDetailPage.jsx`, `components/charts/**` (salvo `ActivityHeatmap`), `ui/ChartTooltip`, `e2e/detail-*` | 5186 / 5286 |
 | B4 | `components/calendar/**`, `CalendarPage.jsx`, `charts/ActivityHeatmap.jsx`, E2E del Calendario | 5187 / 5287 |
 
-Cada una presenta `spec.md` y `plan.md` antes de programar.
+El 2026-11-28 se aprobaron las tres specs con las opciones recomendadas:
+- **Fix auto-sync:** hotfix a `main` solo con este fix (el merge a `main` se autoriza aparte) y un reintento por apertura.
+- **B2:** D1–D7 = A (mapa fijo, gráficas primero, sin «Perfil metabólico», eje en distancia, tooltip único).
+- **B4:** TSS con cortes fijos, 16 semanas, tooltip, tinte con la misma escala y día abreviado en cada celda.
+
+**Hallazgo de B2:** picos de potencia, NP y VI cuentan muestras como segundos. Fix propuesto, sin lanzar; coordinar con el PR 2 de B2.
 
 ## Decisiones
 
