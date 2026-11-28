@@ -13,6 +13,7 @@
  */
 
 import { ZONE_PACE } from './zones';
+import { activeSeconds } from './streamTime';
 import { activityDayKey, addDays, planDayKey, todayKey } from './dates';
 import { acwr, fitnessTrend, monotonyStrain, rampAt, rollingLoad } from './load';
 
@@ -287,24 +288,17 @@ function trimpNorm1h(
  * a partir de los streams de vatios y tiempo.
  *
  * Algoritmo:
- * 1. Reconstruye stream a 1Hz, colapsando pausas largas (>10s) a 1 segundo.
+ * 1. Reconstruye el stream a 1 Hz, acortando las pausas al umbral común (`streamTime`).
  * 2. Aplica media móvil de 30s exacta (estilo WKO / Intervals.icu).
  * 3. Eleva cada SMA a la 4ª potencia, promedia, y saca la raíz 4.
  */
-function calculateNPAndDuration(
+export function calculateNPAndDuration(
   watts: number[],
   time: number[]
 ): { np: number; duration: number } {
   if (!watts || !time || watts.length < 2) return { np: 0, duration: 0 };
 
-  // Reconstruir stream a 1Hz asegurando potencia continua
-  const activeWatts: number[] = [watts[0] || 0];
-  for (let i = 1; i < time.length; i++) {
-    // Pausas largas (>10s) se colapsan a 1 segundo para suspender el NP
-    const gap = Math.min(time[i] - time[i - 1], 10);
-    const w = watts[i] || 0;
-    for (let j = 0; j < gap; j++) activeWatts.push(w);
-  }
+  const activeWatts: number[] = activeSeconds(watts, time);
 
   // Media móvil de 30s y acumulación de la 4ª potencia
   let sumNp = 0;

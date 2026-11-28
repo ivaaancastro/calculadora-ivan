@@ -1,6 +1,6 @@
 # Spec — Potencia y picos por tiempo real
 
-- **ID:** `fix-potencia-por-segundos` · **Fecha:** 2026-11-28 · **Estado:** pendiente de aprobación
+- **ID:** `fix-potencia-por-segundos` · **Fecha:** 2026-11-28 · **Estado:** aprobada (2026-11-28)
 
 ## 1. Objetivo
 Que NP, VI, potencia media, trabajo y todos los picos (detalle y récords) midan segundos reales,
@@ -24,6 +24,7 @@ Test temporal contra el código actual (`develop`, 69a148f). Será la base de lo
 | `fitnessStatsEngine.getPeakPower` (eFTP y su historial, perfil, VO2máx por MAP) | por tiempo, pero **todo hueco > 5 s vale 0 W** | Sí |
 | `fitnessStatsEngine.getPeakWindowWithSecondary` (VO2máx bici y carrera) | exige `muestras > 0,8 × segundos`; media por muestra | Sí |
 | `useFitnessAnalytics.getPeakByTime` (récords de potencia, FC y velocidad) | media por muestra; atraviesa pausas | Sí |
+| Perfil, escáner de LTHR (`zonesCalc.getPeakByTime`; detectado al implementar) | media por muestra; atraviesa pausas | Sí |
 | `tssEngine.calculateNPAndDuration` (TSS) | correcto hasta 10 s; con muestreo más grueso encoge la duración | Sí (D2) |
 | VO2máx «estado estable»: ventanas de 180 muestras | muestras = segundos | No (D4) |
 | Desacople y EF: umbrales de 1200, 600, 300 y 150 muestras | muestras = segundos | No (D4) |

@@ -17,6 +17,7 @@
  */
 import { sportOf } from './sport';
 import { formatDuration } from './formatters';
+import { bestAverage, bestWindow } from './streamTime';
 
 // ── Tipos compartidos ────────────────────────────────────────────────────────
 
@@ -204,76 +205,15 @@ function interpolateRatio(secs: number): number {
   return 1.0;
 }
 
-/**
- * Encuentra la potencia máxima promedio en una ventana de `windowSecs` segundos.
- */
-function getPeakPower(wattsData: number[], timeData: number[], windowSecs: number): number {
-  if (!wattsData || !timeData || wattsData.length === 0) return 0;
-
-  let maxAvg = 0;
-  let startIdx = 0;
-  let currentEnergy = 0;
-
-  for (let endIdx = 1; endIdx < timeData.length; endIdx++) {
-    const dt = timeData[endIdx] - timeData[endIdx - 1];
-    const energyContribution = dt > 5 ? 0 : wattsData[endIdx] * dt;
-    currentEnergy += energyContribution;
-
-    while (timeData[endIdx] - timeData[startIdx] > windowSecs) {
-      const dtStart = timeData[startIdx + 1] - timeData[startIdx];
-      const energyToRemove = dtStart > 5 ? 0 : wattsData[startIdx + 1] * dtStart;
-      currentEnergy -= energyToRemove;
-      startIdx++;
-    }
-
-    const windowDuration = timeData[endIdx] - timeData[startIdx];
-    if (windowDuration >= windowSecs * 0.98) {
-      const avg = currentEnergy / windowSecs;
-      if (avg > maxAvg) maxAvg = avg;
-    }
-  }
-  return maxAvg;
-}
-
-function getPeakWindowWithSecondary(
-  primaryData: number[],
-  secondaryData: number[],
-  time: number[],
-  windowSecs: number
-): { avgPrimary: number; avgSecondary: number } | null {
-  let bestPrimary = 0;
-  let bestSecondary = 0;
-
-  for (let i = 0; i < time.length; i++) {
-    let sumP = 0, sumS = 0, count = 0;
-    const endTime = time[i] + windowSecs;
-    let j = i;
-    while (j < time.length && time[j] <= endTime) {
-      sumP += primaryData[j];
-      sumS += secondaryData[j];
-      count++;
-      j++;
-    }
-    if (count > windowSecs * 0.8) {
-      const avgP = sumP / count;
-      if (avgP > bestPrimary) {
-        bestPrimary = avgP;
-        bestSecondary = sumS / count;
-      }
-    }
-  }
-  return bestPrimary > 0 ? { avgPrimary: bestPrimary, avgSecondary: bestSecondary } : null;
-}
-
+/** Pico de potencia y de velocidad con el pulso de la misma ventana (VO2máx). */
 function getPeakPowerWithHR(
   watts: number[],
   hr: number[],
   time: number[],
   windowSecs: number
 ): { avgW: number; avgHR: number } | null {
-  const result = getPeakWindowWithSecondary(watts, hr, time, windowSecs);
-  if (!result) return null;
-  return { avgW: result.avgPrimary, avgHR: result.avgSecondary };
+  const result = bestWindow(watts, time, windowSecs, hr);
+  return result ? { avgW: result.value, avgHR: result.hr! } : null;
 }
 
 function getPeakSpeedWithHR(
@@ -282,9 +222,8 @@ function getPeakSpeedWithHR(
   time: number[],
   windowSecs: number
 ): { avgS: number; avgHR: number } | null {
-  const result = getPeakWindowWithSecondary(speed, hr, time, windowSecs);
-  if (!result) return null;
-  return { avgS: result.avgPrimary, avgHR: result.avgSecondary };
+  const result = bestWindow(speed, time, windowSecs, hr);
+  return result ? { avgS: result.value, avgHR: result.hr! } : null;
 }
 
 function vo2ToSpeed(vo2: number): number {
@@ -420,7 +359,7 @@ export function estimateFTP(
     let bestPower = 0;
     let bestAct: { id?: string | number; name?: string; date?: string } | null = null;
     bikeActivities.forEach((act) => {
-      const peak = getPeakPower(act.streams_data!.watts!.data, act.streams_data!.time!.data, secs);
+      const peak = bestAverage(act.streams_data!.watts!.data, act.streams_data!.time!.data, secs);
       if (peak > bestPower) {
         bestPower = peak;
         bestAct = { id: act.id, name: act.name, date: act.date };
@@ -592,7 +531,7 @@ export function estimateCyclingVO2max(activities: Activity[], settings: UserSett
     const sport = sportOf(act.type);
     if ((sport === 'bike') && new Date(act.date) >= d45) {
       if (act.streams_data?.watts?.data && act.streams_data?.time?.data) {
-        const map5 = getPeakPower(act.streams_data.watts.data, act.streams_data.time.data, 300);
+        const map5 = bestAverage(act.streams_data.watts.data, act.streams_data.time.data, 300);
         if (map5 > bestMAP) bestMAP = map5;
       }
     }
@@ -1009,7 +948,7 @@ export function calculateFTPHistory(activities: Activity[], settings: UserSettin
     [180, 300, 480, 600, 900, 1200, 1800].forEach((secs) => {
       let bestPower = 0;
       windowActivities.forEach((act) => {
-        const peak = getPeakPower(act.streams_data!.watts!.data, act.streams_data!.time!.data, secs);
+        const peak = bestAverage(act.streams_data!.watts!.data, act.streams_data!.time!.data, secs);
         if (peak > bestPower) bestPower = peak;
       });
       if (bestPower > 0) {
@@ -1119,7 +1058,7 @@ export function getPowerProfileBenchmarks(
   const userPoints = durations.map((d) => {
     let bestPower = 0;
     bikeActivities.forEach((act) => {
-      const peak = getPeakPower(act.streams_data!.watts!.data, act.streams_data!.time!.data, d.secs);
+      const peak = bestAverage(act.streams_data!.watts!.data, act.streams_data!.time!.data, d.secs);
       if (peak > bestPower) bestPower = peak;
     });
 

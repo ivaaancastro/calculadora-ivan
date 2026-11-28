@@ -3,6 +3,8 @@ import { formatPace, formatDuration, formatNumber } from '../utils/formatters';
 import { calculateTrainingEffect } from '../utils/fitnessStatsEngine';
 import { buildCoachInsights } from '../utils/coachInsights';
 import { detectSportType, isPaceSport } from '../utils/activityMetricsBySport';
+import { calculateNPAndDuration } from '../utils/tssEngine';
+import { bestAverage, timeWeighted } from '../utils/streamTime';
 import {
     PACE_ZONES, POWER_ZONES, paceToSec, hrSettingsFor, hrZoneMins, powerZoneMins, paceZoneMins, secondsInZones,
 } from '../utils/zones';
@@ -119,25 +121,9 @@ export const useActivityMetrics = (activity, streams, settings) => {
             const wData = streams.watts.data;
             const validWatts = wData.filter(w => w >= 0);
             if (validWatts.length > 0) {
-                avgWatts = Math.round(validWatts.reduce((a, b) => a + b, 0) / validWatts.length);
+                avgWatts = Math.round(timeWeighted(wData, streams.time.data).avg);
                 maxWatts = Math.max(...validWatts);
-
-                if (wData.length > 30) {
-                    let rollingSum = 0;
-                    const rollingAvg4th = [];
-                    for (let i = 0; i < wData.length; i++) {
-                        rollingSum += wData[i];
-                        if (i >= 30) {
-                            rollingSum -= wData[i - 30];
-                            const avg = rollingSum / 30;
-                            rollingAvg4th.push(Math.pow(avg, 4));
-                        }
-                    }
-                    if (rollingAvg4th.length > 0) {
-                        const avg4th = rollingAvg4th.reduce((a, b) => a + b, 0) / rollingAvg4th.length;
-                        npWatts = Math.round(Math.pow(avg4th, 0.25));
-                    }
-                }
+                npWatts = Math.round(calculateNPAndDuration(wData, streams.time.data).np);
             }
         }
 
@@ -296,23 +282,9 @@ export const useActivityMetrics = (activity, streams, settings) => {
             
             if (avgWatts > 0) vi = Number((npWatts / avgWatts).toFixed(2));
             ifFactor = Number((npWatts / thresholdPower).toFixed(2));
-            const durationSecs = streams.time.data[streams.time.data.length - 1];
-            workKj = Math.round((avgWatts * durationSecs) / 1000);
+            workKj = Math.round(timeWeighted(wData, streams.time.data).total / 1000);
 
-            const getBestPower = (seconds) => {
-                if (wData.length < seconds) return 0;
-                let maxAvg = 0;
-                let currentSum = 0;
-                for (let i = 0; i < wData.length; i++) {
-                    currentSum += wData[i];
-                    if (i >= seconds) {
-                        currentSum -= wData[i - seconds];
-                        const avg = currentSum / seconds;
-                        if (avg > maxAvg) maxAvg = avg;
-                    }
-                }
-                return Math.round(maxAvg);
-            };
+            const getBestPower = (seconds) => Math.round(bestAverage(wData, streams.time.data, seconds));
 
             powerCurve = [
                 { label: '1s', value: getBestPower(1) },
