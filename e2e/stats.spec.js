@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { setupApp } from './support/mockApp.js';
+import { setupApp, mockNetwork, MOCK_ACTIVITIES } from './support/mockApp.js';
 import { gotoReady } from './support/ui.js';
 import { duplicatedMetrics } from './support/metrics.js';
 
@@ -45,6 +45,8 @@ test('teclado: las flechas cambian de pestaña y la URL la recuerda', async ({ p
 });
 
 test('sin datos de potencia: EmptyState con acción, sin ceros falsos', async ({ page }) => {
+  // Los streams simulados van por id: con ids nuevos, ninguna actividad tiene vatios.
+  await mockNetwork(page, { activities: MOCK_ACTIVITIES.map((a) => ({ ...a, id: `sin-streams-${a.id}` })) });
   await gotoReady(page, '/stats?tab=potencia');
   const empty = page.locator('[data-card="power-profile"][data-empty="true"]:visible');
   await expect(empty).toBeVisible();

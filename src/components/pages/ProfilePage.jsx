@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 import { calcZonesFromLTHR, calcZonesFromFCMax, calcPaceZones } from '../../utils/zones';
 import { useIntervalsSync } from '../../hooks/useIntervalsSync';
 import { Segmented } from '../ui';
-import { bestAverage } from '../../utils/streamTime';
+import { bestAverages } from '../../utils/streamTime';
 import { GeneralSection } from './profile/GeneralSection';
 import { ZonesSection } from './profile/ZonesSection';
 import { IntegrationsSection } from './profile/IntegrationsSection';
@@ -251,9 +251,7 @@ export const ProfilePage = ({
                 const isRun = sport === 'run';
                 if (!isBike && !isRun) return;
                 const hr = act.streams_data.heartrate.data, tm = act.streams_data.time.data;
-                const peak = (secs) => bestAverage(hr, tm, secs, { hr: true });
-                const p60 = peak(3600), p20 = peak(1200);
-                const p15 = peak(900), p10 = peak(600);
+                const [p60, p20, p15, p10] = bestAverages(hr, tm, [3600, 1200, 900, 600], { hr: true });
                 if (isBike) { const e = Math.max(p60, p20 * 0.95, p15 * 0.93, p10 * 0.90); if (e > maxBikeLthr) maxBikeLthr = e; }
                 else { const e = Math.max(p60, p20 * 0.98, p15 * 0.96, p10 * 0.93); if (e > maxRunLthr) maxRunLthr = e; }
             });

@@ -9,7 +9,7 @@ import { sportOf } from '../utils/sport';
 import { activityDayKey, addDays, parseDateKey, todayKey } from '../utils/dates';
 import { weeklyLoads } from '../utils/load';
 import { loadDistribution } from '../utils/loadDistribution';
-import { bestAverage } from '../utils/streamTime';
+import { bestAverages } from '../utils/streamTime';
 import { HR_ZONE_LABELS, hrSettingsFor, hrZoneMins, secondsInZones } from '../utils/zones';
 
 export const formatInterval = (secs) => {
@@ -218,8 +218,8 @@ export const useFitnessAnalytics = (activities, settings, options = {}) => {
                         }
                     }
 
-                    TIME_INTERVALS.forEach(w => {
-                        const peak = bestAverage(hrData, timeData, w, { hr: true });
+                    bestAverages(hrData, timeData, TIME_INTERVALS, { hr: true }).forEach((peak, idx) => {
+                        const w = TIME_INTERVALS[idx];
                         if (peak > 0) {
                             // Récords absolutos (histórico de siempre)
                             updatePeak(allTimePeaks, 'all', 'hr', w, peak, act);
@@ -238,8 +238,8 @@ export const useFitnessAnalytics = (activities, settings, options = {}) => {
 
                 if (act.streams_data.velocity_smooth) {
                     const spdData = act.streams_data.velocity_smooth.data;
-                    TIME_INTERVALS.forEach(w => {
-                        const peak = bestAverage(spdData, timeData, w);
+                    bestAverages(spdData, timeData, TIME_INTERVALS).forEach((peak, idx) => {
+                        const w = TIME_INTERVALS[idx];
                         if (peak > 0) {
                             // Récords absolutos
                             updatePeak(allTimePeaks, 'all', 'spd', w, peak, act);
@@ -258,8 +258,8 @@ export const useFitnessAnalytics = (activities, settings, options = {}) => {
 
                 if (act.streams_data.watts) {
                     const pwrData = act.streams_data.watts.data;
-                    TIME_INTERVALS.forEach(w => {
-                        const peak = bestAverage(pwrData, timeData, w);
+                    bestAverages(pwrData, timeData, TIME_INTERVALS).forEach((peak, idx) => {
+                        const w = TIME_INTERVALS[idx];
                         if (peak > 0) {
                             // Récords absolutos
                             updatePeak(allTimePeaks, 'all', 'pwr', w, peak, act);

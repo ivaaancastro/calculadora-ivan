@@ -1,6 +1,6 @@
 # Spec — Potencia y picos por tiempo real
 
-- **ID:** `fix-potencia-por-segundos` · **Fecha:** 2026-11-28 · **Estado:** aprobada (2026-11-28)
+- **ID:** `fix-potencia-por-segundos` · **Fecha:** 2026-11-28 · **Estado:** implementada (aprobada el 2026-11-28)
 
 ## 1. Objetivo
 Que NP, VI, potencia media, trabajo y todos los picos (detalle y récords) midan segundos reales,

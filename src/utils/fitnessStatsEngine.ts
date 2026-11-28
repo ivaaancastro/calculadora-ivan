@@ -17,7 +17,7 @@
  */
 import { sportOf } from './sport';
 import { formatDuration } from './formatters';
-import { bestAverage, bestWindow } from './streamTime';
+import { bestAverage, bestAverages, bestWindow } from './streamTime';
 
 // ── Tipos compartidos ────────────────────────────────────────────────────────
 
@@ -226,6 +226,17 @@ function getPeakSpeedWithHR(
   return result ? { avgS: result.value, avgHR: result.hr! } : null;
 }
 
+/** Para cada duración, la mejor potencia entre las actividades y la actividad que la logró. */
+function bestPowerByDuration(activities: Activity[], durations: number[]) {
+  const best = durations.map(() => ({ power: 0, act: null as Activity | null }));
+  activities.forEach((act) => {
+    bestAverages(act.streams_data!.watts!.data, act.streams_data!.time!.data, durations).forEach((power, i) => {
+      if (power > best[i].power) best[i] = { power, act };
+    });
+  });
+  return best;
+}
+
 function vo2ToSpeed(vo2: number): number {
   const a = 0.000104;
   const b = 0.182258;
@@ -355,17 +366,10 @@ export function estimateFTP(
   }
 
   const actualCurve: { secs: number; power: number; activity?: { id?: string | number; name?: string; date?: string } }[] = [];
-  CURVE_DURATIONS.forEach((secs) => {
-    let bestPower = 0;
-    let bestAct: { id?: string | number; name?: string; date?: string } | null = null;
-    bikeActivities.forEach((act) => {
-      const peak = bestAverage(act.streams_data!.watts!.data, act.streams_data!.time!.data, secs);
-      if (peak > bestPower) {
-        bestPower = peak;
-        bestAct = { id: act.id, name: act.name, date: act.date };
-      }
-    });
-    if (bestPower > 0) actualCurve.push({ secs, power: Math.round(bestPower), activity: bestAct });
+  bestPowerByDuration(bikeActivities, CURVE_DURATIONS).forEach(({ power, act }, i) => {
+    if (!act) return;
+    const activity = { id: act.id, name: act.name, date: act.date };
+    actualCurve.push({ secs: CURVE_DURATIONS[i], power: Math.round(power), activity });
   });
 
   let bestEFTP = 0;
@@ -945,12 +949,9 @@ export function calculateFTPHistory(activities: Activity[], settings: UserSettin
     if (windowActivities.length === 0) continue;
 
     let bestEFTP = 0;
-    [180, 300, 480, 600, 900, 1200, 1800].forEach((secs) => {
-      let bestPower = 0;
-      windowActivities.forEach((act) => {
-        const peak = bestAverage(act.streams_data!.watts!.data, act.streams_data!.time!.data, secs);
-        if (peak > bestPower) bestPower = peak;
-      });
+    const durations = [180, 300, 480, 600, 900, 1200, 1800];
+    bestPowerByDuration(windowActivities, durations).forEach(({ power: bestPower }, i) => {
+      const secs = durations[i];
       if (bestPower > 0) {
         const ratio = interpolateRatio(secs);
         const eFTP = bestPower / ratio;
@@ -1055,12 +1056,9 @@ export function getPowerProfileBenchmarks(
     return matchesSport && matchesDate && act.streams_data?.watts?.data && act.streams_data?.time?.data;
   });
 
-  const userPoints = durations.map((d) => {
-    let bestPower = 0;
-    bikeActivities.forEach((act) => {
-      const peak = bestAverage(act.streams_data!.watts!.data, act.streams_data!.time!.data, d.secs);
-      if (peak > bestPower) bestPower = peak;
-    });
+  const best = bestPowerByDuration(bikeActivities, durations.map((d) => d.secs));
+  const userPoints = durations.map((d, i) => {
+    const bestPower = best[i].power;
 
     return {
       label: d.label,

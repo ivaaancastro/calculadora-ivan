@@ -62,14 +62,8 @@ export const activeSeconds = (values, time) => {
     return series;
 };
 
-// Los récords recorren cada actividad una vez por duración: las sumas se calculan una sola vez.
-const cache = { power: new WeakMap(), hr: new WeakMap() };
-
 /** Sumas acumuladas por segundo transcurrido: valor, segundos con dato y segundos de pausa. */
 const prefixSums = (values, time, isHr) => {
-    const store = isHr ? cache.hr : cache.power;
-    const hit = store.get(values);
-    if (hit && hit.time === time) return hit;
     const sum = [0];
     const valid = [0];
     const paused = [0];
@@ -85,21 +79,10 @@ const prefixSums = (values, time, isHr) => {
         const hasData = !isHr || value > 0 ? 1 : 0;
         for (let s = 0; s < span; s++) push(value, hasData, 0);
     });
-    const result = { time, sum, valid, paused };
-    store.set(values, result);
-    return result;
+    return { sum, valid, paused };
 };
 
-/**
- * Mejor ventana de `seconds` segundos reales, o `null` si no hay ninguna.
- * Potencia y velocidad: la pausa y las muestras sin dato valen 0.
- * Con `hr: true` (FC): la ventana no cruza pausas y promedia solo los segundos con pulso.
- * Con `companion` (stream de FC): la ventana debe cumplir la regla de FC y devuelve su pulso medio.
- */
-export const bestWindow = (values, time, seconds, companion, { hr: isHr = false } = {}) => {
-    if (!values || !time || !(seconds > 0)) return null;
-    const main = prefixSums(values, time, isHr);
-    const hr = companion ? prefixSums(companion, time, true) : null;
+const search = (main, hr, seconds, isHr) => {
     const guard = hr ?? (isHr ? main : null);
     let best = null;
     const end = Math.min(main.sum.length, hr?.sum.length ?? Infinity);
@@ -119,6 +102,25 @@ export const bestWindow = (values, time, seconds, companion, { hr: isHr = false 
     return best;
 };
 
+/**
+ * Mejor ventana de `seconds` segundos reales, o `null` si no hay ninguna.
+ * Potencia y velocidad: la pausa y las muestras sin dato valen 0.
+ * Con `hr: true` (FC): la ventana no cruza pausas y promedia solo los segundos con pulso.
+ * Con `companion` (stream de FC): la ventana debe cumplir la regla de FC y devuelve su pulso medio.
+ */
+export const bestWindow = (values, time, seconds, companion, { hr: isHr = false } = {}) => {
+    if (!values || !time || !(seconds > 0)) return null;
+    const hr = companion ? prefixSums(companion, time, true) : null;
+    return search(prefixSums(values, time, isHr), hr, seconds, isHr);
+};
+
+/** La mejor media de cada duración (0 si no hay ventana), recorriendo el stream una sola vez. */
+export const bestAverages = (values, time, durations, { hr: isHr = false } = {}) => {
+    if (!values || !time) return durations.map(() => 0);
+    const sums = prefixSums(values, time, isHr);
+    return durations.map((seconds) => (seconds > 0 ? search(sums, null, seconds, isHr)?.value ?? 0 : 0));
+};
+
 /** Mejor media de `seconds` segundos reales; 0 si no hay ninguna ventana. */
 export const bestAverage = (values, time, seconds, options) =>
-    bestWindow(values, time, seconds, null, options)?.value ?? 0;
+    bestAverages(values, time, [seconds], options)[0];

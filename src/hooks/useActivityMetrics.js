@@ -4,7 +4,7 @@ import { calculateTrainingEffect } from '../utils/fitnessStatsEngine';
 import { buildCoachInsights } from '../utils/coachInsights';
 import { detectSportType, isPaceSport } from '../utils/activityMetricsBySport';
 import { calculateNPAndDuration } from '../utils/tssEngine';
-import { bestAverage, timeWeighted } from '../utils/streamTime';
+import { bestAverages, timeWeighted } from '../utils/streamTime';
 import {
     PACE_ZONES, POWER_ZONES, paceToSec, hrSettingsFor, hrZoneMins, powerZoneMins, paceZoneMins, secondsInZones,
 } from '../utils/zones';
@@ -284,17 +284,9 @@ export const useActivityMetrics = (activity, streams, settings) => {
             ifFactor = Number((npWatts / thresholdPower).toFixed(2));
             workKj = Math.round(timeWeighted(wData, streams.time.data).total / 1000);
 
-            const getBestPower = (seconds) => Math.round(bestAverage(wData, streams.time.data, seconds));
-
-            powerCurve = [
-                { label: '1s', value: getBestPower(1) },
-                { label: '5s', value: getBestPower(5) },
-                { label: '30s', value: getBestPower(30) },
-                { label: '1m', value: getBestPower(60) },
-                { label: '5m', value: getBestPower(300) },
-                { label: '10m', value: getBestPower(600) },
-                { label: '20m', value: getBestPower(1200) }
-            ];
+            const peaks = [['1s', 1], ['5s', 5], ['30s', 30], ['1m', 60], ['5m', 300], ['10m', 600], ['20m', 1200]];
+            const best = bestAverages(wData, streams.time.data, peaks.map(([, seconds]) => seconds));
+            powerCurve = peaks.map(([label], i) => ({ label, value: Math.round(best[i]) }));
         }
 
         const climbPro = [];

@@ -5,9 +5,9 @@ Base: `spec.md`, asumiendo D1–D5 como se recomiendan. Un solo PR a `develop`, 
 ## Pasos
 1. **Tests en rojo** (`src/__tests__/unit/streamTime.test.js`): los casos de la spec §2, más `null`,
    tiempos repetidos y streams de distinta longitud. Caso de control a 1 Hz con los valores de hoy.
-2. **`src/utils/streamTime.js`:** `toSeconds(values, time, { gap })`, `bestAverage` (sumas
-   acumuladas), `timeWeighted` (media, segundos activos y total). La serie se cachea por array
-   (`WeakMap`): los récords recorren cada actividad una vez por duración.
+2. **`src/utils/streamTime.js`:** `activeSeconds`, `bestAverages` (sumas
+   acumuladas), `timeWeighted` (media, segundos activos y total). Sin caché (retenía ~300 MB).
+   Cada actividad calcula todas sus duraciones de una vez.
 3. **`tssEngine.ts`:** `calculateNPAndDuration` usa el módulo y se exporta. Test: TSS igual que antes
    con mediana ≤ 5 s.
 4. **`useActivityMetrics.js`:** solo el bloque de potencia de `proMetrics` (media, NP, VI, trabajo,
