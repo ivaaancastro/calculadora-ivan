@@ -45,7 +45,7 @@ igual en móvil y escritorio. Nunca en el héroe si no cambia la cifra del héro
 ## 3. Detalle de actividad (como Strava)
 
 - Cabecera a todo el ancho (título, fecha con día abreviado y cifras); debajo, el recorrido.
-- Escritorio: gráficas a la izquierda y un solo mapa fijo a la derecha. Móvil: el mapa queda pegado arriba mientras duran las gráficas.
+- Escritorio: gráficas a la izquierda y un solo mapa fijo a la derecha. Móvil: el mapa queda pegado arriba mientras duran las gráficas (no con menos de 520 px de alto, donde las taparía).
 - Orden: cifras → gráficas → zonas → picos de potencia y subidas (bici) → impacto y Coach. Lo medido antes que la valoración.
 - Un bloque sin datos no se pinta.
 - Una sola barra con volver, pestañas y borrar (borrar dentro de un menú o como botón de icono con `aria-label`).

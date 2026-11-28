@@ -49,7 +49,9 @@ export const ActivityDetailPage = ({ activity, settings, fetchStreams, onBack, o
     const hasGps = !!(activity?.map_polyline || streams?.latlng?.data?.length);
     const showMap = blocks.tabs.map && hasGps;
     const tabs = getTabsForSport(sport, { hasGps, hasLaps: proMetrics.autoLaps?.length > 0 });
-    const zoneOptions = getZoneOptions(sport, { hasHr: !!exactZoneAnalysis, hasPace: !!exactPaceZoneAnalysis, hasPower: !!exactPowerZoneAnalysis });
+    // Solo se ofrecen los tipos de zona con tiempo registrado.
+    const hasZones = (zones) => !!zones?.some((z) => z.pct > 0);
+    const zoneOptions = getZoneOptions(sport, { hasHr: hasZones(exactZoneAnalysis), hasPace: hasZones(exactPaceZoneAnalysis), hasPower: hasZones(exactPowerZoneAnalysis) });
     const effectiveTab = tabs.some(t => t.id === activeTab) ? activeTab : 'analyze';
     const effectiveZone = zoneOptions.some(z => z.value === zoneType) ? zoneType : (zoneOptions[0]?.value || 'hr');
 
@@ -105,12 +107,12 @@ export const ActivityDetailPage = ({ activity, settings, fetchStreams, onBack, o
                     <div data-detail="analyze" className="flex-1 min-h-0 overflow-y-auto custom-scrollbar touch-scroll pb-24 lg:pb-0">
                         <div className="max-w-content mx-auto px-4 md:px-6 py-6 md:py-8 flex flex-col gap-section md:gap-section-lg">
                             <DetailHero activity={activity} dateStr={dateStr} metrics={metrics} themeColor={themeColor} />
-                            {/* En móvil es una columna (el mapa queda pegado arriba mientras duran las gráficas);
-                                en escritorio, gráficas a la izquierda y mapa fijo a la derecha. */}
+                            {/* En móvil es una columna (el mapa queda pegado arriba mientras duran las gráficas, salvo en
+                                pantallas bajas, donde las taparía); en escritorio, gráficas a la izquierda y mapa fijo a la derecha. */}
                             <div data-detail="route" className={routeMap ? 'flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-8 lg:items-start' : ''}>
                                 {routeMap && (
-                                    <div data-detail="map" className="sticky top-0 z-10 -mx-4 px-4 py-2 bg-sunken-2 md:-mx-6 md:px-6 lg:order-2 lg:top-4 lg:m-0 lg:p-0">
-                                        <div className="h-[200px] sm:h-[260px] lg:h-[min(520px,calc(100dvh-var(--nav-h-total)-8rem))] rounded-2xl sm:rounded-3xl overflow-hidden shadow-card">
+                                    <div data-detail="map" className="[@media(min-height:520px)]:sticky lg:sticky top-0 z-10 -mx-4 px-4 py-2 bg-sunken-2 md:-mx-6 md:px-6 lg:order-2 lg:top-4 lg:m-0 lg:p-0">
+                                        <div className="h-[clamp(180px,32dvh,200px)] sm:h-[clamp(180px,32dvh,260px)] lg:h-[min(520px,calc(100dvh-var(--nav-h-total)-8rem))] rounded-2xl sm:rounded-3xl overflow-hidden shadow-card">
                                             {routeMap}
                                         </div>
                                     </div>

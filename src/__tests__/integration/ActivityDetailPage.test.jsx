@@ -87,6 +87,15 @@ describe('ActivityDetailPage (humo)', () => {
         for (const gone of ['Métricas de Eficiencia', 'Perfil Metabólico Estimado', 'FC Máxima']) expect(screen.queryByText(gone)).toBeNull();
     });
 
+    it('una zona sin tiempo no se ofrece y la tarjeta muestra las que sí tienen', () => {
+        const seq = (v) => ({ data: Array.from({ length: 100 }, (_, i) => (typeof v === 'function' ? v(i) : v)) });
+        const streams_data = { time: seq((i) => i), heartrate: seq(0), watts: seq(200) };
+        const zones = [{ min: 0, max: 135 }, { min: 136, max: 190 }];
+        const { container } = render(<ActivityDetailPage activity={{ ...activity, type: 'Ciclismo', streams_data }} settings={{ bike: { zones, ftp: 250 } }} fetchStreams={vi.fn()} onBack={vi.fn()} />);
+        expect(container.querySelector('[data-detail="zones"]').textContent).toContain('Z2 Endurance');
+        expect(screen.queryByRole('button', { name: 'FC' })).toBeNull();
+    });
+
     it('no renderiza nada sin actividad', () => {
         const { container } = render(<ActivityDetailPage activity={null} settings={{}} />);
         expect(container.firstChild).toBeNull();

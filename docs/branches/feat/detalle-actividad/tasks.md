@@ -12,7 +12,8 @@ Spec y plan aprobados por el usuario el 2026-11-28 (D1–D7, opción A).
 - [x] `verify`, capturas antes/después, CHANGELOG, MEMORY y PR
 
 ## PR 2 · Gráficas (`feat/detalle-graficas`) — avisar a la PM antes de empezar
-- [ ] `chartSeries.js` y remuestreo del tramo (RF14); picos desde la serie completa
+- [ ] `chartSeries.js` y remuestreo del tramo (RF14)
+- [ ] «Pico W», «Pico FC» y demás picos desde la serie completa: hoy salen de la reducida y pueden contradecir a «Picos de potencia»
 - [ ] Cursor único, eje X, escalas y lecturas (RF6, RF8, RF16; D4, D5)
 - [ ] Zoom por arrastre, pellizco, teclado, restablecer y resumen; borrar `ZoomRange` (RF9–RF13, RF15)
 - [ ] Mapa → gráficas y tramo resaltado (RF7; D6)

@@ -35,3 +35,24 @@ for (const [name, width, height] of [['escritorio', 1440, 900], ['móvil', 390, 
     });
   });
 }
+
+// Móvil en horizontal: sin altura para fijar el mapa, que si no taparía las gráficas.
+test.describe('Detalle: disposición (móvil en horizontal)', () => {
+  test.use({ viewport: { width: 844, height: 390 } });
+
+  test('el mapa no se queda fijo y las gráficas se ven', async ({ page }) => {
+    await setupApp(page, { authenticated: true });
+    await open(page);
+    const track = page.locator('[data-detail="track"]').nth(2);
+    await track.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await expect(page.locator('[data-detail="map"]')).toHaveCSS('position', 'static');
+    // El centro de la pista no está tapado por nada.
+    await expect
+      .poll(() => track.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+      }))
+      .toBe(true);
+    expect(await horizontalOverflow(page)).toBe(0);
+  });
+});
