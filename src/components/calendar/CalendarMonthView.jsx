@@ -3,11 +3,11 @@ import { Activity, Target, Plus } from 'lucide-react';
 import React from 'react';
 import { getSportCategory } from '../../utils/tssEngine';
 import { getComplianceForDay, computeWeekStats, findWeekPmc, getWeekNumber } from '../../utils/calendarEngine';
-import { WEEKDAYS, getZoneColor } from './calendarHelpers';
+import { getZoneColor } from './calendarHelpers';
 import { SportIcon } from '../common/SportIcon';
 import { InfoPopover } from '../ui';
 import { formatMinutes, formatNumber } from '../../utils/formatters';
-import { toDateKey } from '../../utils/dates';
+import { toDateKey, formatWeekdayShort } from '../../utils/dates';
 import { getSessionState, planProgress } from '../../utils/calendarLoad';
 import { activityTypeLabel } from '../../utils/sport';
 
@@ -82,15 +82,6 @@ export const CalendarMonthView = ({
 }) => (
                 <>
                     <div className="w-full relative">
-
-                        {/* CABECERA DÍAS DE LA SEMANA */}
-                        <div data-cal="weekdays" className="hidden lg:grid lg:grid-cols-[148px_repeat(7,minmax(0,1fr))] bg-surface-9 backdrop-blur-md border-b border-line-faint sticky top-0 z-20">
-                            <div className="py-2.5 border-r border-line-faint"></div>
-                            {WEEKDAYS.map((day, i) => (
-                                <div key={day} className={`py-2 text-center text-2xs font-medium tracking-[0.08em] uppercase border-r border-line-faint last:border-r-0
-                                    ${i >= 5 ? 'text-slate-400/80 dark:text-zinc-600' : 'text-ink-3-flat'}`}>{day}</div>
-                            ))}
-                        </div>
 
                         {/* CUERPO DEL CALENDARIO */}
                         <div className="pb-2">
@@ -178,11 +169,10 @@ export const CalendarMonthView = ({
                                         </div>
 
                                         {/* ====== 7 DÍAS ====== */}
-                                        {week.map((day, dIdx) => {
+                                        {week.map((day) => {
                                             const dateKey = toDateKey(day.date);
                                             const acts = activitiesByDate[dateKey] || [];
                                             const isToday = toDateKey(new Date()) === dateKey;
-                                            const isWeekend = dIdx >= 5;
 
                                             const compliance = getComplianceForDay(dateKey, acts);
 
@@ -200,13 +190,13 @@ export const CalendarMonthView = ({
                                                     `}>
                                                     {/* Day number + add button */}
                                                     <div className="flex justify-between items-start mb-1 shrink-0">
-                                                        <div className="flex items-center gap-1.5 -ml-1 -mt-1">
+                                                        <div data-cal="date" className="flex items-center gap-1.5 -ml-1 -mt-1 min-h-7">
+                                                            <span className="pl-1 text-[12px] font-medium text-ink-4">
+                                                                {formatWeekdayShort(day.date)}
+                                                            </span>
                                                             <span className={`text-[13px] font-semibold leading-none flex items-center justify-center
                                                                 ${isToday ? 'text-white bg-action w-7 h-7 rounded-full shadow-none' : !day.isCurrentMonth ? 'text-faint' : 'text-ink-2-soft'}`}>
                                                                 {day.date.getDate()}
-                                                            </span>
-                                                            <span className="lg:hidden text-[12px] font-medium text-ink-4 uppercase tracking-wide">
-                                                                {WEEKDAYS[dIdx]}
                                                             </span>
                                                         </div>
                                                         <button type="button" aria-label="Planificar sesión" onClick={(e) => handleOpenPlanModal(e, day.date)} data-cal="add" className="opacity-90 lg:opacity-0 group-hover/daycell:opacity-100 focus-visible:opacity-100 text-ink-4 hover:text-action w-11 h-11 -mt-2 -mr-2 flex items-center justify-center rounded-full active:scale-press transition-paint touch-manipulation" title="Planificar sesión">

@@ -7,6 +7,12 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Changed — Calendario: mapa de carga legible (B4, `feat/calendario-heatmap`)
+Spec, plan y tareas en `docs/branches/feat/calendario-heatmap/`.
+- `feat(calendario):` el mapa de calor dice qué mide (TSS por día), con meses, días, escala numérica, explicación y el detalle de cada día con ratón, dedo o teclado; pasa a 16 semanas y cortes fijos (50, 100, 150), también en el fondo de los días del mes.
+- `feat(calendario):` el día abreviado va junto a cada fecha («Sáb 13»), en las celdas y en los modales; desaparece la fila de cabecera LUN–DOM.
+- `feat(calendario):` fuera el botón «Forma» y su gráfica flotante (la proyección sigue en el Dashboard y en las semanas «Proy.»).
+
 ### Changed — Detalle de actividad, estructura (B2, PR 1, `feat/detalle-actividad`)
 Spec, plan y tareas en `docs/branches/feat/detalle-actividad/`.
 - `feat(detalle):` cifras a todo el ancho y, debajo, gráficas con un mapa fijo (a la derecha en escritorio, arriba en móvil); zonas, picos y valoración van después.

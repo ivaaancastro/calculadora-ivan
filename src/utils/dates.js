@@ -62,13 +62,23 @@ export const startOfWeekKey = (key) => {
 const SHORT_WEEKDAYS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
 const SHORT_MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
+const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+
 /**
- * «lun 15 jun» (con `{ year: true }`, «lun 15 jun 2026»). Recibe un `Date`, una clave de día o la
- * fecha de una actividad; para un plan, pásale `planDayKey(plan.date)`.
+ * «lun 15 jun» (con `{ year: true }`, «lun 15 jun 2026»; con `{ capital: true }`, «Lun 15 jun»).
+ * Recibe un `Date`, una clave de día o la fecha de una actividad; para un plan, pásale
+ * `planDayKey(plan.date)`.
  */
-export const formatDayShort = (value, { year = false } = {}) => {
+export const formatDayShort = (value, { year = false, capital = false } = {}) => {
     const d = parseDateKey(activityDayKey(value));
     if (!d) return '';
     const text = `${SHORT_WEEKDAYS[d.getDay()]} ${d.getDate()} ${SHORT_MONTHS[d.getMonth()]}`;
-    return year ? `${text} ${d.getFullYear()}` : text;
+    const full = year ? `${text} ${d.getFullYear()}` : text;
+    return capital ? capitalize(full) : full;
+};
+
+/** «Sáb»: solo el día de la semana, para ir junto al número de una celda. Mismas entradas. */
+export const formatWeekdayShort = (value) => {
+    const d = parseDateKey(activityDayKey(value));
+    return d ? capitalize(SHORT_WEEKDAYS[d.getDay()]) : '';
 };

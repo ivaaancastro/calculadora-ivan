@@ -50,13 +50,6 @@
       "rgb": 0,
       "dark": 8
     },
-    "src/components/calendar/PmcFloatingChart.jsx": {
-      "palette": 9,
-      "arbitrary": 0,
-      "hex": 0,
-      "rgb": 0,
-      "dark": 2
-    },
     "src/components/calendar/WorkoutViewerModal.jsx": {
       "palette": 32,
       "arbitrary": 0,

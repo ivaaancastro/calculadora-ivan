@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import {
     toDateKey, parseDateKey, toLocalDate,
-    activityDayKey, planDayKey, todayKey, addDays, startOfWeekKey, formatDayShort,
+    activityDayKey, planDayKey, todayKey, addDays, startOfWeekKey, formatDayShort, formatWeekdayShort,
 } from '../../utils/dates';
 
 describe('utils/dates', () => {
@@ -79,6 +79,12 @@ describe.each(['Europe/Madrid', 'America/Los_Angeles', 'UTC'])('claves de día e
         expect(startOfWeekKey('2026-06-01')).toBe('2026-06-01');
     }));
 
+    it('formatDayShort con mayúscula y formatWeekdayShort', inZone(() => {
+        expect(formatDayShort('2026-06-13', { capital: true })).toBe('Sáb 13 jun');
+        expect(formatWeekdayShort('2026-06-14')).toBe('Dom');
+        expect(formatWeekdayShort(new Date(2026, 5, 15, 23))).toBe('Lun');
+        expect(formatWeekdayShort('nada')).toBe('');
+    }));
     it('formatDayShort: día abreviado, sin comas ni puntos', inZone(() => {
         expect(formatDayShort('2026-06-15')).toBe('lun 15 jun');
         expect(formatDayShort('2026-09-06T23:30:00Z')).toBe('dom 6 sep');
