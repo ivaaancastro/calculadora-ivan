@@ -1,6 +1,6 @@
 # Spec — Un solo auto-sync de Intervals.icu
 
-- **ID:** `fix-intervals-auto-sync` · **Fecha:** 2026-11-28 · **Estado:** pendiente de aprobación
+- **ID:** `fix-intervals-auto-sync` · **Fecha:** 2026-11-28 · **Estado:** aprobada (2026-11-28; D1 hotfix, D2 un reintento por apertura)
 - **Origen:** auditoría B8a, hallazgo S1 (`docs/branches/docs/auditoria-datos/mediciones.md`), decisión D3.
 
 ## 1. Problema
