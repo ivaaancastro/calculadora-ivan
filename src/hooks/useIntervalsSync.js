@@ -165,12 +165,13 @@ export function useIntervalsSync() {
       const wellnessDays = await syncWellness({ athleteId, apiKey, days: 180, userId });
 
       // 3. Update profile last_synced timestamp
-      await supabase
+      const { error: lastSyncedError } = await supabase
         .from('profiles')
         .update({
           intervals_last_synced: new Date().toISOString(),
         })
         .eq('user_id', userId);
+      if (lastSyncedError) throw lastSyncedError;
 
       setSyncProgress('¡Sincronización completa!');
       setLastSynced(new Date());
