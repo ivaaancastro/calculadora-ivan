@@ -7,5 +7,5 @@ Aprobado por el usuario el 2026-11-28 (D1: hotfix desde `main`; D2: un reintento
 - [x] `useIntervalsSync.js`: error del `update` de `intervals_last_synced`
 - [x] Actualizar con `origin/develop` y verificar (`npm run verify` y E2E)
 - [x] `CHANGELOG.md` y `MEMORY.md`
-- [ ] PR a `develop` (sin merge)
+- [x] PR a `develop` (#181, sin merge)
 - [ ] Tras confirmar el merge: `hotfix/intervals-auto-sync` desde `origin/main` y PR a `main` (sin merge)
