@@ -297,10 +297,10 @@ export const CalendarMonthView = ({
                                                                 >
                                                                     {act.isPlanned ? (
                                                                         <>
-                                                                            <div className="flex items-center gap-1.5">
+                                                                            <div className="flex flex-wrap items-center gap-1.5">
                                                                                 <span className={`shrink-0 ${sportColors.accent}`}><SportIcon type={act.type} size={13} /></span>
                                                                                 <span className="text-[12px] font-semibold leading-none text-body tabular-nums">{formatMinutes(act.duration, { compact: true })}</span>
-                                                                                {act.tss > 0 && <span className="ml-auto text-[11px] font-medium text-ink-4 tabular-nums">Carga {Math.round(act.tss)}</span>}
+                                                                                {act.tss > 0 && <span className="ml-auto whitespace-nowrap text-[11px] font-medium text-ink-4 tabular-nums">Carga {Math.round(act.tss)}</span>}
                                                                             </div>
                                                                             <div className="flex flex-col gap-0.5">
                                                                                 <span className="text-[12px] font-medium leading-tight truncate text-body-soft">
@@ -337,11 +337,16 @@ export const CalendarMonthView = ({
                                                                         </>
                                                                     ) : (
                                                                         <>
-                                                                            <div className="flex items-center gap-1.5">
+                                                                            <div className="flex flex-wrap items-center gap-1.5">
                                                                                 <span className={`shrink-0 ${sportColors.accent}`}><SportIcon type={act.type} size={13} /></span>
                                                                                 <span className="text-[12px] font-semibold leading-none text-ink-2-soft tabular-nums">{formatMinutes(act.duration, { compact: true })}</span>
-                                                                                {act.tss > 0 && <span className="ml-auto text-[11px] font-semibold text-ink-3 tabular-nums">Carga {Math.round(act.tss)}</span>}
-                                                                                {isFulfilled && <span data-cal="check" className="text-[11px] font-bold text-form-peak bg-form-peak/[0.14] rounded-full px-1.5 py-px"><span aria-hidden="true">✓</span><span className="sr-only">Plan completado</span></span>}
+                                                                                {/* Carga y ✓ bajan juntos y sin partirse si la ficha es estrecha. */}
+                                                                                {(act.tss > 0 || isFulfilled) && (
+                                                                                    <span className="ml-auto flex items-center gap-1.5 whitespace-nowrap">
+                                                                                        {act.tss > 0 && <span className="text-[11px] font-semibold text-ink-3 tabular-nums">Carga {Math.round(act.tss)}</span>}
+                                                                                        {isFulfilled && <span data-cal="check" className="text-[11px] font-bold text-form-peak bg-form-peak/[0.14] rounded-full px-1.5 py-px"><span aria-hidden="true">✓</span><span className="sr-only">Plan completado</span></span>}
+                                                                                    </span>
+                                                                                )}
                                                                             </div>
                                                                             <div className="flex flex-col gap-0.5">
                                                                                 <span className="text-[12px] font-medium leading-tight truncate text-body">
