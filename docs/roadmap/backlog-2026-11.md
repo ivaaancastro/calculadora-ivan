@@ -16,8 +16,8 @@ Base auditada: `develop` @ `cb595b8` (igual que `main` salvo el merge de la rele
 | B8a Auditoría de datos | 1 | — | En `develop`, calibrada con datos reales; recortes por decidir | `docs/auditoria-datos-calibrada` (última) | #172, #177 | `b8a-datos` |
 | B2 Detalle de actividad | 2 | B1, B5 (y B3 por el mapa) | En `develop`; falta probar en iPhone | `feat/detalle-graficas` (última) | #182, #191 | `b2-detalle` |
 | B4 Calendario | 2 | B1, B5 | En `develop`; falta probar en iPhone | `feat/calendario-heatmap` | #183 | `b4-calendario` |
-| B7 Modo por deporte | 3 | B1 + brainstorming | PR 1 y 2 de 3 en `develop`; PR 3 en curso | `feat/modo-por-deporte-resumenes` | #195, #197 | `b7-deporte` |
-| B6 Lenguaje y no repetir | 3 | B1, B2, B7 | Bloqueado | — | — | — |
+| B7 Modo por deporte | 3 | B1 + brainstorming | En `develop` (3 de 3); falta probar en iPhone | `feat/modo-por-deporte-resumenes` (última) | #195, #197, #199 | `b7-deporte` |
+| B6 Lenguaje y no repetir | 3 | B1, B2, B7 | Spec y plan en curso | `feat/lenguaje-y-no-repetir` | — | `b6-lenguaje` |
 | B8b Sincronización Strava | 4 | B8a | Pendiente | — | — | — |
 | B9 Integraciones de salud (investigación) | 4 | — | Pendiente | — | — | — |
 | B10 Marca, iOS y marketing | 5 | B9 (iOS) | Bloqueado | — | — | — |
@@ -67,11 +67,12 @@ Hecho en dos PR. #182: gráficas antes de Impacto y Coach, sin pestaña Detalle 
 
 ### B7 Modo por deporte
 - **Existe:** piezas de detección de deporte (`utils/sport.js`, reparto por deporte).
-- **Falta:** detección automática por datos y adaptación de la carga y las métricas (spec y plan aprobados; 3 PR en serie, queda el de resúmenes por deporte).
+- **Hecho:** «Carga» y «Más métricas», detección automática por datos, pestañas de Rendimiento y resúmenes por deporte.
+- **Aviso:** el E2E del CI tardó 4 min 42 s en #199 (límite: 5 min).
 
 ### B6 Lenguaje y no repetir
 - **Existe:** `activityMetricDescriptions.js` (solo detalle) y `e2e/metrics.spec.js` (una vez por pantalla).
-- **Falta:** glosario único (CTL, ATL, TSB, VFC…), inventario entre pantallas; «Forma» y «Carga» significan varias cosas.
+- **Falta:** glosario único (CTL, ATL, TSB, VFC…), inventario entre pantallas; «Forma» y «Carga» significan varias cosas. El visor de una sesión planificada sin nombre titula «Entrenamiento de Ride» (tipo sin traducir).
 
 ### B8b Sincronización Strava
 - **Existe:** sync manual con botón en cabecera; canje de token en Edge Function.
