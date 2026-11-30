@@ -104,6 +104,22 @@ test.describe('Shell', () => {
       pager,
     );
     expect(padding).toBe(reserve);
+    // Cabe entera, con toques de 44 px, también en los teléfonos estrechos.
+    for (const width of [390, 375, 360, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      await expect
+        .poll(
+          () =>
+            bottomNav.evaluate((nav) =>
+              [...nav.querySelectorAll('a')]
+                .map((a) => ({ name: a.textContent || a.getAttribute('aria-label'), r: a.getBoundingClientRect() }))
+                .filter(({ r }) => r.left < 0 || r.right > innerWidth || r.width < 44 || r.height < 44)
+                .map(({ name }) => name),
+            ),
+          { message: `barra inferior a ${width} px` },
+        )
+        .toEqual([]);
+    }
   });
 
   test('la cabecera no lleva utilidades ni acciones destructivas', async ({ page }) => {

@@ -15,7 +15,7 @@ const Pillar =({ icon: Icon, title, status, sub, color, delay, children }) => (
                 <Icon size={13} strokeWidth={2.25} style={{ color }} aria-hidden="true" />{title}
             </span>
             <span data-health="pillar-status" className="text-lg font-semibold tracking-[-0.01em] text-ink">{sentence(status)}</span>
-            <span className="text-[12px] text-ink-3">{sub}</span>
+            {sub && <span className="text-[12px] text-ink-3">{sub}</span>}
         </div>
     </Card>
 );
@@ -29,7 +29,7 @@ export const ReadinessRings = ({ wellnessMetrics, strainInfo, sleepInfo, ct }) =
     const hasHours = hours !== undefined && hours !== null && hours !== '--' && hours !== '';
     return (
         <div data-health="pillars" className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
-            <Pillar icon={Zap} title={GLOSSARY.effort.name} status={strainInfo.label} sub="De 0 a 10" color={ct.series.strain} delay="">
+            <Pillar icon={Zap} title={GLOSSARY.effort.name} status={strainInfo.label} color={ct.series.strain} delay="">
                 <AppleRingGauge value={strainInfo.val} max={10} digits={1} color={ct.series.strain} title={GLOSSARY.effort.name} />
             </Pillar>
             <Pillar icon={Moon} title="Sueño" status={sleepInfo.label} sub={hasHours ? `${hours} h descansadas` : 'Sin horas registradas'} color={ct.series.sleep} delay="motion-safe:[animation-delay:0.08s]">

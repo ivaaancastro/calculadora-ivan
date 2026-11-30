@@ -33,7 +33,7 @@ const MetricLedger = ({ metrics, name }) => (
         {metrics.map((m) => (
             <MetricInfo key={m.id} metric={m}>
                 <div data-detail="ledger-row" className="flex items-baseline justify-between gap-3 py-2.5 border-b border-hairline min-w-0">
-                    <span className="text-[12px] font-medium text-ink-3 truncate">{m.label}</span>
+                    <span className="min-w-0 text-[12px] leading-tight font-medium text-ink-3">{m.label}</span>
                     <span className="flex items-baseline gap-1 shrink-0">
                         <span className={`text-sm font-semibold tabular-nums ${m.accent || 'text-ink'}`}>{m.value}</span>
                         {m.unit && <span className="text-2xs font-medium text-ink-4">{m.unit}</span>}

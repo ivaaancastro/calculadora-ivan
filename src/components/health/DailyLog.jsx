@@ -28,7 +28,7 @@ export const DailyLog = ({ currentSelectedDay, historyReversed, setSelectedDate 
                                         {day.dateLabelFull}
                                     </p>
                                     <p className="text-2xs text-ink-4">
-                                        {day.recoveryInfo.label} • {day.sleep ? `${day.sleep}h sueño` : 'Sin sueño registrado'}
+                                        {day.recoveryInfo.score === '--' ? 'Sin datos' : `Recuperación ${day.recoveryInfo.label.toLowerCase()}`} • {day.sleep ? `${day.sleep}h sueño` : 'Sin sueño registrado'}
                                     </p>
                                 </div>
                             </div>

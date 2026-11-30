@@ -32,7 +32,7 @@ const stripComments = (code) => code.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(
 const RETIRED = [
     /Coach Insights/, /\b(Recovery|Endurance|Neuromusc)\b(?!['\w])/, /\bRHR\b/, /Deep Sync/, /[Tt]elemetría/,
     /(?:\b[a-záéíóú]+ |["'>(])eFTP(?:[)"'<]| [a-záéíóú]+\b)/, /Fatiga Alta/, /Fatiga Parasimpática/, /Desentrenamiento/,
-    /Sin Carga/, /Carga Extrema/, /Carga baja/, /Kcal totales/, /\bW Media\b/, /FC Media\b/, /Vel\. Media/,
+    /Sin Carga/, /Carga Extrema/, /Carga baja/, /Kcal totales/, /\bW Media\b/, /FC Media\b/, /Vel\. Media/, /fatiga crónica/i,
     /\bDrift['’]/, /\bbpm\b/, /SubUmbral/, /SupraUmbral|Superumbral/, /FC Mínima/, /FC [Rr]eposo/,
     /['"]Dashboard['"]/, /Impacto del/,
 ];

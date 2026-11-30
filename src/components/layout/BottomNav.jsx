@@ -32,9 +32,9 @@ export const BottomNav = ({ activeIndex, onTabChange }) => {
   return (
     <nav
       aria-label="Navegación móvil flotante estilo Apple"
-      className="md:hidden fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] left-0 right-0 z-nav-menu flex items-center justify-center pointer-events-none px-3 select-none"
+      className="md:hidden fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] left-0 right-0 z-nav-menu flex items-center justify-center pointer-events-none px-2 min-[390px]:px-3 select-none"
     >
-      <div className="flex items-center gap-2 pointer-events-auto max-w-full">
+      <div className="flex items-center gap-1.5 min-[390px]:gap-2 pointer-events-auto max-w-full">
         {/* CÁPSULA PRINCIPAL LIQUID GLASS */}
         <div data-shell="dock" className="liquid-glass rounded-3xl h-[var(--bottom-nav-h)] p-1 flex items-center gap-0.5 transition-paint duration-300">
           {capsuleTabs.map((tab) => {
@@ -48,7 +48,7 @@ export const BottomNav = ({ activeIndex, onTabChange }) => {
                 key={tab.path}
                 to={tab.path}
                 onClick={(e) => handleTabClick(e, tab.path, tab.index)}
-                className={`flex flex-col items-center justify-center h-[46px] px-3.5 rounded-2xl transition-paint duration-200 select-none touch-manipulation touch-callout-none active:scale-press ${
+                className={`flex flex-col items-center justify-center h-[46px] min-w-[44px] px-1 min-[360px]:px-2 min-[390px]:px-3.5 rounded-2xl transition-paint duration-200 select-none touch-manipulation touch-callout-none active:scale-press ${
                   isActive
                     ? 'liquid-glass-active text-action-ios'
                     : 'text-ink-4 hover:text-body'

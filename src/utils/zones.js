@@ -31,7 +31,7 @@ export const POWER_ZONES = [
     { label: 'Resistencia', short: 'Endur', pMin: 0.56, pMax: 0.75 },
     { label: 'Tempo', short: 'Tempo', pMin: 0.76, pMax: 0.90 },
     { label: 'Umbral', short: 'Umbral', pMin: 0.91, pMax: 1.05 },
-    { label: 'VO₂max', short: 'VO2', pMin: 1.06, pMax: 1.20 },
+    { label: 'VO₂max', short: 'VO₂', pMin: 1.06, pMax: 1.20 },
     { label: 'Anaeróbico', short: 'AnC', pMin: 1.21, pMax: 1.50 },
     { label: 'Neuromuscular', short: 'Neu', pMin: 1.51, pMax: 2.00 },
 ];
@@ -62,6 +62,8 @@ export const ZONE_PACE = {
 };
 
 export const HR_ZONE_NAMES = ['Recuperación', 'Aeróbico', 'Tempo', 'Subumbral', 'Supraumbral', 'VO₂max', 'Anaeróbico'];
+/** Rótulos cortos del planificador, en el mismo orden que `HR_ZONE_NAMES`. */
+export const HR_ZONE_SHORT = ['Rec', 'Aer', 'Tempo', 'SubU', 'SupraU', 'VO₂', 'AnC'];
 export const HR_ZONE_LABELS = HR_ZONE_NAMES.map((name, i) => `Z${i + 1} ${name}`);
 
 /** Zonas de FC desde el LTHR: Z1 empieza en 0 y Z7 acaba en la FC máxima. */

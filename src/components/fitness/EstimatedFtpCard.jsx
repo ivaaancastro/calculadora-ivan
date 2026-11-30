@@ -30,7 +30,7 @@ export const EstimatedFtpCard = ({
                 <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-6 md:gap-10 items-center">
                     <div className="flex flex-col gap-4">
                         <Stat
-                            label={GLOSSARY.ftpEstimated.name}
+                            label="Valor actual"
                             size="lg"
                             value={ftp.eFTP}
                             unit="W"

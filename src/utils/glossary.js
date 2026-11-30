@@ -15,7 +15,7 @@ export const GLOSSARY = Object.freeze({
     hrv: entry('VFC', 'Variación entre latidos en reposo.', { unit: 'ms' }),
     rhr: entry('FC en reposo', 'Latidos por minuto en reposo.', { unit: UNITS.hr }),
     recovery: entry('Recuperación', 'Puntuación del día, de 0 a 100.'),
-    effort: entry('Esfuerzo del día', 'Cuánto te ha exigido el día, de 0 a 10.'),
+    effort: entry('Esfuerzo del día', 'Cuánto te ha exigido el día según su carga.'),
     impact: entry('Beneficio de la sesión', 'Lo que entrena la sesión: su efecto aeróbico y anaeróbico.'),
     vo2max: entry('VO₂max', 'Oxígeno máximo que puedes consumir por kilo y minuto.', { unit: UNITS.vo2max }),
     ftp: entry('FTP', 'Potencia que puedes sostener alrededor de una hora.', { unit: UNITS.power }),

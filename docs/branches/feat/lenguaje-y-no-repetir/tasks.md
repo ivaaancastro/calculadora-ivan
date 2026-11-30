@@ -26,8 +26,13 @@ y layout (138 pasan, 8 omitidos); capturas antes/después a 390 y 1440 px, claro
 detalle ahora parte la etiqueta en dos líneas en vez de cortarla («Velocidad media» a 390 px).
 
 Fuera de alcance, por ver: las zonas de ritmo siguen en inglés («Zone 1»…); `coachInsights` compara beneficios
-(«Umbral», «VO2 Max») que el motor no produce (previo); las etiquetas cortas de FC del planificador no cambian;
-la landing no se toca.
+(«Umbral», «VO2 Max») que el motor no produce (previo); la landing no se toca.
+
+Revisión del PR 205: la barra inferior cabe de 320 a 390 px (lo mide `layout.spec.js`); el planificador usa
+`HR_ZONE_SHORT` (`zones.js`), en el mismo orden que los nombres de zona; las filas del detalle ya no se cortan.
+Fallo previo sin corregir: `useWellnessAnalytics` da el esfuerzo del día en 0–100 y `HealthPage` y el anillo lo
+tratan como 0–10; se retiró el rótulo «De 0 a 10» hasta arreglarlo. También previos a 320 px: las cifras grandes
+de la cabecera del detalle y los títulos de las tarjetas de Inicio se cortan.
 
 ## PR 3 · No repetir y explicar (RF-4, RF-5, RF-6)
 - [ ] R1–R7
