@@ -112,11 +112,11 @@ export const HealthPage = ({ activities, settings, currentMetrics }) => {
         const score = wellnessMetrics.effort.score;
         let c = 'text-slate-400';
         let l = 'Sin esfuerzo';
-        if (score >= 9) { c = 'text-rose-500'; l = 'Extremo'; }
-        else if (score >= 7) { c = 'text-orange-500'; l = 'Muy Duro'; }
-        else if (score >= 5) { c = 'text-amber-500'; l = 'Duro'; }
-        else if (score >= 3) { c = 'text-blue-500'; l = 'Moderado'; }
-        else if (score >= 1) { c = 'text-emerald-500'; l = 'Ligero'; }
+        if (score >= 90) { c = 'text-rose-500'; l = 'Extremo'; }
+        else if (score >= 70) { c = 'text-orange-500'; l = 'Muy Duro'; }
+        else if (score >= 50) { c = 'text-amber-500'; l = 'Duro'; }
+        else if (score >= 30) { c = 'text-blue-500'; l = 'Moderado'; }
+        else if (score >= 10) { c = 'text-emerald-500'; l = 'Ligero'; }
 
         return { color: c, label: l, val: score };
     }, [wellnessMetrics]);
@@ -135,7 +135,7 @@ export const HealthPage = ({ activities, settings, currentMetrics }) => {
     const energyBankAmount = useMemo(() => {
         if (!wellnessMetrics || wellnessMetrics.todayReadiness === '--' || !wellnessMetrics.effort || wellnessMetrics.effort.score === undefined) return '--';
         const readi = wellnessMetrics.todayReadiness;
-        const drain = (wellnessMetrics.effort.score / 10) * 80;
+        const drain = (wellnessMetrics.effort.score / 100) * 80;
         const remaining = Math.max(0, Math.min(100, readi - drain));
         return Math.round(remaining);
     }, [wellnessMetrics]);

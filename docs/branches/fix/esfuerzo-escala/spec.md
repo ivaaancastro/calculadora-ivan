@@ -5,7 +5,7 @@
 - **Título:** El «Esfuerzo del día» usa una sola escala
 - **Autor:** Claude Code
 - **Fecha:** 2026-11-30
-- **Estado:** aprobada (2026-11-30), D1 = B (0–100)
+- **Estado:** implementada (2026-11-30), D1 = B (0–100)
 
 ## 2. Objetivo
 Que el hook que calcula el esfuerzo del día y la pantalla de Salud usen la misma escala.
@@ -42,17 +42,17 @@ del glosario aprobado en B6.
 | Extremo | ≥ 90 | ≥ 254 |
 
 ## 5. Requisitos funcionales
-- [ ] RF-1: `effort.score` es un entero de 0 a 100; carga 0 → 0.
-- [ ] RF-2: el anillo tiene máximo 100 y sin decimales; los cortes de estado son 10/30/50/70/90; el banco de
+- [x] RF-1: `effort.score` es un entero de 0 a 100; carga 0 → 0.
+- [x] RF-2: el anillo tiene máximo 100 y sin decimales; los cortes de estado son 10/30/50/70/90; el banco de
   energía gasta `puntuación / 100 × 80`.
-- [ ] RF-4: el subtítulo y el glosario dicen «de 0 a 100».
-- [ ] RF-3: un solo juego de cortes de estado (se retiran `effort.label` y `effort.color` del hook, que nadie
+- [x] RF-4: el subtítulo y el glosario dicen «de 0 a 100».
+- [x] RF-3: un solo juego de cortes de estado (se retiran `effort.label` y `effort.color` del hook, que nadie
   lee y repiten otros cortes).
 
 ## 6. Criterios de aceptación
-- [ ] El test de reproducción pasa («37 de 100», «Moderado», banco 50).
-- [ ] `npm run verify` en verde.
-- [ ] Comprobado en el navegador con `e2e/support/mockApp.js` a 390 y 1440 px, claro y oscuro.
+- [x] El test de reproducción pasa («37 de 100», «Moderado», banco 50).
+- [x] `npm run verify` en verde.
+- [x] Comprobado en el navegador con `e2e/support/mockApp.js` a 390 y 1440 px, claro y oscuro.
 
 ## 7. Fuera de alcance (visto, sin tocar)
 - El «esfuerzo del día» suma la carga de ayer y la de hoy.

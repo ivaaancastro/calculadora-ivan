@@ -155,21 +155,8 @@ function calculateWellnessAnalytics(wellnessData, pmcToday, dailyTSS, error) {
     insights.push({ type: 'warning', label: FORM_STATES.transition.label, desc: `${FORM_STATES.transition.lead}.` });
   }
 
-  // ── Esfuerzo / Strain ────────────────────────────────────────────────
-  let effortScore = 0;
-  let effortLabel = 'Sin esfuerzo';
-  let effortColor = 'text-blue-500';
-
-  if (activeTSS > 0) {
-    effortScore = Math.min(100, Math.round(100 * (1 - Math.exp(-activeTSS / 110))));
-    if      (effortScore > 85) { effortLabel = 'Extremo';  effortColor = 'text-purple-500'; }
-    else if (effortScore > 65) { effortLabel = 'Alto';     effortColor = 'text-red-500';    }
-    else if (effortScore > 40) { effortLabel = 'Moderado'; effortColor = 'text-amber-500';  }
-    else                       { effortLabel = 'Ligero';   effortColor = 'text-emerald-500'; }
-  } else {
-    effortColor = 'text-slate-400';
-    effortLabel = 'Sin esfuerzo';
-  }
+  // ── Esfuerzo del día (0–100) ─────────────────────────────────────────
+  const effortScore = activeTSS > 0 ? Math.round(100 * (1 - Math.exp(-activeTSS / 110))) : 0;
 
   // Sintetizar estrés si no está disponible desde datos reales
   let finalStress = todayData.stress ?? '--';
@@ -227,7 +214,7 @@ function calculateWellnessAnalytics(wellnessData, pmcToday, dailyTSS, error) {
     latestRespiration: findLast('respiration') ?? '--',
     weightTrend,
 
-    effort:     { score: effortScore, label: effortLabel, color: effortColor, tss: activeTSS },
+    effort:     { score: effortScore, tss: activeTSS },
     currentTsb: pmcToday?.tsb ?? null,
   };
 }
