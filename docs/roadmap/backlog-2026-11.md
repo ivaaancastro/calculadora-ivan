@@ -16,7 +16,7 @@ Base auditada: `develop` @ `cb595b8` (igual que `main` salvo el merge de la rele
 | B8a Auditoría de datos | 1 | — | En `develop`, calibrada con datos reales; recortes por decidir | `docs/auditoria-datos-calibrada` (última) | #172, #177 | `b8a-datos` |
 | B2 Detalle de actividad | 2 | B1, B5 (y B3 por el mapa) | En `develop`; falta probar en iPhone | `feat/detalle-graficas` (última) | #182, #191 | `b2-detalle` |
 | B4 Calendario | 2 | B1, B5 | En `develop`; falta probar en iPhone | `feat/calendario-heatmap` | #183 | `b4-calendario` |
-| B7 Modo por deporte | 3 | B1 + brainstorming | Bloqueado | — | — | — |
+| B7 Modo por deporte | 3 | B1 + brainstorming | Spec en curso | `feat/modo-por-deporte` | — | `b7-deporte` |
 | B6 Lenguaje y no repetir | 3 | B1, B2, B7 | Bloqueado | — | — | — |
 | B8b Sincronización Strava | 4 | B8a | Pendiente | — | — | — |
 | B9 Integraciones de salud (investigación) | 4 | — | Pendiente | — | — | — |
@@ -67,7 +67,7 @@ Hecho en dos PR. #182: gráficas antes de Impacto y Coach, sin pestaña Detalle 
 
 ### B7 Modo por deporte
 - **Existe:** piezas de detección de deporte (`utils/sport.js`, reparto por deporte).
-- **Falta:** ajuste de deporte principal, detección y adaptación de TSS y métricas.
+- **Falta:** detección automática por datos y adaptación de la carga y las métricas (spec y plan en curso).
 
 ### B6 Lenguaje y no repetir
 - **Existe:** `activityMetricDescriptions.js` (solo detalle) y `e2e/metrics.spec.js` (una vez por pantalla).
@@ -126,6 +126,8 @@ El 2026-11-28 se aprobaron las tres specs con las opciones recomendadas:
 | D1 | TSB «hoy» o «ayer» | Hoy; redondear CTL y ATL y restar los enteros | Aprobada (2026-11-27) |
 | D2 | ¿Los tooltips de gráfica entran en B5? | No: van en B2 | Aprobada (2026-11-27) |
 | D3 | Posible bucle de auto-sync de Intervals | Que B8a lo mida primero y, si se confirma, `fix` propio | Aprobada (2026-11-27) |
+
+**B7 (2026-11-30):** enfoque automático por datos, sin ajuste de deporte principal; la cifra se llama «Carga» sin unidad; en bici, IF, VI, EF y trabajo van en «Más métricas»; un deporte o potenciómetro cuenta si hay actividad en los últimos 90 días.
 
 El 2026-11-27 se aprobaron las cuatro specs de la Oleada 1 con las opciones recomendadas. El detalle está en el `spec.md` de cada rama:
 - **B1:** TSB «hoy»; streams solo 95 días para el TSS; totales con todos los deportes; foco solo en horas; sin VFC inventada.
