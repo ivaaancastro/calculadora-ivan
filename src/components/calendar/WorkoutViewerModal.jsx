@@ -4,7 +4,7 @@ import { Modal } from '../ui';
 import { getZoneColor } from './calendarHelpers';
 import { formatDayShort, planDayKey } from '../../utils/dates';
 import { formatNumber } from '../../utils/formatters';
-import { sportOf } from '../../utils/sport';
+import { SPORT_LABELS, defaultPlanTitle, planName, planSport, planTypeLabel, sportOf } from '../../utils/sport';
 
 // ── Workout Viewer Modal Component ──────────────────────────────────────────
 export const WorkoutViewerModal = ({ workout, hasPowerMeter = false, onClose, onDelete, onEdit }) => {
@@ -49,14 +49,18 @@ export const WorkoutViewerModal = ({ workout, hasPowerMeter = false, onClose, on
     // El IF solo tiene sentido en bici con potenciómetro (spec-b7, D5).
     const showIF = hasPowerMeter && sportOf(workout.type) === 'bike';
 
-    // Sport styling
-    const sportConfig = {
-        run: { label: 'Carrera', icon: <User size={18} />, gradient: 'from-sport-run to-sport-run-end', accent: 'text-sport-run', bg: 'bg-sport-run-tint-3' },
-        bike: { label: 'Ciclismo', icon: <Bike size={18} />, gradient: 'from-sport-bike to-sport-bike-end', accent: 'text-sport-bike', bg: 'bg-sport-bike-tint-2' },
-        swim: { label: 'Natación', icon: <Waves size={18} />, gradient: 'from-sport-swim to-sport-swim-end', accent: 'text-sport-swim', bg: 'bg-sport-swim-tint-2' },
-        strength: { label: 'Fuerza', icon: <Dumbbell size={18} />, gradient: 'from-legacy-sport-strength-emerald to-legacy-sport-strength-emerald-end', accent: 'text-legacy-sport-strength-emerald', bg: 'bg-legacy-sport-strength-emerald-tint' },
+    // Estilo por deporte: el tipo guardado va en inglés («Ride»), así que se normaliza.
+    const sportStyles = {
+        run: { icon: <User size={18} />, gradient: 'from-sport-run to-sport-run-end', accent: 'text-sport-run' },
+        bike: { icon: <Bike size={18} />, gradient: 'from-sport-bike to-sport-bike-end', accent: 'text-sport-bike' },
+        swim: { icon: <Waves size={18} />, gradient: 'from-sport-swim to-sport-swim-end', accent: 'text-sport-swim' },
+        strength: { icon: <Dumbbell size={18} />, gradient: 'from-legacy-sport-strength-emerald to-legacy-sport-strength-emerald-end', accent: 'text-legacy-sport-strength-emerald' },
     };
-    const sport = sportConfig[workout.type] || { label: workout.type, icon: <Activity size={18} />, gradient: 'from-slate-500 to-slate-600', accent: 'text-slate-500', bg: 'bg-sunken-6' };
+    const sportKey = planSport(workout.type);
+    const sport = {
+        ...(sportStyles[sportKey] || { icon: <Activity size={18} />, gradient: 'from-slate-500 to-slate-600', accent: 'text-slate-500' }),
+        label: sportStyles[sportKey] ? SPORT_LABELS[sportKey] : planTypeLabel(workout.type),
+    };
 
     const fmtDur = (m) => { const h = Math.floor(m / 60); const mm = Math.round(m % 60); return h > 0 ? `${h}h ${mm > 0 ? mm + 'm' : ''}` : `${mm}m`; };
 
@@ -83,7 +87,7 @@ export const WorkoutViewerModal = ({ workout, hasPowerMeter = false, onClose, on
                     </div>
                     <div className="flex-1 min-w-0 pr-8">
                         <h3 id="plan-viewer-title" className="text-[18px] font-bold text-slate-900 dark:text-zinc-50 leading-tight tracking-tight truncate">
-                            {workout.name || `Entrenamiento de ${sport.label}`}
+                            {planName(workout) || defaultPlanTitle(workout.type)}
                         </h3>
                         <div className="flex items-center gap-2 mt-1.5">
                             <span className="text-[12px] font-medium text-ink-4">

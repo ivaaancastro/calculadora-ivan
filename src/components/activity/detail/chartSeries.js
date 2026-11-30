@@ -3,7 +3,7 @@
  * serie se vuelve a muestrear desde los datos completos en cada tramo, y las medias se ponderan
  * por tiempo real (`utils/streamTime`), nunca por número de muestras.
  */
-import { applyChartBlocks } from '../../../utils/activityMetricsBySport';
+import { applyChartBlocks, cadenceFactor } from '../../../utils/activityMetricsBySport';
 import { pauseThreshold, timeWeighted } from '../../../utils/streamTime';
 
 /** Puntos que se dibujan como mucho (la gráfica no distingue más). */
@@ -18,7 +18,7 @@ const paceOf = (ms) => (ms > 0.1 ? Math.min(SLOWEST_PACE, Number((16.66666666666
 const kmh = (ms) => Number((ms * 3.6).toFixed(1));
 
 /** El punto de la muestra `i`. La pendiente se mide siempre con el paso de la serie completa. */
-function rawPoint(streams, i) {
+function rawPoint(streams, i, sport) {
     const time = streams.time.data;
     const dist = streams.distance?.data;
     const alt = streams.altitude?.data;
@@ -41,13 +41,13 @@ function rawPoint(streams, i) {
         pace: ms === null ? null : paceOf(ms),
         alt: alt?.[i] != null ? Math.round(alt[i]) : null,
         watts: streams.watts?.data[i] ?? null,
-        cadence: streams.cadence?.data[i] ?? null,
+        cadence: streams.cadence?.data[i] != null ? streams.cadence.data[i] * cadenceFactor(sport) : null,
         latlng: streams.latlng?.data[i] ?? null,
     };
 }
 
 /** Un punto de la serie, con las series que el deporte no usa anuladas. */
-export const pointAt = (streams, sport, i) => applyChartBlocks([rawPoint(streams, i)], sport)[0];
+export const pointAt = (streams, sport, i) => applyChartBlocks([rawPoint(streams, i, sport)], sport)[0];
 
 /** Lo que el mapa necesita para mover el cursor: solo si cada coordenada es una muestra. */
 export function routeOf(streams, sport) {
@@ -65,8 +65,8 @@ export function buildSeries(streams, sport, segment) {
     const to = segment?.to ?? count - 1;
     const step = stepFor(to - from + 1);
     const points = [];
-    for (let i = from; i <= to; i += step) points.push(rawPoint(streams, i));
-    if (points[points.length - 1].i !== to) points.push(rawPoint(streams, to));
+    for (let i = from; i <= to; i += step) points.push(rawPoint(streams, i, sport));
+    if (points[points.length - 1].i !== to) points.push(rawPoint(streams, to, sport));
     return applyChartBlocks(points, sport);
 }
 
@@ -152,7 +152,7 @@ const positive = (v) => v > 0;
 const any = () => true;
 
 /** Duración, distancia y mínimo, media y máximo de cada serie en el tramo. */
-export function segmentStats(streams, segment) {
+export function segmentStats(streams, segment, sport) {
     const time = streams.time.data;
     const from = segment?.from ?? 0;
     const to = segment?.to ?? time.length - 1;
@@ -173,13 +173,16 @@ export function segmentStats(streams, segment) {
 
     const velocity = stat('velocity_smooth', any);
 
+    const cadence = stat('cadence', positive);
+    const steps = cadenceFactor(sport);
+
     return {
         duration: time[to] - time[from],
         distance: dist ? dist[to] - dist[from] : null,
         hr: stat('heartrate', positive),
         watts: stat('watts', (v) => v >= 0),
         alt: stat('altitude', any),
-        cadence: stat('cadence', positive),
+        cadence: cadence && { min: cadence.min * steps, avg: cadence.avg * steps, max: cadence.max * steps },
         speed: velocity && { min: kmh(velocity.min), avg: kmh(velocity.avg), max: kmh(velocity.max) },
         // En ritmo, el máximo de velocidad es el mejor (menor) ritmo.
         pace: velocity && { min: paceOf(velocity.max), avg: paceOf(velocity.avg), max: paceOf(velocity.min) },

@@ -1,4 +1,5 @@
 // Lógica pura del Calendario (extraída de CalendarPage.jsx, PR 8a). Sin React: testeable.
+import { planName, defaultPlanTitle } from './sport';
 import { ZONE_PACE } from './zones';
 import { activityDayKey, planDayKey, toDateKey } from './dates';
 import { summarizeActivities, summarizeBySport } from './activityGroups';
@@ -285,7 +286,7 @@ export const parsePlanBlocks = (plan) => {
 /** Estado del formulario a partir de un plan guardado. */
 export const planToFormState = (plan) => ({
     type: plan.type || 'Run',
-    name: plan.name || '',
+    name: planName(plan),
     tss: plan.tss || 50,
     duration: plan.duration || 60,
     blocks: parsePlanBlocks(plan),
@@ -295,7 +296,7 @@ export const planToFormState = (plan) => ({
 export const buildPlanPayload = (date, newPlan) => ({
     date: date.toISOString(),
     type: newPlan.type,
-    name: newPlan.name || `Plan ${newPlan.type}`,
+    name: newPlan.name || defaultPlanTitle(newPlan.type),
     tss: Number(newPlan.tss),
     duration: Number(newPlan.duration),
     description: JSON.stringify({ blocks: newPlan.blocks })

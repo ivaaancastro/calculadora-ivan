@@ -27,11 +27,11 @@ export const FCMAX_PCT = [
 
 /** 7 zonas de potencia como % del FTP (`short`: rótulo del planificador). */
 export const POWER_ZONES = [
-    { label: 'Recuperación activa', short: 'Rec', pMin: 0, pMax: 0.55 },
+    { label: 'Recuperación', short: 'Rec', pMin: 0, pMax: 0.55 },
     { label: 'Resistencia', short: 'Endur', pMin: 0.56, pMax: 0.75 },
     { label: 'Tempo', short: 'Tempo', pMin: 0.76, pMax: 0.90 },
     { label: 'Umbral', short: 'Umbral', pMin: 0.91, pMax: 1.05 },
-    { label: 'VO2 Max', short: 'VO2', pMin: 1.06, pMax: 1.20 },
+    { label: 'VO₂max', short: 'VO2', pMin: 1.06, pMax: 1.20 },
     { label: 'Anaeróbico', short: 'AnC', pMin: 1.21, pMax: 1.50 },
     { label: 'Neuromuscular', short: 'Neu', pMin: 1.51, pMax: 2.00 },
 ];

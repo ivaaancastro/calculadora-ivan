@@ -10,7 +10,7 @@ import { InfoPopover } from '../ui';
 import { formatMinutes, formatNumber } from '../../utils/formatters';
 import { toDateKey, formatWeekdayShort } from '../../utils/dates';
 import { getSessionState, planProgress } from '../../utils/calendarLoad';
-import { activityTypeLabel } from '../../utils/sport';
+import { activityTypeLabel, planName, planTypeLabel } from '../../utils/sport';
 
 // Acento y punto de cada deporte en las fichas del mes (categoría de `getSportCategory`).
 const PLAN_BAR = { high: 'bg-form-peak', mid: 'bg-action', low: 'bg-warning' };
@@ -304,7 +304,7 @@ export const CalendarMonthView = ({
                                                                             </div>
                                                                             <div className="flex flex-col gap-0.5">
                                                                                 <span className="text-[12px] font-medium leading-tight truncate text-body-soft">
-                                                                                    {act.name || activityTypeLabel(act.type)}
+                                                                                    {planName(act) || planTypeLabel(act.type)}
                                                                                 </span>
                                                                                 {extraInfo.length > 0 && (
                                                                                     <span className="font-mono text-[11px] text-ink-4 truncate">{extraInfo.join(' · ')}</span>
