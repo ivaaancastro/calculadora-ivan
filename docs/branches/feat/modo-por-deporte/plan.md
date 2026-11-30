@@ -12,7 +12,9 @@ de `develop` ya actualizado y lo revisa y mergea la sesión PM.
 | 2 | `feat/modo-por-deporte-rendimiento` | Clasificador único, detección y Rendimiento | RF-1, RF-2, RF-3 |
 | 3 | `feat/modo-por-deporte-resumenes` | Tiempo y distancia por deporte; chips | RF-5 |
 
-## Paso 0 (antes del PR 2, con D3 = A)
+## Paso 0 (antes del PR 2, con D3 = A) — hecho el 2026-11-30, supuesto confirmado (spec §4.2)
+Falta validar contra Supabase real la consulta de detección de RF-2 cuando esté escrita.
+
 Comprobar que las salidas con vatios estimados no traen serie `watts`. El usuario ejecuta en Supabase
 esta consulta de solo lectura y comparte los recuentos (sin datos personales):
 

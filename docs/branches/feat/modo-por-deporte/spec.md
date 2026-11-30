@@ -5,7 +5,7 @@
 - **Título:** La app se adapta a los deportes y datos de cada persona
 - **Autor:** agente (sesión `modo-por-deporte`)
 - **Fecha:** 2026-11-30
-- **Estado:** pendiente (por aprobar)
+- **Estado:** aprobada (2026-11-30), con la opción A en D1–D5
 - **Base auditada:** `develop` @ `3a086db` (lectura de código, sin ejecutar la app)
 
 ## 2. Objetivo
@@ -41,7 +41,9 @@ Calendario, PMC, zonas, iconos) y `detectSportType` (`activityMetricsBySport.js`
   (95 días, la mayor parte de los 8,5 MB de arranque).
 - `watts_avg` viene de `average_watts` de Strava, que **incluye potencia estimada** en salidas sin
   potenciómetro. Strava distingue con `device_watts`, que la app no guarda. No sirve por sí solo.
-- Supuesto a comprobar: la API de streams de Strava solo devuelve `watts` cuando se midieron.
+- La API de streams de Strava solo devuelve `watts` cuando se midieron. **Confirmado** (consulta de
+  solo lectura, 2026-11-30): de las salidas con `watts_avg > 0`, 52 tienen serie `watts`, 48 tienen
+  streams sin ella y 1 no tiene streams; antes de 2026-03 ninguna la trae y desde 2026-04 todas.
 - **Rodillo:** `VirtualRide` cuenta como bici. Un rodillo inteligente o un potenciómetro virtual
   que grabe vatios en el archivo es **indistinguible** de un potenciómetro y cuenta como tal.
 
@@ -205,7 +207,7 @@ recortes de datos de B8a; el bug de modales del Calendario en móvil.
 - **E2E:** `mockApp.js` con perfiles «solo carrera» y «bici sin potenciómetro»; `stats.spec.js`
   (pestañas y enlace oculto); barrido sin «TSS»; layout/mobile a 390 y 1440 px.
 
-## 10. Decisiones pendientes (usuario)
+## 10. Decisiones (resueltas el 2026-11-30: opción A en las cinco)
 
 **D1 · ¿Dónde van los récords y el VO₂max cuando falta una pestaña?**
 - **A (recomendada):** separar por deporte (bici en Potencia, carrera en Carrera). Quien va en bici
