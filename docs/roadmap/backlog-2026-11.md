@@ -17,7 +17,7 @@ Base auditada: `develop` @ `cb595b8` (igual que `main` salvo el merge de la rele
 | B2 Detalle de actividad | 2 | B1, B5 (y B3 por el mapa) | En `develop`; falta probar en iPhone | `feat/detalle-graficas` (última) | #182, #191 | `b2-detalle` |
 | B4 Calendario | 2 | B1, B5 | En `develop`; falta probar en iPhone | `feat/calendario-heatmap` | #183 | `b4-calendario` |
 | B7 Modo por deporte | 3 | B1 + brainstorming | En `develop` (3 de 3); falta probar en iPhone | `feat/modo-por-deporte-resumenes` (última) | #195, #197, #199 | `b7-deporte` |
-| B6 Lenguaje y no repetir | 3 | B1, B2, B7 | Desbloqueado; sin lanzar | — | — | — |
+| B6 Lenguaje y no repetir | 3 | B1, B2, B7 | Spec y plan en curso | `feat/lenguaje-y-no-repetir` | — | `b6-lenguaje` |
 | B8b Sincronización Strava | 4 | B8a | Pendiente | — | — | — |
 | B9 Integraciones de salud (investigación) | 4 | — | Pendiente | — | — | — |
 | B10 Marca, iOS y marketing | 5 | B9 (iOS) | Bloqueado | — | — | — |
