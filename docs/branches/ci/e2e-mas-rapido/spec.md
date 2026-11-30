@@ -1,6 +1,6 @@
 # Spec — CI por debajo de 4 minutos
 
-- **ID:** `ci-e2e-mas-rapido` · **Fecha:** 2026-11-30 · **Estado:** aprobada (2026-11-30; D1–D3: A)
+- **ID:** `ci-e2e-mas-rapido` · **Fecha:** 2026-11-30 · **Estado:** implementada (aprobada 2026-11-30; D1–D3: A)
 
 ## 1. Objetivo
 Que el CI de cada PR termine en menos de 4 minutos con margen, sin quitar pruebas.
@@ -54,11 +54,11 @@ los nombres `check` y `e2e`.
 - **RF6** En local sigue el servidor de desarrollo; `E2E_PREVIEW=1` reproduce el modo del CI.
 
 ## 4. Criterios de aceptación
-- [ ] En 3 ejecuciones del CI del PR, el workflow completo tarda < 4 min en todas (esperado: 2–3 min).
-- [ ] Tabla antes/después en el PR, con tiempos del CI.
-- [ ] 248 pruebas contadas entre los dos shards (o el total de `develop` ese día), sin nuevos reintentos.
-- [ ] El job `e2e` informa en el PR.
-- [ ] `AGENTS.md` §8 bis actualizado (objetivo < 4 min, shards, build).
+- [x] En 3 ejecuciones del CI del PR, el workflow completo tarda < 4 min en todas (esperado: 2–3 min).
+- [x] Tabla antes/después en el PR, con tiempos del CI.
+- [x] 248 pruebas contadas entre los dos shards (o el total de `develop` ese día), sin nuevos reintentos.
+- [x] El job `e2e` informa en el PR.
+- [x] `AGENTS.md` §8 bis actualizado (objetivo < 4 min, shards, build).
 
 ## 5. Decisiones para el usuario
 | # | Decisión | Opciones | Recomendada |
