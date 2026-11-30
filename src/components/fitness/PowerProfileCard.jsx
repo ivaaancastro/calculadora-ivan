@@ -100,7 +100,7 @@ export const PowerProfileCard = ({
                                     <CartesianGrid strokeDasharray="3 3" stroke={ct.anatomy.grid2} opacity={0.3} vertical={false} />
                                     <XAxis dataKey="name" {...axisProps(ct, { fill: ct.anatomy.tick, fontWeight: 700 })} />
                                     <YAxis {...axisProps(ct, { fill: ct.anatomy.tick, fontWeight: 700 })} />
-                                    <RechartsTooltip contentStyle={chartTooltipStyle(ct)} formatter={(v, name) => [`${v} ${powerUnit === 'w' ? 'W' : 'W/kg'}`, name]} isAnimationActive={false} />
+                                    <RechartsTooltip contentStyle={chartTooltipStyle(ct)} itemStyle={{ color: ct.tooltip.ink }} formatter={(v, name) => [`${v} ${powerUnit === 'w' ? 'W' : 'W/kg'}`, name]} isAnimationActive={false} />
                                     {['World Class', 'Cat 1 / Elite', 'Cat 2', 'Cat 3', 'Cat 4', 'Cat 5', 'Untrained'].map((cat, idx) => (
                                         <Line key={cat} type="monotone" dataKey={cat} stroke={idx === 0 ? ct.series.profileTop : ct.series.profileOther} strokeWidth={1} dot={false} opacity={0.08} isAnimationActive={false} {...enter} />
                                     ))}

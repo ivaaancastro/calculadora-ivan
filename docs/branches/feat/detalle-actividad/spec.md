@@ -48,7 +48,7 @@ Revisado en `develop` (`33f6670`): código y capturas a 1440 y 390 px con los da
 - [x] RF12. Botón «Restablecer» (≥ 44 px), visible solo con zoom, y se queda a la vista al desplazar. Doble clic también restablece.
 - [x] RF13. Teclado: con el foco en las gráficas, ←/→ mueven el cursor, +/− amplían y Esc restablece.
 - [x] RF14. Al ampliar se vuelve a muestrear el tramo desde los datos completos (más detalle real). Tramo mínimo: 30 s.
-- [x] RF15. Con zoom, el mapa resalta el tramo y la cabecera muestra su resumen: duración, distancia y medias (D5). Los picos fuera del tramo restablecen el zoom al pulsarlos.
+- [x] RF15. Con zoom, el mapa resalta el tramo y la cabecera muestra su resumen: duración, distancia y medias (D5). Los picos fuera del tramo restablecen el zoom al pulsarlos. Como quedó: duración y distancia del tramo en el pie fijo (con «Restablecer») y las medias en la cabecera de cada pista; fuera del tramo ampliado las pistas no muestran lectura.
 
 ### 4.4 Gráficas
 - [x] RF16. Eje X compartido según **D4**; en cada pista, mínimo y máximo legibles y línea de la media.

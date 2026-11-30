@@ -13,6 +13,13 @@ import { formatNumber } from '../../utils/formatters';
 import { chartFigureProps, summarizeSeries, summarizeCategories } from '../charts/chartA11y';
 import { axisProps } from '../charts/axisProps.js';
 
+/** Texto del valor en el tooltip: tonos del tema legibles sobre su fondo (el color de la curva no lo es en claro). */
+const valueTone = (curveType, isPace) => {
+    if (curveType === 'hr') return 'text-hr-ink';
+    if (curveType === 'power') return 'text-power';
+    return isPace ? 'text-sport-run-ink-2' : 'text-speed-ink';
+};
+
 export const MmpAndEfCard = ({
     activities,
     onSelectActivity,
@@ -44,7 +51,7 @@ export const MmpAndEfCard = ({
             return (
                 <ChartTooltip variant="card" className="min-w-[150px]">
                     <p className="text-2xs text-ink-3 uppercase tracking-[0.08em] mb-1">Pico de {label}</p>
-                    <p className="text-sm font-bold mb-2" style={{ color: curveColor }}>
+                    <p data-testid="mmp-tooltip-value" className={`text-sm font-bold mb-2 ${valueTone(curveType, isPace)}`}>
                         {isPace ? formatPace(data.value) : data.value} <span className="text-2xs font-bold">{curveUnit}</span>
                     </p>
                     {data.actName && (
@@ -73,7 +80,7 @@ export const MmpAndEfCard = ({
                         <span className="text-xl font-bold text-ef leading-none">{data.ef}</span>
                         <span className="text-2xs text-ink-4 font-medium uppercase">{isRun ? 'm/bpm' : 'w/bpm'}</span>
                     </div>
-                    <div className="grid grid-cols-2 gap-2 mb-2 bg-surface-2 p-2 rounded">
+                    <div className="grid grid-cols-2 gap-2 mb-2">
                         <div>
                             <p className="text-2xs uppercase text-ink-4 font-bold mb-0.5">{isRun ? 'Ritmo' : 'Potencia'}</p>
                             <p className="text-xs font-bold text-ink">{isRun ? data.pace : `${data.watts}w`}</p>

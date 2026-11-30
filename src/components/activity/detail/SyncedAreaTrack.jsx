@@ -1,14 +1,16 @@
 import React, { memo } from 'react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, ReferenceLine, ResponsiveContainer } from 'recharts';
 import { chartFigureProps } from '../../charts/chartA11y';
-import { useCursor } from './cursorStore';
+import { useCursor, useZoom } from './cursorStore';
 
 const MARGIN = { top: 4, right: 0, bottom: 2, left: 0 };
 
 /** Lectura de la pista en el punto señalado: lo único que se repinta al mover el cursor. */
 function TrackReadout({ format }) {
     const point = useCursor();
-    if (!point) return null;
+    const zoom = useZoom();
+    // Fuera del tramo ampliado no hay línea de cursor: tampoco lectura.
+    if (!point || (zoom && (point.i < zoom.from || point.i > zoom.to))) return null;
     const text = format(point);
     return text == null ? null : <span data-detail="readout" className="text-xs font-semibold font-mono tabular-nums text-ink">{text}</span>;
 }

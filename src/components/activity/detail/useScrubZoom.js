@@ -121,6 +121,8 @@ export function useScrubZoom({ plotRef, xs, time, segment, cursor, zoom, pointAt
     };
 
     const onKeyDown = (e) => {
+        // Atajos del navegador (zoom de página, «atrás»): no son de la gráfica.
+        if (e.metaKey || e.ctrlKey || e.altKey) return undefined;
         const point = cursor.get();
         const inside = point && point.i >= from && point.i <= to;
         if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {

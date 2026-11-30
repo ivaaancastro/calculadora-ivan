@@ -114,6 +114,33 @@ describe('detalle: cursor compartido (RF-C5)', () => {
         expect(screen.getByText(/^103 m/)).toBeTruthy();
     });
 
+    it('con Cmd, Ctrl o Alt las teclas son del navegador', async () => {
+        const { stack, container } = await renderDetail();
+        mouse(stack, 'pointerdown', 20);
+        mouse(stack, 'pointerup', 20);
+        for (const mod of ['metaKey', 'ctrlKey', 'altKey']) {
+            for (const key of ['+', '-', 'ArrowLeft', 'ArrowRight']) {
+                // true = nadie ha llamado a preventDefault.
+                expect(fireEvent.keyDown(stack, { key, [mod]: true })).toBe(true);
+            }
+        }
+        expect(screen.getByText(/^102 m/)).toBeTruthy();
+        expect(container.querySelector('[data-detail="segment"]')).toBeNull();
+    });
+
+    it('fuera del tramo ampliado las cabeceras no muestran valores', async () => {
+        const { stack, container } = await renderDetail();
+        mouse(stack, 'pointerdown', 100);
+        mouse(stack, 'pointermove', 200);
+        mouse(stack, 'pointerup', 200);
+        await waitFor(() => expect(container.querySelector('[data-detail="segment"]')).not.toBeNull());
+
+        counts.handlers.click({ containerPoint: { x: 1500, y: 4 } });
+        await waitFor(() => expect(screen.getAllByText(/^115 m/).length).toBeGreaterThan(0));
+        counts.handlers.click({ containerPoint: { x: 3500, y: 4 } });
+        await waitFor(() => expect(container.querySelector('[data-detail="readout"]')).toBeNull());
+    });
+
     it('un toque en la ruta del mapa señala ese punto en las gráficas', async () => {
         await renderDetail();
         counts.handlers.click({ containerPoint: { x: 500, y: 4 } });
