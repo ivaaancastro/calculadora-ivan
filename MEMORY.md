@@ -32,7 +32,7 @@
 - **Copias « 2»:** el repositorio vive en una carpeta sincronizada que crea copias `* 2.*` (también en `.git/refs`); están en `.gitignore`. Si `git fetch` falla con «bad object … 2», mover esa ref duplicada fuera de `.git`.
 - **Primitivas:** `src/components/ui/` (`npm run lint:ui`, 14). «Centralizar sin unificar»; `className` solo para colocación y espaciado.
 - **Cabecera:** mide exactamente `--nav-h` (60 px); nunca debe crecer.
-- **Verificación (Capa 6, `AGENTS.md` §8 bis):** `npm run verify` en local; el CI rápido (< 5 min: `check` + `e2e` funcional y DOM, sin capturas ni `style-diff`); revisión visual del agente en el navegador integrado (puerto 5180) con capturas antes/después en los PR de diseño.
+- **Verificación (Capa 6, `AGENTS.md` §8 bis):** `npm run verify` en local; el CI rápido (< 4 min: `check` + `e2e` funcional y DOM contra la build en 2 shards, sin capturas ni `style-diff`; `E2E_PREVIEW=1` lo reproduce en local); revisión visual del agente en el navegador integrado (puerto 5180) con capturas antes/después en los PR de diseño.
 - Detalle de codemods, volcados, precedencia de `dark:` y trampas conocidas: archivo histórico, secciones «Cómo trabajar con…».
 
 ## 3. Contexto técnico

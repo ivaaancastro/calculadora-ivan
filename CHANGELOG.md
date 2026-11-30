@@ -7,6 +7,11 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Changed — CI por debajo de 4 minutos (`ci/e2e-mas-rapido`)
+Spec, plan y tareas en `docs/branches/ci/e2e-mas-rapido/`.
+- `ci(e2e):` el E2E corre contra la build de producción y se reparte en 2 shards; el job `e2e` resume el resultado. Mismas pruebas.
+- `fix(detalle):` el tramo resaltado del mapa lleva su clase `route-segment` también en producción.
+
 ### Changed — Modo por deporte (B7, PR 3, `feat/modo-por-deporte-resumenes`)
 Spec, plan y tareas en `docs/branches/feat/modo-por-deporte/`.
 - `feat(actividades):` la cabecera pone el tiempo y el desglose por deporte por delante, la carga en pequeño y la tendencia en horas por semana; cada semana añade su distancia por deporte y los filtros muestran solo los deportes presentes.

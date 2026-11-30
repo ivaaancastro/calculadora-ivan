@@ -1,6 +1,6 @@
 # Spec — CI por debajo de 4 minutos
 
-- **ID:** `ci-e2e-mas-rapido` · **Fecha:** 2026-11-30 · **Estado:** pendiente de aprobación
+- **ID:** `ci-e2e-mas-rapido` · **Fecha:** 2026-11-30 · **Estado:** aprobada (2026-11-30; D1–D3: A)
 
 ## 1. Objetivo
 Que el CI de cada PR termine en menos de 4 minutos con margen, sin quitar pruebas.
