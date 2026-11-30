@@ -92,7 +92,7 @@ describe('ActivityDetailPage (humo)', () => {
         const streams_data = { time: seq((i) => i), heartrate: seq(0), watts: seq(200) };
         const zones = [{ min: 0, max: 135 }, { min: 136, max: 190 }];
         const { container } = render(<ActivityDetailPage activity={{ ...activity, type: 'Ciclismo', streams_data }} settings={{ bike: { zones, ftp: 250 } }} fetchStreams={vi.fn()} onBack={vi.fn()} />);
-        expect(container.querySelector('[data-detail="zones"]').textContent).toContain('Z2 Endurance');
+        expect(container.querySelector('[data-detail="zones"]').textContent).toContain('Z2 Resistencia');
         expect(screen.queryByRole('button', { name: 'FC' })).toBeNull();
     });
 

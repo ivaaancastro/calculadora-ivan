@@ -34,6 +34,9 @@ export function detectSportType(activityType) {
 /** ¿El deporte se muestra con ritmo (min/km) en vez de velocidad? */
 export const isPaceSport = (sport) => sport === 'run' || sport === 'hike';
 
+/** A pie el registro cuenta zancadas de una pierna: la cadencia en pasos por minuto es el doble. */
+export const cadenceFactor = (sport) => (isPaceSport(sport) ? 2 : 1);
+
 /**
  * Matriz deporte × bloque.
  *  - metrics:   ids del resumen superior, en orden ('speedPace' = ritmo o velocidad).
@@ -112,7 +115,7 @@ export function getZoneOptions(sport, { hasHr = false, hasPace = false, hasPower
 /** Definiciones de todas las métricas posibles del resumen (show = tiene dato). */
 export function buildMetricDefs(activity, proMetrics, sport, speedMetric) {
     const pm = proMetrics || {};
-    const paceUnit = sport === 'run' ? 'ppm' : 'rpm';
+    const cadenceUnit = isPaceSport(sport) ? 'ppm' : 'rpm';
     const isPace = speedMetric?.label === 'Ritmo Medio';
     return {
         kcal: { id: 'kcal', metricId: 'kcal', label: 'Kcal totales', value: Math.round(activity.calories || 0), unit: 'kcal', show: positive(activity.calories) },
@@ -131,7 +134,7 @@ export function buildMetricDefs(activity, proMetrics, sport, speedMetric) {
         np: { id: 'np', metricId: 'np', label: 'NP', value: pm.npWatts, unit: 'w', accent: 'text-power-strong', show: positive(pm.npWatts) },
         ef: { id: 'ef', metricId: 'ef', label: 'EF', value: pm.efObj?.value, unit: pm.efObj?.unit, show: !!pm.efObj },
         decoupling: { id: 'decoupling', metricId: 'decoupling', label: 'Drift', value: pm.decouplingObj?.value, unit: '%', accent: pm.decouplingObj?.color, show: !!pm.decouplingObj },
-        cadence: { id: 'cadence', metricId: 'cadence', label: 'Cadencia', value: pm.cadenceAvg, unit: paceUnit, show: positive(pm.cadenceAvg) },
+        cadence: { id: 'cadence', metricId: 'cadence', label: 'Cadencia', value: pm.cadenceAvg, unit: cadenceUnit, show: positive(pm.cadenceAvg) },
     };
 }
 

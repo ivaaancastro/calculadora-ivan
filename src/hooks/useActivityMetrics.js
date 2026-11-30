@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { formatPace, formatDuration, formatNumber } from '../utils/formatters';
 import { calculateTrainingEffect } from '../utils/fitnessStatsEngine';
 import { buildCoachInsights } from '../utils/coachInsights';
-import { detectSportType, isPaceSport } from '../utils/activityMetricsBySport';
+import { cadenceFactor, detectSportType, isPaceSport } from '../utils/activityMetricsBySport';
 import { calculateNPAndDuration } from '../utils/tssEngine';
 import { bestAverages, timeWeighted } from '../utils/streamTime';
 import {
@@ -89,7 +89,6 @@ export const useActivityMetrics = (activity, streams, settings) => {
             const zoneSeconds = secondsInZones(powerData, timeData, powerZoneMins(ftp), { ignore: (w) => !(w >= 0) });
             const totalSeconds = zoneSeconds.reduce((a, b) => a + b, 0);
             if (totalSeconds === 0) return null;
-            const labels = ['Z1 Recovery', 'Z2 Endurance', 'Z3 Tempo', 'Z4 Threshold', 'Z5 VO2 Max', 'Z6 Anaerobic', 'Z7 Neuromusc'];
             return zoneSeconds.map((sec, i) => {
                 const zMin = Math.round(pz[i].pMin * ftp);
                 const zMax = Math.round(pz[i].pMax * ftp);
@@ -98,7 +97,7 @@ export const useActivityMetrics = (activity, streams, settings) => {
                 if (i === 0) rangeStr = `< ${zMax}w`;
                 return {
                     zone: i + 1,
-                    label: labels[i],
+                    label: `Z${i + 1} ${pz[i].label}`,
                     minutes: Math.round(sec / 60),
                     pct: (sec / totalSeconds) * 100,
                     range: rangeStr
@@ -131,8 +130,7 @@ export const useActivityMetrics = (activity, streams, settings) => {
             const validCadences = streams.cadence.data.filter(c => c > 0);
             if (validCadences.length > 0) {
                 const sum = validCadences.reduce((a, b) => a + b, 0);
-                cadenceAvg = Math.round(sum / validCadences.length);
-                if (isPaceBased) cadenceAvg *= 2;
+                cadenceAvg = Math.round((sum / validCadences.length) * cadenceFactor(sport));
             }
         }
 
@@ -207,7 +205,7 @@ export const useActivityMetrics = (activity, streams, settings) => {
                     rawSpeed: avgSpdMs,
                     hrAvg: Math.round(lap.average_heartrate) || 0,
                     pwrAvg: lap.average_watts ? Math.round(lap.average_watts) : null,
-                    cadAvg: lap.average_cadence ? Math.round(lap.average_cadence) : null,
+                    cadAvg: lap.average_cadence ? Math.round(lap.average_cadence * cadenceFactor(sport)) : null,
                     elev: Math.round(lap.total_elevation_gain) || 0,
                     distanceKm: formatNumber(lapDistKm, 2)
                 });
@@ -250,7 +248,7 @@ export const useActivityMetrics = (activity, streams, settings) => {
                                 rawSpeed: avgSpdMs,
                                 hrAvg: Math.round(hrSum / count),
                                 pwrAvg: wattData ? Math.round(pwrSum / count) : null,
-                                cadAvg: cadData ? Math.round(cadSum / count) : null,
+                                cadAvg: cadData ? Math.round((cadSum / count) * cadenceFactor(sport)) : null,
                                 elev: Math.round(elevGain),
                                 distanceKm: formatNumber(lapDistMeters / 1000, 2)
                             });
@@ -338,7 +336,7 @@ export const useActivityMetrics = (activity, streams, settings) => {
         }
 
         return { cadenceAvg, maxSpeedObj, decouplingObj, efObj, autoLaps, avgWatts, maxWatts, npWatts, vi, ifFactor, workKj, powerCurve, climbPro };
-    }, [streams, isPaceBased, settings]);
+    }, [streams, sport, isPaceBased, settings]);
 
     const trainingEffect = useMemo(() => {
         if (!activity || !settings || !streams) return null;

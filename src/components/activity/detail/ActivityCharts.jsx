@@ -53,7 +53,7 @@ function Charts({ streams, sport, isPaceBased, blocks }) {
 
     const full = useMemo(() => buildSeries(streams, sport), [streams, sport]);
     const data = useMemo(() => (segment ? buildSeries(streams, sport, segment) : full), [streams, sport, segment, full]);
-    const stats = useMemo(() => segmentStats(streams, segment), [streams, segment]);
+    const stats = useMemo(() => segmentStats(streams, segment, sport), [streams, segment, sport]);
     const peaks = useMemo(() => peakPoints(streams, sport), [streams, sport]);
     const xDomain = useMemo(() => [xs[from], xs[to]], [xs, from, to]);
 

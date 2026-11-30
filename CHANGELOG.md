@@ -7,6 +7,12 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Fixed — Lenguaje y no repetir (B6, PR 1, `feat/lenguaje-y-no-repetir`)
+Spec, plan y tareas en `docs/branches/feat/lenguaje-y-no-repetir/`.
+- `fix(calendario):` las sesiones planificadas muestran su tipo en español, con el icono y el color correctos; ya no aparece «Plan Ride» y una sesión sin nombre se llama «Entrenamiento de …».
+- `fix(detalle):` la cadencia de carrera coincide en la cifra, la gráfica y las vueltas.
+- `fix(detalle):` las zonas de potencia salen en español.
+
 ### Changed — Modo por deporte (B7, PR 3, `feat/modo-por-deporte-resumenes`)
 Spec, plan y tareas en `docs/branches/feat/modo-por-deporte/`.
 - `feat(actividades):` la cabecera pone el tiempo y el desglose por deporte por delante, la carga en pequeño y la tendencia en horas por semana; cada semana añade su distancia por deporte y los filtros muestran solo los deportes presentes.

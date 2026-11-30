@@ -5,7 +5,7 @@
 - **Título:** Glosario único, nombres sin ambigüedad y cada dato en su sitio
 - **Autor:** agente (sesión B6)
 - **Fecha:** 2026-11-30
-- **Estado:** pendiente de aprobación (decisiones D1–D8, §9)
+- **Estado:** en curso — aprobada el 2026-11-30 con D1–D8 en la opción A (§9)
 
 ## 2. Objetivo
 Que cada concepto tenga un solo nombre y una sola explicación, definidos en un único fichero, y que las
