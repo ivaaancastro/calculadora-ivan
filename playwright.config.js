@@ -6,6 +6,11 @@ import { defineConfig, devices } from '@playwright/test';
 const PORT = Number(process.env.E2E_PORT || 5273);
 const BASE_URL = `http://localhost:${PORT}`;
 
+// En CI (o con E2E_PREVIEW=1) las pruebas corren contra la build de producción: tarda menos de la
+// mitad que el servidor de desarrollo y prueba lo que se despliega. En local, desarrollo.
+const PREVIEW = !!(process.env.CI || process.env.E2E_PREVIEW);
+const SERVE = `--port ${PORT} --strictPort`;
+
 // Variables fijas para que la sesión simulada (e2e/support/mockApp.js) use
 // siempre la misma clave de localStorage, tenga o no .env el desarrollador.
 const E2E_ENV = {
@@ -34,6 +39,8 @@ export default defineConfig({
     trace: 'on-first-retry',
     timezoneId: 'Europe/Madrid',
     locale: 'es-ES',
+    // La build registra el service worker de la PWA, que se saltaría los datos simulados.
+    serviceWorkers: 'block',
   },
 
   projects: [
@@ -49,12 +56,14 @@ export default defineConfig({
     },
   ],
 
-  /* Ejecutar el servidor de Vite antes de los tests */
+  /* Servidor de Vite antes de las pruebas */
   webServer: {
-    command: `npx vite --port ${PORT} --strictPort`,
+    command: PREVIEW
+      ? `npx vite build --outDir dist-e2e && npx vite preview --outDir dist-e2e ${SERVE}`
+      : `npx vite ${SERVE}`,
     url: BASE_URL,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: !PREVIEW,
     env: E2E_ENV,
-    timeout: 120000,
+    timeout: 180000,
   },
 });

@@ -200,7 +200,7 @@ Spec: `docs/branches/feat/capa6-v2-premium/spec.md` (RF-A1–A4). Principio: **l
 | Qué | Dónde | Cuándo |
 |-----|-------|--------|
 | lint, `lint:ui`, `lint:colors`, `lint:motion`, `lint:orphans`, vitest, build | local: `npm run verify` | En cada cambio, antes de commitear. |
-| E2E funcional (escritorio) + `layout`/`mobile` en DOM (390 y 1440 px) | CI (`ci.yml`, job `e2e`, 4 workers) | En todo PR y push a `develop`/`main`. Objetivo del CI: < 5 min. |
+| E2E funcional (escritorio) + `layout`/`mobile` en DOM (390 y 1440 px) | CI (`ci.yml`: contra la build, 2 shards `e2e-shard` de 4 workers, resumidos en el job `e2e`) | En todo PR y push a `develop`/`main`. Objetivo del CI: < 4 min. |
 | Un E2E concreto | local: `npm run verify -- --e2e <spec> [--project <p>]` | Solo al escribir o depurar ese spec. |
 | Revisión visual | navegador integrado del agente (`.claude/launch.json`), con datos reales o con `e2e/support/mockApp.js` | En cada PR de diseño: capturas antes y después a 390 y 1440 px, en claro y oscuro, adjuntas al PR. |
 
@@ -208,6 +208,7 @@ Reglas:
 1. **No hay comparaciones visuales automáticas** (sin `toHaveScreenshot`, sin `style-diff`). Las pruebas de interfaz son de DOM: desbordamiento, barras fijas, solapes y objetivos táctiles ≥ 44 px.
 2. **Esperas por estado**, nunca `waitForTimeout`.
 3. `E2E_PORT` distinto por sesión si se corre E2E en local.
+4. En local el E2E usa el servidor de desarrollo; si algo solo falla en el CI, reproducirlo con `E2E_PREVIEW=1` (build + `vite preview`).
 
 ---
 
