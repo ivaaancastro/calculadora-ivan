@@ -55,4 +55,13 @@ omitidos). Sin casos E2E nuevos. Capturas antes/después a 1440 y 390 px, claro 
 cifras animadas pueden salir a medias).
 
 ## PR 4 · Gráfica de la Forma (RF-7)
-- [ ] Panel propio con eje visible, línea 0 y banda óptima
+- [x] Panel propio con eje visible, línea 0 y banda óptima
+
+Dos paneles con las mismas fechas (reparto 7/4) y cursor sincronizado; la gráfica crece 80 px. La banda óptima
+usa los umbrales de «Pico de forma» (`TSB_THRESHOLDS`, +5 a +25) y la Forma pasa a ser una línea sin relleno.
+Eje de la Forma: `tsbAxis` (`utils/pmcPoints.js`), siempre con el 0 y la banda.
+
+Verificado: `npm run verify`; E2E completo local contra la build (223 pasan, 25 omitidos) y, tras el último
+ajuste de ejes y relleno, `dashboard`, `mobile`, `layout` y `metrics` (119 pasan, 8 omitidos). Sin casos E2E
+nuevos (un selector ajustado a dos gráficas). Capturas antes/después a 1440 y 390 px, claro y oscuro, con
+Forma positiva y negativa y proyección.
