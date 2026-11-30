@@ -6,7 +6,7 @@ import { ZonesPreview, CalendarPreview, MapPreview, HealthPreview } from './Feat
 const BLOCKS = [
   {
     title: 'Análisis de cada actividad',
-    text: 'Zonas de frecuencia cardiaca en siete tramos, potencia normalizada, factor de intensidad y TSS de cada sesión.',
+    text: 'Zonas de frecuencia cardiaca en siete tramos, potencia normalizada, factor de intensidad y carga de cada sesión.',
     Preview: ZonesPreview,
   },
   {

@@ -1,14 +1,14 @@
 # B7 · Tareas
 
 ## PR 1 · «Carga» y «Más métricas» (`feat/modo-por-deporte`)
-- [ ] «Carga», sin unidad, en todo el inventario de la spec §4.4
-- [ ] «TSS» solo en los popovers de la cifra del detalle y del mapa de carga
-- [ ] D4: «Carga diaria» de Salud pasa a «Esfuerzo del día»
-- [ ] «Más métricas» en bici: IF, VI, EF, trabajo y Drift (D5)
-- [ ] D5: IF del visor de entrenos solo en bici (la condición de potenciómetro llega en el PR 2)
-- [ ] Guarda automática contra «TSS» visible (unitaria y E2E)
-- [ ] Pruebas actualizadas, `npm run verify`, capturas antes/después
-- [ ] CHANGELOG, MEMORY y PR a `develop`
+- [x] «Carga», sin unidad, en todo el inventario de la spec §4.4
+- [x] «TSS» solo en los popovers de la cifra del detalle y del mapa de carga
+- [x] D4: «Carga diaria» de Salud pasa a «Esfuerzo del día»
+- [x] «Más métricas» en bici: IF, VI, EF, trabajo y Drift (D5)
+- [x] D5: IF del visor de entrenos solo en bici (la condición de potenciómetro llega en el PR 2)
+- [x] Guarda automática contra «TSS» visible (unitaria y E2E)
+- [x] Pruebas actualizadas, `npm run verify`, capturas antes/después
+- [x] CHANGELOG, MEMORY y PR a `develop`
 
 ## PR 2 · Detección y Rendimiento (tras mergear el PR 1)
 - [ ] Clasificador único (RF-1)

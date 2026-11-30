@@ -25,7 +25,7 @@ const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 /** Sesiones estimadas y fuera del reparto (RF-16). */
 const coverage = ({ estimated, unclassified }) => [
     estimated > 0 && `${plural(estimated, 'sesión estimada', 'sesiones estimadas')} con la FC media`,
-    unclassified > 0 && `${unclassified} sin clasificar por falta de pulso, potencia o TSS`,
+    unclassified > 0 && `${unclassified} sin clasificar por falta de pulso, potencia o carga`,
 ].filter(Boolean).join(' · ');
 
 /** Distribución de la carga por intensidad. El rango 7D/28D/90D va en la cabecera de la tarjeta (RF-D3). */
@@ -40,7 +40,7 @@ export const TrainingBalanceCard = ({ balance, balanceDays, setBalanceDays }) =>
         <StatsCard
             id="balance"
             title="Distribución de carga"
-            info="Reparte el TSS de cada sesión según el tiempo en cada zona. Cuentan carrera, bici, natación y otros deportes; no fuerza, yoga ni caminata."
+            info="Reparte la carga de cada sesión según el tiempo en cada zona. Cuentan carrera, bici, natación y otros deportes; no fuerza, yoga ni caminata."
             actions={
                 <Segmented
                     variant="card"
@@ -56,7 +56,7 @@ export const TrainingBalanceCard = ({ balance, balanceDays, setBalanceDays }) =>
             {hasData ? (
                 <div className="flex flex-col gap-6">
                     <div className="grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-5">
-                        <div data-load="total"><Stat label="Carga clasificada" value={balance.total} unit="TSS" /></div>
+                        <div data-load="total"><Stat label="Carga clasificada" value={balance.total} /></div>
                         <Stat label="Sesiones" value={balance.sessions} />
                         <div className="max-md:hidden"><Stat label="Estimadas" value={balance.estimated} sub="Con la FC media" /></div>
                     </div>
@@ -76,7 +76,7 @@ export const TrainingBalanceCard = ({ balance, balanceDays, setBalanceDays }) =>
                                             <span className={`whitespace-nowrap text-[12px] font-semibold ${state === 'Óptimo' ? 'text-positive' : state === 'Alto' ? 'text-danger-ink' : 'text-ink-4'}`}>{formatNumber(pct)} % · {state.toLowerCase()}</span>
                                         </p>
                                         <p className="shrink-0 font-mono text-[12px] text-ink-4 tabular-nums whitespace-nowrap">
-                                            <span data-load="value">{value} TSS</span> <span className="max-sm:hidden">· meta {target.pctMin}–{target.pctMax} %</span>
+                                            <span data-load="value">Carga {value}</span> <span className="max-sm:hidden">· meta {target.pctMin}–{target.pctMax} %</span>
                                         </p>
                                     </div>
                                     <div className="relative h-2.5 w-full bg-surface-2 rounded-full">

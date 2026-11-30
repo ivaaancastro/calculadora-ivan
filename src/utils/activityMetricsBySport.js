@@ -35,6 +35,7 @@ export const isPaceSport = (sport) => sport === 'run' || sport === 'hike';
 /**
  * Matriz deporte × bloque.
  *  - metrics:   ids del resumen superior, en orden ('speedPace' = ritmo o velocidad).
+ *  - more:      ids que van plegados en «Más métricas» (spec-b7, RF-6).
  *  - tabs:      pestañas opcionales ('map' requiere GPS; 'laps' en genérico requiere datos).
  *  - charts:    gráficas de Análisis y picos asociados.
  *  - detail:    bloques propios del deporte bajo las gráficas (subidas y picos de potencia).
@@ -42,7 +43,8 @@ export const isPaceSport = (sport) => sport === 'run' || sport === 'hike';
  */
 export const SPORT_BLOCKS = {
     bike: {
-        metrics: ['kcal', 'tss', 'if', 'np', 'vi', 'work', 'wattsAvg', 'hrAvg', 'speedPace', 'cadence', 'distance', 'duration', 'elevation', 'ef', 'decoupling'],
+        metrics: ['kcal', 'tss', 'wattsAvg', 'np', 'if', 'vi', 'work', 'hrAvg', 'speedPace', 'cadence', 'distance', 'duration', 'elevation', 'ef', 'decoupling'],
+        more: ['if', 'vi', 'work', 'ef', 'decoupling'],
         tabs: { map: true, laps: 'always' },
         charts: { speed: true, power: true, cadence: true, altitude: true },
         detail: { climbPro: true, powerPeaks: true },
@@ -119,7 +121,7 @@ export function buildMetricDefs(activity, proMetrics, sport, speedMetric) {
         speedPace: speedMetric
             ? { id: isPace ? 'pace' : 'speed', metricId: isPace ? 'pace' : 'speed', label: speedMetric.label, value: speedMetric.value, unit: speedMetric.unit, accent: 'text-speed', show: true }
             : { id: 'speedPace', show: false },
-        tss: { id: 'tss', metricId: 'tss', label: 'Carga', value: Math.round(activity.tss || 0), unit: 'TSS', accent: 'text-load', show: positive(activity.tss) },
+        tss: { id: 'tss', metricId: 'tss', label: 'Carga', value: Math.round(activity.tss || 0), unit: null, accent: 'text-load', show: positive(activity.tss) },
         if: { id: 'if', metricId: 'if', label: 'IF', value: positive(pm.ifFactor) ? formatNumber(pm.ifFactor, 2) : pm.ifFactor, unit: null, accent: 'text-power', show: positive(pm.ifFactor) },
         vi: { id: 'vi', metricId: 'vi', label: 'VI', value: formatNumber(pm.vi, 2), unit: null, accent: 'text-power', show: positive(pm.vi) },
         work: { id: 'work', metricId: 'work', label: 'Trabajo', value: pm.workKj, unit: 'kJ', show: positive(pm.workKj) },
@@ -134,7 +136,8 @@ export function buildMetricDefs(activity, proMetrics, sport, speedMetric) {
 /** Métricas del resumen a pintar para la actividad: por deporte y solo con dato. */
 export function getMetricsForSport(sport, activity, proMetrics, speedMetric) {
     const defs = buildMetricDefs(activity, proMetrics, sport, speedMetric);
-    return getBlocksForSport(sport).metrics.map((id) => defs[id]).filter((d) => d && d.show);
+    const { metrics, more = [] } = getBlocksForSport(sport);
+    return metrics.map((id) => defs[id] && { ...defs[id], more: more.includes(id) }).filter((d) => d && d.show);
 }
 
 /**
@@ -164,8 +167,8 @@ const HERO_KEYS = {
 };
 
 /**
- * Separa las métricas ya filtradas (`getMetricsForSport`) en 3 protagonistas y el resto.
- * Si falta alguna preferida se completa con las siguientes disponibles; sin duplicados.
+ * Separa las métricas ya filtradas (`getMetricsForSport`) en 3 protagonistas, el resto a la vista y
+ * las plegadas (`more`). Si falta alguna preferida se completa con las siguientes visibles; sin duplicados.
  */
 export function pickHeroMetrics(sport, metrics) {
     const list = metrics || [];
@@ -173,7 +176,8 @@ export function pickHeroMetrics(sport, metrics) {
     const hero = wanted.map((id) => list.find((m) => m.id === id)).filter(Boolean);
     for (const m of list) {
         if (hero.length >= 3) break;
-        if (!hero.includes(m)) hero.push(m);
+        if (!hero.includes(m) && !m.more) hero.push(m);
     }
-    return { hero: hero.slice(0, 3), rest: list.filter((m) => !hero.includes(m)) };
+    const others = list.filter((m) => !hero.includes(m));
+    return { hero: hero.slice(0, 3), rest: others.filter((m) => !m.more), more: others.filter((m) => m.more) };
 }

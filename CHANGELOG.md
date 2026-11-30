@@ -7,6 +7,13 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Changed — Modo por deporte (B7, PR 1, `feat/modo-por-deporte`)
+Spec, plan y tareas en `docs/branches/feat/modo-por-deporte/`.
+- `feat(carga):` la cifra se llama «Carga», sin unidad, en toda la app; «TSS» solo se explica en los popovers del detalle y del mapa de carga. El cálculo no cambia.
+- `feat(detalle):` en bici, IF, VI, trabajo, EF y Drift quedan plegados en «Más métricas».
+- `feat(calendario):` el visor de entrenos muestra el IF solo en bici.
+- `feat(salud):` el anillo «Carga diaria» pasa a «Esfuerzo del día».
+
 ### Changed — Detalle de actividad, gráficas (B2, PR 2, `feat/detalle-graficas`)
 Spec, plan y tareas en `docs/branches/feat/detalle-actividad/`.
 - `feat(detalle):` un solo cursor entre gráficas y mapa, en los dos sentidos; eje compartido por distancia o tiempo, y mínimo, media y máximo en cada pista.

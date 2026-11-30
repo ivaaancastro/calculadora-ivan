@@ -136,7 +136,7 @@ describe('HistoryList: semanas, chips y panel', () => {
         expect(weeks).toHaveLength(2);
         expect(weeks[0].textContent).toContain('Semana del 9 mar');
         expect(weeks[0].textContent).toContain('2 act');
-        expect(weeks[0].textContent).toContain('120 TSS');
+        expect(weeks[0].textContent).toContain('Carga 120');
         expect(weeks[1].textContent).toContain('Semana del 2 mar');
         expect(container.querySelectorAll('[data-history="row"]')).toHaveLength(3);
     });

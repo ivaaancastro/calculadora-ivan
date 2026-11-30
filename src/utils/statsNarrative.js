@@ -23,7 +23,7 @@ export function buildStatsNarrative({ metrics, hrv } = {}) {
             chip = { label: state.label, tone: state.tone };
             sub = state.advice;
         }
-        kpis.push({ id: 'load', metric: 'load7', label: 'Carga 7 d', value: metrics.load7, sub: 'TSS sumado en los últimos 7 días' });
+        kpis.push({ id: 'load', metric: 'load7', label: 'Carga 7 d', value: metrics.load7, sub: 'Suma de los últimos 7 días' });
     }
 
     if (hrv && Number.isFinite(hrv.rmssd)) {

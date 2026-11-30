@@ -265,7 +265,7 @@ const PeriodTotals = ({ summary, range }) => {
                         { label: 'Sesiones', value: formatNumber(summary.count, 0) },
                         { label: 'Tiempo', value: formatNumber(summary.duration, 0), unit: 'h' },
                         { label: 'Distancia', value: formatNumber(summary.distance, 0), unit: 'km' },
-                        { label: 'Carga', value: formatNumber(summary.tss, 0), unit: 'TSS' },
+                        { label: 'Carga', value: formatNumber(summary.tss, 0) },
                     ].map((t) => (
                         <Stat key={t.label} as="div" size="sm" mono label={t.label} value={t.value} unit={t.unit} className="min-w-0" />
                     ))}

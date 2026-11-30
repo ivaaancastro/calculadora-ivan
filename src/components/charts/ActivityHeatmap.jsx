@@ -21,24 +21,24 @@ const OPACITY = [0, 0.25, 0.45, 0.7, 1];
 const WEEKDAY_ROWS = [['Lun', 0], ['Mié', 2], ['Vie', 4]];
 const ARROWS = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1, Home: -Infinity, End: Infinity };
 
-/** «Sáb 13 jun · 22 TSS» y, debajo, sesiones y tiempo. */
+/** «Sáb 13 jun · Carga 22» y, debajo, sesiones y tiempo. */
 function dayDetail(cell) {
   const date = formatDayShort(cell.key, { capital: true });
   if (!cell.sessions) return { title: `${date} · Sin actividad`, text: '' };
   const tss = Math.round(cell.tss);
   const sessions = `${cell.sessions} ${cell.sessions === 1 ? 'sesión' : 'sesiones'}`;
   return {
-    title: `${date} · ${tss > 0 ? `${tss} TSS` : 'Sin TSS'}`,
+    title: `${date} · ${tss > 0 ? `Carga ${tss}` : 'Sin carga'}`,
     text: cell.minutes > 0 ? `${sessions} · ${formatMinutes(cell.minutes)}` : sessions,
   };
 }
 
 const Explanation = ({ weeks }) => (
   <>
-    <p>El TSS resume la carga de una sesión según su duración e intensidad: una hora al umbral son 100.</p>
+    <p>La carga (TSS) resume cada sesión según su duración e intensidad: una hora al umbral son 100.</p>
     <p className="mt-1.5">
-      Cada cuadro es un día de las últimas {weeks} semanas; cuanto más intenso el color, más TSS
-      (cortes en {LOAD_THRESHOLDS.join(', ')}). Una sesión sin TSS se pinta con el tono más claro.
+      Cada cuadro es un día de las últimas {weeks} semanas; cuanto más intenso el color, más carga
+      (cortes en {LOAD_THRESHOLDS.join(', ')}). Una sesión sin carga se pinta con el tono más claro.
     </p>
     <p className="mt-1.5">Un cuadro gris es un día sin actividad. Los días del mes usan la misma escala.</p>
   </>
@@ -151,7 +151,7 @@ export function ActivityHeatmap({ activities, weeks = 16 }) {
   return (
     <div data-chart="heatmap" ref={rootRef} className="relative min-w-0" style={{ maxWidth: width }}>
       <div className="flex items-center gap-3 mb-2">
-        <p className="text-2xs font-bold text-ink-4 uppercase tracking-[0.08em]">Carga diaria · TSS</p>
+        <p className="text-2xs font-bold text-ink-4 uppercase tracking-[0.08em]">Carga diaria</p>
         <InfoPopover title="Carga diaria" label="Más información sobre la carga diaria" content={<Explanation weeks={weeks} />} />
       </div>
       <div
@@ -174,7 +174,7 @@ export function ActivityHeatmap({ activities, weeks = 16 }) {
           onPointerMove={move}
           onPointerLeave={(e) => { if (e.pointerType === 'mouse') select(null); }}
           onPointerCancel={() => select(null)}
-          {...chartFigureProps('Mapa de carga diaria', `Últimas ${weeks} semanas: ${days} días con actividad, ${total} TSS en total`)}
+          {...chartFigureProps('Mapa de carga diaria', `Últimas ${weeks} semanas: ${days} días con actividad, carga total ${total}`)}
         >
           <g fontSize="11" className="fill-ink-4" aria-hidden="true">
             {/* En la última columna el nombre no cabe hacia la derecha: se alinea con su borde. */}
@@ -220,7 +220,7 @@ export function ActivityHeatmap({ activities, weeks = 16 }) {
           )}
         </svg>
       </div>
-      <ul data-chart="heatmap-legend" aria-label="Escala en TSS" className="m-0 mt-2 p-0 list-none flex flex-wrap gap-x-3 gap-y-1 text-2xs text-ink-4 tabular-nums">
+      <ul data-chart="heatmap-legend" aria-label="Escala de carga" className="m-0 mt-2 p-0 list-none flex flex-wrap gap-x-3 gap-y-1 text-2xs text-ink-4 tabular-nums">
         {LOAD_LEVEL_LABELS.map((label, level) => (
           <li key={label} className="flex items-center gap-1">
             <span

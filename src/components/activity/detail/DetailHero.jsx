@@ -1,5 +1,5 @@
 import React, { memo } from 'react';
-import { Bike, Footprints, Mountain, Dumbbell, Activity as ActivityIcon, ArrowUpRight } from 'lucide-react';
+import { Bike, Footprints, Mountain, Dumbbell, Activity as ActivityIcon, ArrowUpRight, ChevronDown } from 'lucide-react';
 import { InfoPopover } from '../../ui';
 import { detectSportType, pickHeroMetrics } from '../../../utils/activityMetricsBySport';
 import { activityTypeLabel } from '../../../utils/sport';
@@ -27,6 +27,23 @@ const MetricInfo = ({ metric, children }) => {
     );
 };
 
+/** Cifras secundarias en rejilla de filas etiqueta · valor. */
+const MetricLedger = ({ metrics, name }) => (
+    <div data-detail={name} className="grid grid-cols-2 gap-x-6 sm:grid-cols-3 xl:grid-cols-4">
+        {metrics.map((m) => (
+            <MetricInfo key={m.id} metric={m}>
+                <div data-detail="ledger-row" className="flex items-baseline justify-between gap-3 py-2.5 border-b border-hairline min-w-0">
+                    <span className="text-[12px] font-medium text-ink-3 truncate">{m.label}</span>
+                    <span className="flex items-baseline gap-1 shrink-0">
+                        <span className={`text-sm font-semibold tabular-nums ${m.accent || 'text-ink'}`}>{m.value}</span>
+                        {m.unit && <span className="text-2xs font-medium text-ink-4">{m.unit}</span>}
+                    </span>
+                </div>
+            </MetricInfo>
+        ))}
+    </div>
+);
+
 /**
  * Cabecera del detalle: título, fecha y cifras a todo el ancho. El mapa va debajo, junto a las
  * gráficas (spec-detalle-actividad, D1).
@@ -34,7 +51,7 @@ const MetricInfo = ({ metric, children }) => {
 export const DetailHero = memo(function DetailHero({ activity, dateStr, metrics, themeColor }) {
     const sport = detectSportType(activity.type);
     const { label, icon: Icon } = SPORT_META[sport] || SPORT_META.generic;
-    const { hero, rest } = pickHeroMetrics(sport, metrics);
+    const { hero, rest, more } = pickHeroMetrics(sport, metrics);
     return (
         <section data-detail="hero" className="min-w-0">
             <div
@@ -80,20 +97,16 @@ export const DetailHero = memo(function DetailHero({ activity, dateStr, metrics,
                     </div>
                 )}
 
-                {rest.length > 0 && (
-                    <div data-detail="stats" className="grid grid-cols-2 gap-x-6 sm:grid-cols-3 xl:grid-cols-4">
-                        {rest.map((m) => (
-                            <MetricInfo key={m.id} metric={m}>
-                                <div data-detail="ledger-row" className="flex items-baseline justify-between gap-3 py-2.5 border-b border-hairline min-w-0">
-                                    <span className="text-[12px] font-medium text-ink-3 truncate">{m.label}</span>
-                                    <span className="flex items-baseline gap-1 shrink-0">
-                                        <span className={`text-sm font-semibold tabular-nums ${m.accent || 'text-ink'}`}>{m.value}</span>
-                                        {m.unit && <span className="text-2xs font-medium text-ink-4">{m.unit}</span>}
-                                    </span>
-                                </div>
-                            </MetricInfo>
-                        ))}
-                    </div>
+                {rest.length > 0 && <MetricLedger metrics={rest} name="stats" />}
+
+                {more.length > 0 && (
+                    // `key`: al cambiar de actividad vuelve a salir plegado.
+                    <details key={activity.id} data-detail="more" className="group -mt-3">
+                        <summary className="inline-flex items-center gap-1 min-h-[44px] cursor-pointer list-none [&::-webkit-details-marker]:hidden rounded-md text-[12px] font-semibold text-ink-3 hover:text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action-bright">
+                            Más métricas <ChevronDown size={14} aria-hidden="true" className="transition-transform group-open:rotate-180" />
+                        </summary>
+                        <MetricLedger metrics={more} name="more-stats" />
+                    </details>
                 )}
             </div>
         </section>

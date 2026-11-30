@@ -26,7 +26,7 @@ describe('detectSportType', () => {
 
 describe('resumen por deporte', () => {
     it('bici: bloque completo de potencia', () => {
-        expect(ids('bike')).toEqual(['kcal', 'tss', 'if', 'np', 'vi', 'work', 'wattsAvg', 'hrAvg', 'speed', 'cadence', 'distance', 'duration', 'elevation', 'ef', 'decoupling']);
+        expect(ids('bike')).toEqual(['kcal', 'tss', 'wattsAvg', 'np', 'if', 'vi', 'work', 'hrAvg', 'speed', 'cadence', 'distance', 'duration', 'elevation', 'ef', 'decoupling']);
     });
     it('carrera: sin EF ni potencia, con Drift y ritmo', () => {
         const r = ids('run', act, pro, pace);
@@ -97,6 +97,17 @@ describe('pickHeroMetrics', () => {
         expect(r2.rest.map((m) => m.id)).toEqual(['cadence']);
     });
     it('tolera lista vacía', () => {
-        expect(_pick('generic', undefined)).toEqual({ hero: [], rest: [] });
+        expect(_pick('generic', undefined)).toEqual({ hero: [], rest: [], more: [] });
+    });
+    it('bici con potencia: potencia, NP y carga a la vista; IF, VI, trabajo, EF y Drift plegados', () => {
+        const r = _pick('bike', getMetricsForSport('bike', act, pro, speed));
+        expect(r.rest.map((m) => m.id)).toEqual(['kcal', 'tss', 'wattsAvg', 'np', 'hrAvg', 'cadence', 'elevation']);
+        expect(r.more.map((m) => m.id)).toEqual(['if', 'vi', 'work', 'ef', 'decoupling']);
+    });
+    it('sin cifras plegables no hay «Más métricas», y una plegada no sube al héroe', () => {
+        expect(_pick('run', getMetricsForSport('run', act, pro, pace)).more).toEqual([]);
+        const r = _pick('bike', getMetricsForSport('bike', { type: 'Ride', duration: 60 }, { efObj: pro.efObj }, null));
+        expect(r.hero.map((m) => m.id)).toEqual(['duration']);
+        expect(r.more.map((m) => m.id)).toEqual(['ef']);
     });
 });

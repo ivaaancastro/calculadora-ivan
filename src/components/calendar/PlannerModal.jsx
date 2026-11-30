@@ -99,7 +99,7 @@ export const PlannerModal = ({
                                 </div>
                                 <div className="flex gap-4 shrink-0 pb-1">
                                     <div className="text-center">
-                                        <span className="text-2xs font-medium text-ink-4 uppercase tracking-[0.05em] block mb-0.5">TSS</span>
+                                        <span className="text-2xs font-medium text-ink-4 uppercase tracking-[0.05em] block mb-0.5">Carga</span>
                                         <span className="text-lg font-semibold text-ink-2-soft font-mono">{newPlan.tss}</span>
                                     </div>
                                     <div className="text-center">

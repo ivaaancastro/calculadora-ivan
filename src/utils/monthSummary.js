@@ -54,7 +54,7 @@ export const buildMonthSummary = ({ activities = [], plannedWorkouts = [], year,
     } else if (cur.length === 0) {
         sentence = `Aún no has registrado sesiones este mes; tienes ${plans.length} planificada${plans.length === 1 ? '' : 's'}.`;
     } else {
-        const parts = [`Llevas ${cur.length} ${sessionsWord(cur.length)} y ${tss} TSS este mes`];
+        const parts = [`Llevas ${cur.length} ${sessionsWord(cur.length)} y una carga de ${tss} este mes`];
         const ref = isCurrentMonth ? 'en los mismos días del mes anterior' : 'el mes anterior';
         if (deltaPct != null && Math.abs(deltaPct) >= 2) parts[0] += `, un ${formatNumber(Math.abs(deltaPct), Number.isInteger(deltaPct) ? 0 : 1)} % ${deltaPct > 0 ? 'más' : 'menos'} que ${ref}`;
         sentence = parts[0] + '.';

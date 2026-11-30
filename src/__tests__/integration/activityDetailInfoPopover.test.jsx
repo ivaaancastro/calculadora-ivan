@@ -7,7 +7,7 @@ import { DetailHero } from '../../components/activity/detail/DetailHero.jsx';
 const activity = { id: 'a1', name: 'Salida larga', type: 'Ride' };
 const metrics = [
   { id: 'distance', metricId: 'distance', label: 'Distancia', value: '67,46', unit: 'km' },
-  { id: 'tss', metricId: 'tss', label: 'Carga', value: '120', unit: 'TSS' },
+  { id: 'tss', metricId: 'tss', label: 'Carga', value: '120', unit: null },
 ];
 
 describe('integration/activityDetailInfoPopover', () => {
@@ -15,11 +15,11 @@ describe('integration/activityDetailInfoPopover', () => {
 
   it('pulsar una cifra del héroe explica qué es', () => {
     render(<DetailHero activity={activity} dateStr="hoy" metrics={metrics} themeColor="currentColor" />);
-    const trigger = screen.getByRole('button', { name: 'Carga: 120 TSS. Más información' });
+    const trigger = screen.getByRole('button', { name: 'Carga: 120. Más información' });
     fireEvent.click(trigger);
 
-    const dialog = screen.getByRole('dialog', { name: 'Carga (TSS)' });
-    expect(dialog.textContent).toContain('La Carga de Entrenamiento');
+    const dialog = screen.getByRole('dialog', { name: 'Carga' });
+    expect(dialog.textContent).toContain('La carga (TSS)');
     expect(trigger.getAttribute('aria-expanded')).toBe('true');
   });
 });

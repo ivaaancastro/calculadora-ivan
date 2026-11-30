@@ -4,6 +4,7 @@ import { Modal } from '../ui';
 import { getZoneColor } from './calendarHelpers';
 import { formatDayShort, planDayKey } from '../../utils/dates';
 import { formatNumber } from '../../utils/formatters';
+import { sportOf } from '../../utils/sport';
 
 // ── Workout Viewer Modal Component ──────────────────────────────────────────
 export const WorkoutViewerModal = ({ workout, onClose, onDelete, onEdit }) => {
@@ -44,6 +45,9 @@ export const WorkoutViewerModal = ({ workout, onClose, onDelete, onEdit }) => {
     const weightedIF = segments.length > 0 
         ? segments.reduce((acc, s) => acc + (zoneIntensity[s.zone] || 0.6) * s.min, 0) / totalMin
         : 0;
+
+    // El IF solo tiene sentido en bici (spec-b7, D5).
+    const showIF = sportOf(workout.type) === 'bike';
 
     // Sport styling
     const sportConfig = {
@@ -92,21 +96,23 @@ export const WorkoutViewerModal = ({ workout, onClose, onDelete, onEdit }) => {
                 </div>
 
                 {/* ── METRICS GRID ── */}
-                <div className="grid grid-cols-4 gap-2 mt-5">
+                <div className={`grid ${showIF ? 'grid-cols-4' : 'grid-cols-3'} gap-2 mt-5`}>
                     <div className="bg-sunken rounded-xl px-3 py-2.5 text-center">
-                        <div className="text-2xs font-semibold text-ink-4 uppercase tracking-[0.05em] mb-0.5">TSS</div>
+                        <div className="text-2xs font-semibold text-ink-4 uppercase tracking-[0.05em] mb-0.5">Carga</div>
                         <div className="text-[18px] font-bold text-ink-2 leading-none font-mono">{workout.tss || '—'}</div>
                     </div>
                     <div className="bg-sunken rounded-xl px-3 py-2.5 text-center">
                         <div className="text-2xs font-semibold text-ink-4 uppercase tracking-[0.05em] mb-0.5">Duración</div>
                         <div className="text-[18px] font-bold text-ink-2 leading-none font-mono">{fmtDur(workout.duration || 0)}</div>
                     </div>
-                    <div className="bg-sunken rounded-xl px-3 py-2.5 text-center">
-                        <div className="text-2xs font-semibold text-ink-4 uppercase tracking-[0.05em] mb-0.5">IF</div>
-                        <div className={`text-[18px] font-bold leading-none font-mono ${weightedIF >= 0.85 ? 'text-red-500' : weightedIF >= 0.7 ? 'text-amber-500' : 'text-emerald-500'}`}>
-                            {weightedIF > 0 ? formatNumber(weightedIF, 2) : '—'}
+                    {showIF && (
+                        <div className="bg-sunken rounded-xl px-3 py-2.5 text-center">
+                            <div className="text-2xs font-semibold text-ink-4 uppercase tracking-[0.05em] mb-0.5">IF</div>
+                            <div className={`text-[18px] font-bold leading-none font-mono ${weightedIF >= 0.85 ? 'text-red-500' : weightedIF >= 0.7 ? 'text-amber-500' : 'text-emerald-500'}`}>
+                                {weightedIF > 0 ? formatNumber(weightedIF, 2) : '—'}
+                            </div>
                         </div>
-                    </div>
+                    )}
                     <div className="bg-sunken rounded-xl px-3 py-2.5 text-center">
                         <div className="text-2xs font-semibold text-ink-4 uppercase tracking-[0.05em] mb-0.5">Bloques</div>
                         <div className="text-[18px] font-bold text-ink-2 leading-none font-mono">
