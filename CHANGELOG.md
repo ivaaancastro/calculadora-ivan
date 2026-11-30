@@ -10,6 +10,9 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 ### Fixed — Lenguaje y no repetir (B6, PR 4, `feat/b6-grafica-forma`)
 - `fix(inicio):` la Forma de la gráfica de evolución tiene panel propio, con eje visible, línea 0 y banda óptima; antes se dibujaba en un eje oculto y podía parecer mayor que la Fatiga.
 
+### Fixed — Escala del esfuerzo del día (`fix/esfuerzo-escala`)
+- `fix(salud):` el anillo, el estado y el banco de energía leen el esfuerzo en 0–100, la escala en la que se calcula; una carga de 50 ya no sale «Extremo» ni vacía el banco.
+
 ### Changed — Lenguaje y no repetir (B6, PR 3, `feat/b6-no-repetir`)
 - `refactor(lenguaje):` Inicio dice estado, frase y consejo; Rendimiento muestra la Forma, su estado y la carga de 7 días, sin repetir la frase.
 - `refactor(salud):` la VFC se lee solo en Salud (datos del dispositivo); Rendimiento deja de mostrar VFC y «Estrés» calculado.

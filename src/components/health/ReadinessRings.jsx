@@ -29,8 +29,8 @@ export const ReadinessRings = ({ wellnessMetrics, strainInfo, sleepInfo, ct }) =
     const hasHours = hours !== undefined && hours !== null && hours !== '--' && hours !== '';
     return (
         <div data-health="pillars" className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
-            <Pillar icon={Zap} title={GLOSSARY.effort.name} status={strainInfo.label} color={ct.series.strain} delay="">
-                <AppleRingGauge value={strainInfo.val} max={10} digits={1} color={ct.series.strain} title={GLOSSARY.effort.name} />
+            <Pillar icon={Zap} title={GLOSSARY.effort.name} status={strainInfo.label} sub="De 0 a 100" color={ct.series.strain} delay="">
+                <AppleRingGauge value={strainInfo.val} color={ct.series.strain} title={GLOSSARY.effort.name} />
             </Pillar>
             <Pillar icon={Moon} title="Sueño" status={sleepInfo.label} sub={hasHours ? `${hours} h descansadas` : 'Sin horas registradas'} color={ct.series.sleep} delay="motion-safe:[animation-delay:0.08s]">
                 <AppleRingGauge value={wellnessMetrics?.latestSleepScore} metric="sleep" unit="%" color={ct.series.sleep} title="Calidad del sueño" />

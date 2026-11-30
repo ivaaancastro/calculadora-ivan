@@ -17,7 +17,7 @@ const metrics = {
     baselineRhr: 50,
     todayReadiness: 85,
     latestSleepScore: 78,
-    effort: { score: 4.2 },
+    effort: { score: 42 },
     isSimulated: false,
     insights: [
         { type: 'danger', label: 'Alerta de prueba', desc: 'Descripción A' },
