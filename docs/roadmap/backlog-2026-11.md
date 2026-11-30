@@ -17,7 +17,7 @@ Base auditada: `develop` @ `cb595b8` (igual que `main` salvo el merge de la rele
 | B2 Detalle de actividad | 2 | B1, B5 (y B3 por el mapa) | En `develop`; falta probar en iPhone | `feat/detalle-graficas` (última) | #182, #191 | `b2-detalle` |
 | B4 Calendario | 2 | B1, B5 | En `develop`; falta probar en iPhone | `feat/calendario-heatmap` | #183 | `b4-calendario` |
 | B7 Modo por deporte | 3 | B1 + brainstorming | En `develop` (3 de 3); falta probar en iPhone | `feat/modo-por-deporte-resumenes` (última) | #195, #197, #199 | `b7-deporte` |
-| B6 Lenguaje y no repetir | 3 | B1, B2, B7 | PR 1–3 de 4 en `develop`; queda el PR 4 (gráfica de la Forma) | `feat/b6-no-repetir` (última) | #202, #205, #208 | `b6-lenguaje` |
+| B6 Lenguaje y no repetir | 3 | B1, B2, B7 | En `develop` (4 de 4); falta probar en iPhone | `feat/b6-grafica-forma` (última) | #202, #205, #208, #211 | `b6-lenguaje` |
 | B8b Sincronización Strava | 4 | B8a | Pendiente | — | — | — |
 | B9 Integraciones de salud (investigación) | 4 | — | Pendiente | — | — | — |
 | B10 Marca, iOS y marketing | 5 | B9 (iOS) | Bloqueado | — | — | — |
@@ -55,7 +55,7 @@ Sospechas iniciales, ya confirmadas (el corte a 1.000 filas, solo en el código 
 4. `activities` sin paginar (posible corte a 1.000 filas) y `profiles select('*')` con tokens.
 5. Deep sync secuencial tras cada sync de Strava, sin parar con 429.
 
-**Observación (revisión de #171, anterior a B1):** en la gráfica del Dashboard la Forma se dibuja sobre un eje oculto y su trazo no se lee contra la escala visible. Valorar en B6.
+**Observación (revisión de #171, anterior a B1):** en la gráfica del Dashboard la Forma se dibujaba sobre un eje oculto. Resuelto en B6 (#211).
 
 ### B2 Detalle de actividad
 Hecho en dos PR. #182: gráficas antes de Impacto y Coach, sin pestaña Detalle y día abreviado. #191: cursor único entre gráficas y mapa en los dos sentidos, zoom por arrastre, pellizco y teclado, «Restablecer», eje en distancia o tiempo y tooltip único (cambia también Rendimiento). Probado con datos simulados en Chromium, a 1440 y 390 px y en horizontal. **Falta probar en un móvil real** el pellizco y el arrastre sobre el mapa (sobre todo iOS Safari). El tooltip de Salud no se ha comprobado en navegador.
@@ -71,9 +71,9 @@ Hecho en dos PR. #182: gráficas antes de Impacto y Coach, sin pestaña Detalle 
 - **CI (resuelto, #204):** el E2E corre contra el build de producción en 2 shards; ~2 min 20 s (antes hasta 5 min 40 s). `E2E_PREVIEW=1` lo reproduce en local.
 
 ### B6 Lenguaje y no repetir
-- **Existe:** `activityMetricDescriptions.js` (solo detalle) y `e2e/metrics.spec.js` (una vez por pantalla).
-- **Falta:** glosario único (CTL, ATL, TSB, VFC…), inventario entre pantallas; «Forma» y «Carga» significan varias cosas. El visor de una sesión planificada sin nombre titula «Entrenamiento de Ride» (tipo sin traducir).
-- **Fix aparte, escala del esfuerzo:** Salud calcula el esfuerzo en 0–100 y la pantalla lo lee en 0–10. Spec y plan en `fix/esfuerzo-escala` (sesión `fix-escala-del-esfuerzo`); según la sesión, aprobados con escala 0–100 y sin código todavía; ya cumplida la espera a los PR 2 y 3 de B6, por reanudar.
+- **Hecho:** fallos de lenguaje (#202), glosario único (#205), sin repeticiones (#208) y la Forma en panel propio con eje, línea 0 y banda óptima (#211). Revisado en navegador con datos simulados.
+- **Pendiente menor (visto al revisar):** zonas de ritmo en inglés («Zone 1…»); `coachInsights` compara beneficios que el motor no genera; a 320 px se cortan las cifras principales del detalle y la pestaña «Volumen» queda recortada (desplazable); hueco en el encabezado de Rendimiento en escritorio.
+- **Escala del esfuerzo (resuelto, #210):** anillo, estado, banco de energía y glosario leen 0–100, la escala en la que se calcula.
 
 ### B8b Sincronización Strava
 - **Existe:** sync manual con botón en cabecera; canje de token en Edge Function.
@@ -120,6 +120,8 @@ El 2026-11-28 se aprobaron las tres specs con las opciones recomendadas:
 **Hallazgo de B4:** en móvil, el visor y el planificador del Calendario se abren fuera de pantalla (ya en `develop`).
 
 **Hallazgo de B2 (resuelto):** picos de potencia, NP y VI contaban muestras como segundos. En `develop` desde el 2026-11-30 (#189); los picos de FC admiten paradas cortas (90 % de la ventana con pulso). Sin probar con datos reales. Pendiente (D4): el resto de heurísticas por muestras, en un fix aparte (el PR 2 de B2 ya está en `develop`; sin lanzar).
+
+**Oleada 3 (2026-11-30):** B6 (D1–D8 = A), CI (D1–D3 = A) y B7 en `develop`. En el fix del esfuerzo se eligió la escala 0–100.
 
 ## Decisiones
 
