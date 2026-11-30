@@ -10,6 +10,7 @@ import { activityDayKey, addDays, parseDateKey, todayKey } from '../utils/dates'
 import { weeklyLoads } from '../utils/load';
 import { loadDistribution } from '../utils/loadDistribution';
 import { bestAverages } from '../utils/streamTime';
+import { formatNumber } from '../utils/formatters';
 import { HR_ZONE_LABELS, hrSettingsFor, hrZoneMins, secondsInZones } from '../utils/zones';
 
 export const formatInterval = (secs) => {
@@ -32,17 +33,20 @@ export const useFitnessAnalytics = (activities, settings, options = {}) => {
     const {
         loadHistoricalStreams,
         isLoadingHistoricalStreams = false,
-        hasLoadedHistoricalStreams = false
+        hasLoadedHistoricalStreams = false,
+        // Deporte de las curvas, récords y VO₂max: lo decide la pestaña (spec-b7, RF-3).
+        sport = 'bike',
+        // Con potenciómetro la curva de potencia se ofrece aunque aún no haya telemetría.
+        hasPowerMeter = false
     } = options;
 
-    const [vo2Sport, setVo2Sport] = useState('run');
     const [powerUnit, setPowerUnit] = useState('w'); // 'w' or 'wkg'
     const [selectedDurs, setSelectedDurs] = useState(new Set([5, 15, 30, 60, 300, 'eftp']));
     const [showPowerConfig, setShowPowerConfig] = useState(false);
     const [balanceDays, setBalanceDays] = useState(28);
 
-    const [curveType, setCurveType] = useState('power');
-    const [curveSport, setCurveSport] = useState('bike');
+    // null = sin elegir: manda el valor por defecto del deporte.
+    const [curveChoice, setCurveType] = useState(null);
     const [mmpTimeframe, setMmpTimeframe] = useState('90d');
     const [intensityTimeframe, setIntensityTimeframe] = useState('28d');
     const [powerProfileTimeframe, setPowerProfileTimeframe] = useState('90d');
@@ -101,7 +105,7 @@ export const useFitnessAnalytics = (activities, settings, options = {}) => {
         };
     }, [activities, settings, balanceDays, wellnessMetrics, powerProfileTimeframe]);
 
-    const currentVo2Obj = vo2Sport === 'run' ? stats.vo2.run : stats.vo2.bike;
+    const currentVo2Obj = sport === 'run' ? stats.vo2.run : stats.vo2.bike;
     const currentVo2 = currentVo2Obj.vo2max;
     const vo2Level = currentVo2 <= 0 ? { l: '--', c: '#94a3b8' } :
         currentVo2 < 35 ? { l: 'Pobre', c: '#ef4444' } :
@@ -117,7 +121,7 @@ export const useFitnessAnalytics = (activities, settings, options = {}) => {
                 zonesChart: [], weeklyChart: [],
                 curves: { all: { spd: [], hr: [], pwr: [] }, bike: { spd: [], hr: [], pwr: [] }, run: { spd: [], hr: [], pwr: [] } },
                 allTimeCurves: { all: { spd: [], hr: [], pwr: [] }, bike: { spd: [], hr: [], pwr: [] }, run: { spd: [], hr: [], pwr: [] } },
-                efData: { bike: [], run: [] },
+                efData: { bike: [], bikeSpeed: [], run: [] },
                 periodPeaks: { all: { hr: {}, spd: {}, pwr: {} }, bike: { hr: {}, spd: {}, pwr: {} }, run: { hr: {}, spd: {}, pwr: {} } },
                 allTimePeaks: { all: { hr: {}, spd: {}, pwr: {} }, bike: { hr: {}, spd: {}, pwr: {} }, run: { hr: {}, spd: {}, pwr: {} } },
                 peaksRecord: { all: { hr: {}, spd: {}, pwr: {} }, bike: { hr: {}, spd: {}, pwr: {} }, run: { hr: {}, spd: {}, pwr: {} } }
@@ -163,7 +167,8 @@ export const useFitnessAnalytics = (activities, settings, options = {}) => {
             run: { hr: initPeaks(), spd: initPeaks(), pwr: initPeaks() }
         };
 
-        const efData = { bike: [], run: [] };
+        // Bici: por vatios (`bike`) y por velocidad (`bikeSpeed`), para quien no tiene potenciómetro.
+        const efData = { bike: [], bikeSpeed: [], run: [] };
 
         const updatePeak = (targetPeaks, sport, metric, window, value, act) => {
             if (value > targetPeaks[sport][metric][window].value) {
@@ -189,6 +194,17 @@ export const useFitnessAnalytics = (activities, settings, options = {}) => {
                         id: act.id,
                         hr: Math.round(act.hr_avg),
                         watts: Math.round(act.watts_avg)
+                    });
+                }
+                if (isBike && speedMs > 2) {
+                    efData.bikeSpeed.push({
+                        date: act.date,
+                        dateLabel: baseDateLabel,
+                        ef: Number(((speedMs * 60) / act.hr_avg).toFixed(2)),
+                        name: act.name,
+                        id: act.id,
+                        hr: Math.round(act.hr_avg),
+                        speed: formatNumber(speedMs * 3.6, 1)
                     });
                 }
                 if (isRun && speedMs > 2) {
@@ -346,14 +362,30 @@ export const useFitnessAnalytics = (activities, settings, options = {}) => {
         };
     }, [activities, settings, mmpTimeframe, intensityTimeframe, peaksViewMode]);
 
+    // Sin potenciómetro los vatios medios de Strava son estimados: la EF de bici sale de la velocidad.
+    const efKind = sport === 'run' ? 'pace' : (hasPowerMeter ? 'power' : 'speed');
+    const ef = {
+        kind: efKind,
+        data: analytics.efData[{ pace: 'run', power: 'bike', speed: 'bikeSpeed' }[efKind]]
+    };
+
+    // La curva de potencia solo se ofrece con datos (o, en bici, con potenciómetro).
+    const offersPowerCurve = (sport === 'bike' && hasPowerMeter) ||
+        Object.values(analytics.allTimePeaks?.[sport]?.pwr || {}).some((peak) => peak.value > 0);
+    const curveTypes = offersPowerCurve ? ['power', 'speed', 'hr'] : ['speed', 'hr'];
+    const curveType = curveTypes.includes(curveChoice)
+        ? curveChoice
+        // Sin potenciómetro no se salta sola a Potencia cuando cargan streams antiguos con vatios.
+        : (sport === 'bike' && hasPowerMeter ? 'power' : 'speed');
+
     const currentCurve = useMemo(() => {
         if (!analytics?.curves) return [];
-        if (curveType === 'power') return analytics.curves[curveSport]?.pwr || [];
-        if (curveType === 'speed') return analytics.curves[curveSport]?.spd || [];
-        return analytics.curves[curveSport]?.hr || [];
-    }, [analytics, curveSport, curveType]);
+        if (curveType === 'power') return analytics.curves[sport]?.pwr || [];
+        if (curveType === 'speed') return analytics.curves[sport]?.spd || [];
+        return analytics.curves[sport]?.hr || [];
+    }, [analytics, sport, curveType]);
 
-    const isPace = curveSport === 'run' && curveType === 'speed';
+    const isPace = sport === 'run' && curveType === 'speed';
     const curveColor = curveType === 'hr' ? '#ef4444' : (curveType === 'power' ? '#fbbf24' : (isPace ? '#ea580c' : '#2563eb'));
     const curveUnit = curveType === 'power' ? 'w' : (isPace ? '/km' : (curveType === 'speed' ? 'km/h' : 'ppm'));
 
@@ -415,13 +447,12 @@ export const useFitnessAnalytics = (activities, settings, options = {}) => {
 
     return {
         // UI states & setters
-        vo2Sport, setVo2Sport,
         powerUnit, setPowerUnit,
         selectedDurs, toggleDur,
         showPowerConfig, setShowPowerConfig,
         balanceDays, setBalanceDays,
         curveType, setCurveType,
-        curveSport, setCurveSport,
+        curveTypes,
         mmpTimeframe, setMmpTimeframe,
         intensityTimeframe, setIntensityTimeframe,
         powerProfileTimeframe, setPowerProfileTimeframe,
@@ -437,6 +468,7 @@ export const useFitnessAnalytics = (activities, settings, options = {}) => {
         currentVo2,
         vo2Level,
         analytics,
+        ef,
         currentCurve,
         isPace,
         curveColor,

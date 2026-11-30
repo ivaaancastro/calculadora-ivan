@@ -7,6 +7,7 @@ import toast from "react-hot-toast";
 // Refresco del token vía Edge Function `strava-token` (sin secreto en el cliente).
 import { refreshStravaToken } from "../services/stravaToken";
 import { activityDayKey, planDayKey } from '../utils/dates';
+import { POWER_METER_KEY } from './useSportPresence';
 
 /**
  * useStravaSync — Sincronización con Strava.
@@ -280,6 +281,8 @@ export function useStravaSync({ activities, plannedWorkouts, deletePlannedWorkou
           await fetchActivityStreams(toSync[i].id, toSync[i].strava_id);
           await new Promise(r => setTimeout(r, 100));
         }
+        // Con telemetría nueva puede cambiar la detección de potenciómetro (spec-b7, RF-2).
+        queryClient.invalidateQueries({ queryKey: POWER_METER_KEY });
       }
 
       // ── Fase 3: Confirmación ────────────────────────────────────────
@@ -349,8 +352,9 @@ export function useStravaSync({ activities, plannedWorkouts, deletePlannedWorkou
       toast.error('La sincronización se detuvo por un error de conexión.');
     } finally {
       setDeepSyncState(false, null);
+      queryClient.invalidateQueries({ queryKey: POWER_METER_KEY });
     }
-  }, [fetchActivityStreams, setDeepSyncState]);
+  }, [fetchActivityStreams, setDeepSyncState, queryClient]);
 
   return {
     isStravaConnected,

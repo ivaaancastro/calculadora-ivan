@@ -78,3 +78,34 @@ test('volumen: la tarjeta de foco solo muestra horas por zona', async ({ page })
   await expect(card.getByRole('heading', { name: 'Horas por zona' })).toBeVisible();
   await expect(card).not.toContainText('%');
 });
+
+// La página se adapta a los deportes y datos de cada persona (spec-b7, RF-2 y RF-3).
+const tabNames = (page) => page.getByRole('tablist', { name: 'Secciones de Rendimiento' }).getByRole('tab').allInnerTexts();
+
+test('solo carrera: sin Potencia ni FTP, y el enlace a la pestaña oculta lleva a Carga', async ({ page }) => {
+  await mockNetwork(page, { activities: MOCK_ACTIVITIES.filter((a) => a.type === 'Run') });
+  await gotoReady(page, '/stats?tab=potencia');
+  await expect(page).toHaveURL(/\/stats$/);
+  await expect(page.getByRole('tab', { name: 'Carga' })).toHaveAttribute('aria-selected', 'true');
+  expect(await tabNames(page)).toEqual(['Carga', 'Carrera', 'Volumen']);
+  await expect(page.getByRole('tabpanel')).not.toContainText(/FTP|W\/kg/);
+});
+
+test('bici sin potenciómetro: sin Potencia; récords y VO₂max al final de Carga', async ({ page }) => {
+  const powerMeterRequests = [];
+  await mockNetwork(page, { activities: MOCK_ACTIVITIES.filter((a) => a.type === 'Ride'), noPowerMeter: true, powerMeterRequests });
+  await gotoReady(page, '/stats');
+  await expect(page.getByRole('tab')).toHaveText(['Carga', 'Volumen']);
+  const panel = page.getByRole('tabpanel', { name: 'Carga' });
+  for (const id of ['balance', 'thresholds', 'vo2', 'mmp']) await expect(panel.locator(`[data-card="${id}"]`)).toBeVisible();
+  await expect(panel.locator('[data-card="mmp"]').getByRole('button', { name: 'Potencia', exact: true })).toHaveCount(0);
+  // La eficiencia sale de la velocidad: los vatios estimados no aparecen.
+  await expect(panel.getByText('Velocidad / FC')).toBeVisible();
+  await expect(panel.getByText('Potencia / FC')).toHaveCount(0);
+  // Como mucho una consulta, y solo pide un id.
+  expect(powerMeterRequests.length).toBeLessThanOrEqual(1);
+  for (const url of powerMeterRequests) expect(new URL(url).search).toContain('select=id&');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(panel.locator('[data-card="mmp"]')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+});

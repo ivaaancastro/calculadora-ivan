@@ -17,8 +17,9 @@ describe('detectSportType', () => {
     it.each([
         ['Ciclismo', 'bike'], ['Ride', 'bike'], ['VirtualRide', 'bike'], ['EBikeRide', 'bike'], ['Bici', 'bike'],
         ['Carrera', 'run'], ['Run', 'run'], ['TrailRun', 'run'], ['Correr', 'run'],
-        ['Senderismo', 'hike'], ['Hike', 'hike'], ['Montaña', 'hike'], ['Caminata', 'hike'], ['Walk', 'hike'],
-        ['Fuerza', 'strength'], ['WeightTraining', 'strength'], ['Gym', 'strength'], ['Crossfit', 'strength'],
+        ['Senderismo', 'hike'], ['Hike', 'hike'], ['Montaña', 'hike'], ['Caminata', 'hike'], ['Walk', 'hike'], ['Hiking', 'hike'], ['Trekking', 'hike'],
+        ['MountainBikeRide', 'bike'], ['Bicicleta de montaña', 'bike'], ['VirtualRun', 'run'],
+        ['Fuerza', 'strength'], ['WeightTraining', 'strength'], ['Weight Training', 'strength'], ['Gym', 'strength'], ['Crossfit', 'strength'],
         ['Natación', 'generic'], ['Swim', 'generic'], ['Yoga', 'generic'], ['Workout', 'generic'], ['', 'generic'], [null, 'generic'], [undefined, 'generic'],
     ])('%s → %s', (type, sport) => expect(detectSportType(type)).toBe(sport));
     it('todas las claves de la matriz existen', () => expect(Object.keys(SPORT_BLOCKS).sort()).toEqual([...SPORTS].sort()));

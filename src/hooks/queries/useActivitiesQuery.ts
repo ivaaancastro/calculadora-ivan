@@ -26,7 +26,7 @@ const LIGHT_COLS = [
 ].join(',');
 
 /** Obtiene el user_id de la sesión activa, o lanza si no hay sesión. */
-const requireUserId = async (): Promise<string> => {
+export const requireUserId = async (): Promise<string> => {
     const { data: { session } } = await supabase.auth.getSession();
     const userId = session?.user?.id;
     if (!userId) throw new Error('No hay sesión activa');
