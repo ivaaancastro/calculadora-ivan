@@ -16,7 +16,7 @@ Base auditada: `develop` @ `cb595b8` (igual que `main` salvo el merge de la rele
 | B8a Auditoría de datos | 1 | — | En `develop`, calibrada con datos reales; recortes por decidir | `docs/auditoria-datos-calibrada` (última) | #172, #177 | `b8a-datos` |
 | B2 Detalle de actividad | 2 | B1, B5 (y B3 por el mapa) | En `develop`; falta probar en iPhone | `feat/detalle-graficas` (última) | #182, #191 | `b2-detalle` |
 | B4 Calendario | 2 | B1, B5 | En `develop`; falta probar en iPhone | `feat/calendario-heatmap` | #183 | `b4-calendario` |
-| B7 Modo por deporte | 3 | B1 + brainstorming | Aprobada; PR 1 de 3 en curso | `feat/modo-por-deporte` | — | `b7-deporte` |
+| B7 Modo por deporte | 3 | B1 + brainstorming | PR 1 de 3 en `develop`; PR 2 en curso | `feat/modo-por-deporte-rendimiento` | #195 | `b7-deporte` |
 | B6 Lenguaje y no repetir | 3 | B1, B2, B7 | Bloqueado | — | — | — |
 | B8b Sincronización Strava | 4 | B8a | Pendiente | — | — | — |
 | B9 Integraciones de salud (investigación) | 4 | — | Pendiente | — | — | — |
