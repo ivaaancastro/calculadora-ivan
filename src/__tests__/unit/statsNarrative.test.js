@@ -15,7 +15,7 @@ describe('buildStatsNarrative', () => {
         expect(r.chip).toEqual({ label: 'Sobrecarga', tone: 'overload' });
         expect(r.kpis.map(k => k.id)).toEqual(['load', 'hrv', 'stress']);
         expect(r.kpis.map(k => k.metric).filter(Boolean)).toEqual(['load7', 'hrv']);
-        expect(r.kpis[0]).toMatchObject({ value: 320, sub: 'TSS sumado en los últimos 7 días' });
+        expect(r.kpis[0]).toMatchObject({ value: 320, sub: 'Suma de los últimos 7 días' });
         expect(r.text).toContain('Acumulas fatiga alta.');
         expect(r.text).toContain('por encima');
         expect(r.sub).toBe('Programa una o dos jornadas de recuperación.');

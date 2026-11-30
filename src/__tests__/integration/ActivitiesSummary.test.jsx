@@ -9,7 +9,7 @@ describe('ActivitiesSummary', () => {
     beforeEach(() => { vi.stubGlobal('matchMedia', (q) => ({ matches: q.includes('reduce'), addEventListener() {}, removeEventListener() {} })); });
     afterEach(() => { vi.unstubAllGlobals(); });
 
-    it('muestra sesiones, tiempo, distancia y TSS', () => {
+    it('muestra sesiones, tiempo, distancia y carga', () => {
         render(<ActivitiesSummary totals={{ count: 3, minutes: 200, meters: 55000, tss: 170 }} weekly={[10, 20, 30]} />);
         expect(screen.getByText('3')).toBeTruthy();
         expect(screen.getByText('sesiones')).toBeTruthy();

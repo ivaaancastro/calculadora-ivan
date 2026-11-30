@@ -241,12 +241,12 @@ export const HistoryList = React.memo(({ activities, onDelete, onSelectActivity 
                                         <span className="text-[12px] text-ink-4 tabular-nums">
                                             {act.distance > 0 
                                                 ? `${formatNumber(act.distance / 1000, 1)} km` 
-                                                : (act.tss > 0 ? `${Math.round(act.tss)} TSS` : '')}
+                                                : (act.tss > 0 ? `Carga ${Math.round(act.tss)}` : '')}
                                         </span>
                                     </div>
 
                                     {/* Cifras (>= md): columnas de ancho fijo, alineadas a la derecha y tabulares. */}
-                                    <div data-history="figures" className="hidden md:grid grid-cols-[72px_80px_88px_64px] items-center gap-x-4 mr-3 text-right tabular-nums">
+                                    <div data-history="figures" className="hidden md:grid grid-cols-[72px_80px_88px_72px] items-center gap-x-4 mr-3 text-right tabular-nums">
                                         <span className="text-[14px] font-semibold text-ink">{formatMinutes(act.duration)}</span>
                                         <span className="text-[14px] font-medium text-ink-2-soft">
                                             {act.distance > 0 && <>{formatNumber(act.distance / 1000, 1)}<span className="ml-0.5 text-[12px] font-normal text-ink-4">km</span></>}
@@ -257,7 +257,7 @@ export const HistoryList = React.memo(({ activities, onDelete, onSelectActivity 
                                         <span className="flex flex-col items-end">
                                             {act.tss > 0 && (
                                                 <>
-                                                    <span className="text-[14px] font-semibold text-ink">{Math.round(act.tss)}<span className="ml-0.5 text-[12px] font-normal text-ink-4">TSS</span></span>
+                                                    <span className="text-[14px] font-semibold text-ink whitespace-nowrap"><span className="mr-1 text-[12px] font-normal text-ink-4">Carga</span>{Math.round(act.tss)}</span>
                                                     <span data-history="tss-bar" aria-hidden="true" className="mt-1 h-[3px] w-12 rounded-full bg-fill-3 overflow-hidden">
                                                         <span className="block h-full rounded-full bg-warning" style={{ width: `${Math.max(6, Math.round((act.tss / maxTss) * 100))}%` }} />
                                                     </span>

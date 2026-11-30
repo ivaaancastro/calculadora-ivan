@@ -41,7 +41,7 @@ export const MonthHero = ({ summary, heatmap, onPlan }) => {
                             value={Math.round(sessions)}
                             context={summary.pending > 0 ? `${summary.pending} por venir` : 'este mes'}
                         />
-                        <Kpi label="Carga (TSS)" value={Math.round(tss)} delta={<Delta value={summary.deltaPct} flat={2} unit="%" label="frente al mes anterior" />}
+                        <Kpi label="Carga" value={Math.round(tss)} delta={<Delta value={summary.deltaPct} flat={2} unit="%" label="frente al mes anterior" />}
                             context={summary.tssPrev > 0
                                 ? `${summary.comparedDays ? `días 1–${summary.comparedDays} del mes anterior` : 'mes anterior'}: ${summary.tssPrev}`
                                 : 'sin mes anterior'} />

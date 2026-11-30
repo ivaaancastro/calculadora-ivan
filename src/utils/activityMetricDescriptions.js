@@ -18,8 +18,8 @@ export const ACTIVITY_METRIC_DESCRIPTIONS = {
   },
   tss: {
     id: 'tss',
-    label: 'Carga (TSS)',
-    description: 'La Carga de Entrenamiento (TSS) mide el esfuerzo global de la actividad teniendo en cuenta su duración e intensidad. Cuanto más larga y más intensa sea la sesión, mayor será la TSS. Sirve para comparar la carga de distintos entrenamientos y planificar el descanso.',
+    label: 'Carga',
+    description: 'La carga (TSS) mide el esfuerzo global de la actividad teniendo en cuenta su duración e intensidad. Cuanto más larga y más intensa sea la sesión, mayor será. Sirve para comparar la carga de distintos entrenamientos y planificar el descanso.',
   },
   if: {
     id: 'if',

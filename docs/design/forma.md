@@ -86,7 +86,7 @@ El estado de forma (TSB) usa `form-peak`, `form-productive`, `form-overload` y `
 
 ### Mapa de carga (Calendario)
 `charts/ActivityHeatmap` y el tinte de los días del mes comparten escala (`loadLevel` en
-`utils/heatmapGrid.js`): cortes fijos de 50, 100 y 150 TSS sobre `--chart-tss`. El mapa entero es
+`utils/heatmapGrid.js`): cortes fijos de carga 50, 100 y 150 sobre `--chart-tss`. El mapa entero es
 un solo control (los cuadros no llegan a 44 px): ratón, arrastre del dedo y flechas; su detalle es
 propio, no `InfoPopover`, no tapa la cabecera ni la barra inferior ni se sale de la tarjeta.
 Cualquier control que se arrastre en horizontal lleva `data-no-swipe` para el carrusel móvil.

@@ -374,7 +374,7 @@ export const useActivityMetrics = (activity, streams, settings) => {
 
         const tss = activity.tss || 0;
         if (tss > 100) {
-            nextStep = "Tras esta carga de +100 TSS, mañana es obligatorio un rodaje muy suave (Z1) o descanso total para no entrar en fatiga crónica.";
+            nextStep = "Tras una carga de más de 100, mañana es obligatorio un rodaje muy suave (Z1) o descanso total para no entrar en fatiga crónica.";
         } else if (tss > 50) {
             nextStep = "Carga moderada. Mañana puedes realizar un entrenamiento similar o de intensidad baja para seguir sumando.";
         } else {

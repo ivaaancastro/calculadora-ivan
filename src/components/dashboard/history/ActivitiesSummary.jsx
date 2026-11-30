@@ -39,13 +39,13 @@ export const ActivitiesSummary = ({ totals, weekly = [] }) => {
                 <div className="grid grid-cols-3 gap-x-5 sm:gap-x-8">
                     <Secondary label="Tiempo" value={formatMinutes(totals.minutes)} />
                     <Secondary label="Distancia" value={km >= 100 ? Math.round(km).toLocaleString('es-ES') : formatNumber(km, 1)} unit="km" />
-                    <Secondary label="TSS" value={Math.round(totals.tss).toLocaleString('es-ES')} />
+                    <Secondary label="Carga" value={Math.round(totals.tss).toLocaleString('es-ES')} />
                 </div>
             </div>
             {weekly.length >= 3 && (
                 <div data-history="summary-spark" className="hidden sm:block shrink-0 text-right">
-                    <Sparkline values={weekly} color={ct.series.power} width={140} height={44} label="TSS semanal" />
-                    <p className="mt-1 text-2xs font-semibold uppercase tracking-[0.08em] text-ink-4">TSS por semana</p>
+                    <Sparkline values={weekly} color={ct.series.power} width={140} height={44} label="Carga semanal" />
+                    <p className="mt-1 text-2xs font-semibold uppercase tracking-[0.08em] text-ink-4">Carga por semana</p>
                 </div>
             )}
         </section>

@@ -6,7 +6,7 @@ import { Reveal } from './Reveal';
 const FACTS = [
   { value: '7', label: 'zonas de FC' },
   { value: 'CTL · ATL · TSB', label: 'forma y fatiga' },
-  { value: 'NP · IF · TSS', label: 'carga por sesión' },
+  { value: 'NP · IF · Carga', label: 'en cada sesión' },
   { value: 'Strava y CSV', label: 'tus actividades' },
 ];
 

@@ -41,7 +41,7 @@ describe('CalendarPage (vista de mes)', () => {
         const map = screen.getByRole('group', { name: /mapa de carga/i });
         const tip = () => document.querySelector('[data-heat="tooltip"]')?.textContent;
         fireEvent.keyDown(map, { key: 'ArrowUp' });
-        expect(tip()).toBe('Lun 15 jun · 50 TSS1 sesión · 40m');
+        expect(tip()).toBe('Lun 15 jun · Carga 501 sesión · 40m');
         fireEvent.keyDown(map, { key: 'ArrowUp' });
         expect(tip()).toBe('Dom 14 jun · Sin actividad');
         fireEvent.keyDown(map, { key: 'End' });

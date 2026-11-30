@@ -17,7 +17,7 @@ describe('buildMonthSummary', () => {
         expect(s.pending).toBe(1);
         expect(s.sentence).toMatch(/1 planificada\./);
     });
-    it('suma TSS/tiempo y delta frente al mes anterior', () => {
+    it('suma carga/tiempo y delta frente al mes anterior', () => {
         const s = buildMonthSummary({
             ...base,
             activities: [act('2026-06-02T10:00:00'), act('2026-06-05T10:00:00', { tss: 70 }), act('2026-05-10T10:00:00', { tss: 100 })],

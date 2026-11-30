@@ -26,7 +26,7 @@ describe('utils/activityMetricDescriptions', () => {
   it('getActivityMetricDescription devuelve la entrada correcta para un id válido', () => {
     const entry = getActivityMetricDescription('tss');
     expect(entry.id).toBe('tss');
-    expect(entry.label).toBe('Carga (TSS)');
+    expect(entry.label).toBe('Carga');
     expect(entry.description).toContain('TSS');
   });
 

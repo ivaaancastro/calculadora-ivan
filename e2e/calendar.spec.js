@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('tiene unidad, meses, días y escala en números', async ({ page }) => {
-  await expect(map(page)).toContainText('Carga diaria · TSS');
+  await expect(map(page)).toContainText('Carga diaria');
   await expect(map(page).locator('[data-heat="month"]')).toHaveText(['Mar', 'Abr', 'May', 'Jun']);
   await expect(map(page).locator('[data-heat="weekday"]')).toHaveText(['Lun', 'Mié', 'Vie']);
   await expect(map(page).locator('[data-chart="heatmap-legend"] li')).toHaveText(
@@ -29,7 +29,7 @@ for (const day of ['2026-03-02', '2026-06-13', '2026-06-15']) {
     await cell.scrollIntoViewIfNeeded();
     if (isMobile) await cell.tap();
     else await cell.hover();
-    await expect(tooltip(page)).toContainText(/(TSS|Sin actividad)/);
+    await expect(tooltip(page)).toContainText(/(Carga \d|Sin carga|Sin actividad)/);
     const problems = await tooltip(page).evaluate((el) => {
       const r = el.getBoundingClientRect();
       const nav = document.querySelector('nav.glass-nav').getBoundingClientRect();
