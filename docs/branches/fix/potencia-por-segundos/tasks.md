@@ -10,6 +10,7 @@ Aprobada por el usuario el 2026-11-28 (D1–D5 como se recomiendan).
 - [x] `metricas.md`, `CHANGELOG.md`, `MEMORY.md`
 - [x] `npm run verify`, E2E y revisión de cifras renderizadas (Playwright)
 - [x] PR a `develop` (#189, sin mergear)
+- [x] FC: el pico admite paradas cortas con ≥ 90 % de la ventana con pulso (aprobado el 2026-11-30)
 
 ## Seguimiento (D4, fix aparte tras B2 PR 2)
 VO2máx «estado estable», desacople y EF, efecto anaeróbico, pendiente de subidas, medias de vuelta y cadencia.

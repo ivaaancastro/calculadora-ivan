@@ -62,24 +62,22 @@ export const activeSeconds = (values, time) => {
     return series;
 };
 
-/** Sumas acumuladas por segundo transcurrido: valor, segundos con dato y segundos de pausa. */
+/** Sumas acumuladas por segundo transcurrido: valor y segundos con dato (una pausa no lo tiene). */
 const prefixSums = (values, time, isHr) => {
     const sum = [0];
     const valid = [0];
-    const paused = [0];
-    const push = (value, hasData, isPause) => {
+    const push = (value, hasData) => {
         const k = sum.length - 1;
         sum.push(sum[k] + value);
         valid.push(valid[k] + hasData);
-        paused.push(paused[k] + isPause);
     };
     eachSample(values, time, (i, span, pause) => {
-        for (let s = 0; s < pause; s++) push(0, 0, 1);
+        for (let s = 0; s < pause; s++) push(0, 0);
         const value = positive(values[i]);
         const hasData = !isHr || value > 0 ? 1 : 0;
-        for (let s = 0; s < span; s++) push(value, hasData, 0);
+        for (let s = 0; s < span; s++) push(value, hasData);
     });
-    return { sum, valid, paused };
+    return { sum, valid };
 };
 
 const search = (main, hr, seconds, isHr) => {
@@ -88,10 +86,7 @@ const search = (main, hr, seconds, isHr) => {
     const end = Math.min(main.sum.length, hr?.sum.length ?? Infinity);
     for (let to = seconds; to < end; to++) {
         const from = to - seconds;
-        if (guard) {
-            if (guard.paused[to] - guard.paused[from] > 0) continue;
-            if (guard.valid[to] - guard.valid[from] < seconds * MIN_HR_COVERAGE) continue;
-        }
+        if (guard && guard.valid[to] - guard.valid[from] < seconds * MIN_HR_COVERAGE) continue;
         const count = isHr ? main.valid[to] - main.valid[from] : seconds;
         const value = (main.sum[to] - main.sum[from]) / count;
         if (value > (best?.value ?? 0)) {
@@ -105,7 +100,8 @@ const search = (main, hr, seconds, isHr) => {
 /**
  * Mejor ventana de `seconds` segundos reales, o `null` si no hay ninguna.
  * Potencia y velocidad: la pausa y las muestras sin dato valen 0.
- * Con `hr: true` (FC): la ventana no cruza pausas y promedia solo los segundos con pulso.
+ * Con `hr: true` (FC): promedia solo los segundos con pulso y exige que sean al menos el 90 % de
+ * la ventana; así caben paradas cortas, no una pausa larga.
  * Con `companion` (stream de FC): la ventana debe cumplir la regla de FC y devuelve su pulso medio.
  */
 export const bestWindow = (values, time, seconds, companion, { hr: isHr = false } = {}) => {

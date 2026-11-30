@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { activeSeconds, bestAverage, bestWindow, pauseThreshold, timeWeighted } from '../../utils/streamTime';
+import { activeSeconds, bestAverage, bestAverages, bestWindow, pauseThreshold, timeWeighted } from '../../utils/streamTime';
 
 const seq = (n, f) => Array.from({ length: n }, (_, i) => f(i));
 const every = (step, n) => seq(n, (i) => i * step);
@@ -47,11 +47,24 @@ describe('bestAverage', () => {
         expect(bestAverage(watts, time, 1200)).toBeCloseTo((250 * 600) / 1200, 0);
     });
 
-    it('en FC la ventana no cruza una pausa', () => {
+    it('en FC las paradas cortas no anulan el pico', () => {
+        // 1 h a 165 ppm con tres huecos de 15 s.
+        const time = seq(3601, (i) => i).filter((t) => ![900, 1800, 2700].some((s) => t >= s && t < s + 15));
+        const hr = fill(time.length, 165);
+        expect(bestAverages(hr, time, [3600, 1200, 900, 600], { hr: true })).toEqual([165, 165, 165, 165]);
+    });
+
+    it('en FC una pausa larga cuenta mientras quede un 90 % de la ventana con pulso', () => {
         const time = [...every(1, 600), ...seq(600, (i) => 1200 + i)];
         const hr = fill(1200, 150);
-        expect(bestAverage(hr, time, 600, { hr: true })).toBe(150);
-        expect(bestAverage(hr, time, 601, { hr: true })).toBe(0);
+        // La mejor ventana toma 600 s seguidos y el resto cae en la pausa de 600 s.
+        expect(bestAverage(hr, time, 666, { hr: true })).toBe(150);
+        expect(bestAverage(hr, time, 667, { hr: true })).toBe(0);
+        expect(bestAverage(hr, time, 1200, { hr: true })).toBe(0);
+    });
+
+    it('en FC la duración sigue siendo completa: 58 min no cuentan como 1 h', () => {
+        expect(bestAverage(fill(3480, 165), every(1, 3480), 3600, { hr: true })).toBe(0);
     });
 
     it('muestras sin dato: 0 en potencia, fuera de la media en FC', () => {
@@ -63,12 +76,20 @@ describe('bestAverage', () => {
         expect(bestAverage(seq(100, (i) => (i < 20 ? 0 : 150)), time, 100, { hr: true })).toBe(0);
     });
 
-    it('con FC acompañante devuelve la de la misma ventana y descarta las que cruzan pausas', () => {
+    it('con FC acompañante devuelve la de la misma ventana y exige un 90 % con pulso', () => {
         const time = [...every(1, 100), ...seq(100, (i) => 500 + i)];
         const watts = [...fill(100, 100), ...fill(100, 300)];
         const hr = [...fill(100, 120), ...fill(100, 170)];
         expect(bestWindow(watts, time, 100, hr)).toEqual({ value: 300, hr: 170 });
         expect(bestWindow(watts, time, 150, hr)).toBeNull();
+    });
+
+    it('con FC acompañante, una parada corta no descarta la ventana', () => {
+        // 100 s + 15 s de parada + 585 s: la potencia cuenta 0 en la parada; el pulso solo donde lo hay.
+        const time = [...every(1, 100), ...seq(585, (i) => 115 + i)];
+        const r = bestWindow(fill(685, 210), time, 700, fill(685, 160));
+        expect(r.value).toBeCloseTo((210 * 685) / 700, 5);
+        expect(r.hr).toBe(160);
     });
 
     it('tiempos repetidos, streams de distinta longitud y vacíos', () => {

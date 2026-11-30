@@ -94,9 +94,10 @@ Los streams no tienen siempre una muestra por segundo: todo se mide en **segundo
   con la muestra; tras una pausa, la muestra cuenta solo el segundo en que se reanuda.
 - **Picos de potencia y velocidad:** mejor media de N segundos seguidos; la pausa y las muestras
   sin dato valen 0. Una sesión de menos de N segundos no tiene pico.
-- **Picos de FC:** la ventana no cruza pausas, promedia solo los segundos con pulso y exige al
-  menos un 90 % de ellos. La misma regla vale para el pulso que acompaña a un pico de potencia o
-  ritmo en el VO2máx.
+- **Picos de FC:** la ventana promedia solo los segundos con pulso y exige que sean al menos el
+  90 % de ella: admite paradas cortas, no una pausa que baje de ese porcentaje. La duración tiene
+  que ser completa. La misma regla vale para el pulso que acompaña a un pico de potencia o ritmo
+  en el VO2máx.
 - Un pico más corto que el intervalo de grabación muestra el valor grabado.
 - **NP:** serie a 1 Hz con cada pausa acortada al umbral (rellena con la muestra que reanuda),
   media móvil de 30 s, a la cuarta potencia, media y raíz cuarta. La del detalle es la del TSS.

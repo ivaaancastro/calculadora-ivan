@@ -10,7 +10,8 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 ### Fixed — Potencia y picos por tiempo real (`fix/potencia-por-segundos`)
 Spec, plan y tareas en `docs/branches/fix/potencia-por-segundos/`. **Con grabaciones irregulares o con pausas cambian cifras: es la corrección buscada.**
 - `fix(potencia):` NP, VI, potencia media, trabajo y picos miden segundos reales, no número de muestras; la NP del detalle es la del TSS.
-- `fix(potencia):` récords, eFTP, perfil de potencia, VO2máx por picos y escáner de LTHR usan la misma función: ya no se saltan pausas ni anulan huecos de más de 5 s.
+- `fix(potencia):` récords, eFTP, perfil de potencia, VO2máx por picos y escáner de LTHR usan la misma función: potencia y velocidad ya no se saltan pausas (valen 0) ni se anulan huecos de más de 5 s.
+- `fix(fc):` los picos de FC (récords, pulso del VO2máx y LTHR autodetectado, que al guardar reescribe zonas) se miden en tiempo real: admiten paradas con al menos un 90 % de la ventana con pulso, promediando solo esos segundos; ya no unen los dos lados de una pausa larga y exigen la duración completa (antes bastaba un 90–95 %), así que pueden cambiar o no detectarse.
 - `fix(tss):` con grabaciones de más de 5 s entre muestras, el TSS por potencia ya no acorta la duración.
 
 ### Changed — Calendario: mapa de carga legible (B4, `feat/calendario-heatmap`)
