@@ -7,6 +7,13 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Changed — Detalle de actividad, gráficas (B2, PR 2, `feat/detalle-graficas`)
+Spec, plan y tareas en `docs/branches/feat/detalle-actividad/`.
+- `feat(detalle):` un solo cursor entre gráficas y mapa, en los dos sentidos; eje compartido por distancia o tiempo, y mínimo, media y máximo en cada pista.
+- `feat(detalle):` fuera los deslizadores: se amplía arrastrando, pellizcando o con el teclado, con resumen del tramo, «Restablecer» a la vista y el tramo resaltado en el mapa; al ampliar se ve más detalle.
+- `fix(detalle):` «Pico W», «Pico FC», mejor velocidad y cima salen de todas las muestras y coinciden con «Picos de potencia».
+- `feat(graficas):` un único marco de tooltip, claro u oscuro según el tema (detalle, Salud y Rendimiento).
+
 ### Fixed — Potencia y picos por tiempo real (`fix/potencia-por-segundos`)
 Spec, plan y tareas en `docs/branches/fix/potencia-por-segundos/`. **Con grabaciones irregulares o con pausas cambian cifras: es la corrección buscada.**
 - `fix(potencia):` NP, VI, potencia media, trabajo y picos miden segundos reales, no número de muestras; la NP del detalle es la del TSS.

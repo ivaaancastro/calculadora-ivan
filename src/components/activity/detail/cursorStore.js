@@ -52,6 +52,10 @@ export const CursorContext = createContext(NULL_STORE);
 /** El almacén del detalle (o uno vacío fuera de él). */
 export const useCursorStore = () => useContext(CursorContext);
 
+/** El tramo ampliado (`{ from, to }` en índices de muestra, o `null`): mismo almacén, otro dato. */
+export const ZoomContext = createContext(NULL_STORE);
+export const useZoomStore = () => useContext(ZoomContext);
+
 const identity = (p) => p;
 
 /**
@@ -62,4 +66,9 @@ export function useCursor(select = identity, store) {
     const fromContext = useContext(CursorContext);
     const s = store || fromContext;
     return useSyncExternalStore(s.subscribe, () => select(s.get()), () => null);
+}
+
+export function useZoom() {
+    const store = useZoomStore();
+    return useSyncExternalStore(store.subscribe, store.get, () => null);
 }

@@ -1,29 +1,25 @@
 /**
- * Marcos del tooltip de gráfica (spec-rediseno-02-c2, 6.2; PR 7). Solo el marco: las filas de
- * cada tooltip son distintas y se quedan en su archivo hasta la Capa 3.
- *  - `glass`: evolución de forma del Dashboard.
- *  - `dark`: zonas del detalle de actividad.
- *  - `dark-history`: historial de Salud.
- *  - `card`: tarjetas de Rendimiento. Lleva `chartTooltipStyle(ct)` en línea, como antes.
+ * Un solo marco para el tooltip de gráfica (spec-detalle-actividad, D7): colores de
+ * `chartTooltipStyle` (claro u oscuro según el tema). La variante solo fija la medida; las filas
+ * de cada tooltip se quedan en su archivo.
  */
+const COMMON = 'pointer-events-none select-none z-tooltip';
 const FRAME = {
-  glass:
-    'bg-surface-8 backdrop-blur-md p-2.5 sm:p-3 rounded-xl border border-line-muted-3 shadow-xl min-w-[140px] pointer-events-none select-none z-tooltip',
-  dark: 'bg-tooltip-dark border border-tooltip-dark-edge p-2 rounded-lg shadow-2xl text-2xs font-bold text-tooltip-dark-ink min-w-[90px] backdrop-blur-sm',
-  'dark-history':
-    'bg-tooltip-dark-2 backdrop-blur-md border border-tooltip-dark-edge-2 p-3 rounded-xl shadow-xl text-xs space-y-1.5 min-w-[150px]',
-  card: 'shadow-xl',
+  glass: 'min-w-[140px]',
+  dark: 'min-w-[90px]',
+  'dark-history': 'space-y-1.5 min-w-[150px]',
+  card: '',
 };
 
 export function chartTooltipClass(variant) {
   const r = FRAME[variant];
   if (r === undefined) throw new Error(`ChartTooltip: variante desconocida "${variant}"`);
-  return r;
+  return r ? `${COMMON} ${r}` : COMMON;
 }
 
 /**
- * Estilo del tooltip de las tarjetas de Rendimiento (antes en `fitness/`): para el
- * `contentStyle` del tooltip de Recharts y para el marco `card`. Colores de `useChartTheme()`.
+ * Estilo del marco: lo usan `ChartTooltip` y el `contentStyle` del tooltip de Recharts.
+ * Colores de `useChartTheme()`.
  */
 export const chartTooltipStyle = (ct) => ({
   backgroundColor: ct.tooltip.bg,

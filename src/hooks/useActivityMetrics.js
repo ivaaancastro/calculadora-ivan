@@ -358,54 +358,6 @@ export const useActivityMetrics = (activity, streams, settings) => {
         };
     }, [streams, activity, settings]);
 
-    const chartData = useMemo(() => {
-        if (!streams || !streams.time) return [];
-        const timeData = streams.time.data; 
-        const distData = streams.distance?.data;
-        const altData = streams.altitude?.data;
-        const latlngStream = streams.latlng?.data;
-        const step = Math.max(1, Math.floor(timeData.length / 600));
-        const data = [];
-
-        for (let i = 0; i < timeData.length; i += step) {
-            const ms = streams.velocity_smooth ? streams.velocity_smooth.data[i] : null;
-            let speed = null; let pace = null;
-            if (ms !== null) {
-                speed = Number((ms * 3.6).toFixed(1));
-                if (ms > 0.1) { pace = Number((16.666666666667 / ms).toFixed(2)); if (pace > 20) pace = 20; }
-                else { pace = 20; }
-            }
-
-            let slope = 0;
-            if (i > 0 && distData && altData) {
-                const prevIdx = Math.max(0, i - step);
-                const dAlt = altData[i] - altData[prevIdx];
-                const dDist = distData[i] - distData[prevIdx];
-                if (dDist > 1) {
-                    slope = (dAlt / dDist) * 100;
-                    if (slope > 30) slope = 30;
-                    if (slope < -30) slope = -30;
-                }
-            }
-
-            data.push({
-                time: Math.floor(timeData[i] / 60),
-                rawTime: timeData[i],
-                distanceKm: distData ? formatNumber(distData[i] / 1000, 2) : null,
-                grade: slope,
-                hr: streams.heartrate ? streams.heartrate.data[i] : null,
-                speed: speed,
-                pace: pace,
-                alt: altData ? Math.round(altData[i]) : null,
-                watts: streams.watts ? streams.watts.data[i] : null,
-                cadence: streams.cadence ? streams.cadence.data[i] : null,
-                temp: streams.temp ? streams.temp.data[i] : null,
-                latlng: latlngStream ? latlngStream[i] : null
-            });
-        }
-        return data;
-    }, [streams]);
-
     const maxHr = useMemo(() => streams?.heartrate?.data?.length > 0 ? Math.max(...streams.heartrate.data) : null, [streams]);
 
     const fitnessAnalysis = useMemo(() => {
@@ -451,7 +403,6 @@ export const useActivityMetrics = (activity, streams, settings) => {
         paceThresholdIsDefault,
         proMetrics,
         trainingEffect,
-        chartData,
         maxHr,
         fitnessAnalysis
     };

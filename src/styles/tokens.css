@@ -614,9 +614,9 @@
   --chart-tick-zinc: 113 113 122; /* zinc-500 */
   --chart-cursor-zinc: 113 113 122; /* zinc-500 */
   --chart-cursor-fill: 243 245 250;
-  --chart-tooltip: 16 19 23; --chart-tooltip-a: 0.94;
-  --chart-tooltip-edge: 255 255 255; --chart-tooltip-edge-a: 0.12;
-  --chart-tooltip-ink: 242 244 247;
+  --chart-tooltip: 255 255 255; --chart-tooltip-a: 0.96;
+  --chart-tooltip-edge: 16 19 23; --chart-tooltip-edge-a: 0.1;
+  --chart-tooltip-ink: 16 19 23;
   --chart-altitude: 100 116 139;
   --chart-readiness: 5 150 105;
   --chart-strain: 225 29 72;

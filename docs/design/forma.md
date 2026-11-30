@@ -50,6 +50,8 @@ igual en móvil y escritorio. Nunca en el héroe si no cambia la cifra del héro
 - Un bloque sin datos no se pinta.
 - Una sola barra con volver, pestañas y borrar (borrar dentro de un menú o como botón de icono con `aria-label`).
 - El cursor de las gráficas vive en un almacén con rAF (`detail/cursorStore.js`): moverlo no repinta la página ni el mapa (RF-C5).
+- El cursor es único entre gráficas y mapa. El zoom se hace con arrastre, pellizco o teclado (sin deslizadores) y «Restablecer» acompaña al eje, fijo al pie de la tarjeta.
+- Tooltip de gráfica: un solo marco (`ui/ChartTooltip` / `chartTooltipStyle`), claro u oscuro según el tema; su contenido usa tokens (`text-ink`, `bg-surface-2`), nunca colores para fondo oscuro.
 
 ## 4. Listas
 

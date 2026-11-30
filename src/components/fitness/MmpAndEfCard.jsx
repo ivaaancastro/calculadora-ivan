@@ -43,15 +43,15 @@ export const MmpAndEfCard = ({
             const data = payload[0].payload;
             return (
                 <ChartTooltip variant="card" className="min-w-[150px]">
-                    <p className="text-2xs text-zinc-400 uppercase tracking-[0.08em] mb-1">Pico de {label}</p>
+                    <p className="text-2xs text-ink-3 uppercase tracking-[0.08em] mb-1">Pico de {label}</p>
                     <p className="text-sm font-bold mb-2" style={{ color: curveColor }}>
                         {isPace ? formatPace(data.value) : data.value} <span className="text-2xs font-bold">{curveUnit}</span>
                     </p>
                     {data.actName && (
-                        <div className="border-t border-zinc-700 pt-2 mt-1">
-                            <p className="text-2xs text-zinc-200 truncate font-bold">{data.actName}</p>
-                            <p className="text-2xs text-zinc-500">{new Date(data.actDate).toLocaleDateString()}</p>
-                            <div className="flex items-center gap-1 text-2xs text-blue-400 mt-1 font-bold uppercase tracking-[0.08em]">
+                        <div className="border-t border-line pt-2 mt-1">
+                            <p className="text-2xs text-ink truncate font-bold">{data.actName}</p>
+                            <p className="text-2xs text-ink-4">{new Date(data.actDate).toLocaleDateString()}</p>
+                            <div className="flex items-center gap-1 text-2xs text-action mt-1 font-bold uppercase tracking-[0.08em]">
                                 <MousePointer2 size={8} /> Clic en el punto para abrir
                             </div>
                         </div>
@@ -68,25 +68,25 @@ export const MmpAndEfCard = ({
             const isRun = curveSport === 'run';
             return (
                 <ChartTooltip variant="card" className="w-48 z-tooltip">
-                    <p className="text-xs font-semibold text-ink-3 mb-1.5 border-b border-slate-200/50 dark:border-zinc-700/50 pb-1">Factor de Eficiencia</p>
+                    <p className="text-xs font-semibold text-ink-3 mb-1.5 border-b border-line pb-1">Factor de Eficiencia</p>
                     <div className="flex justify-between items-end mb-2">
                         <span className="text-xl font-bold text-ef leading-none">{data.ef}</span>
-                        <span className="text-2xs text-slate-500 font-medium uppercase">{isRun ? 'm/bpm' : 'w/bpm'}</span>
+                        <span className="text-2xs text-ink-4 font-medium uppercase">{isRun ? 'm/bpm' : 'w/bpm'}</span>
                     </div>
-                    <div className="grid grid-cols-2 gap-2 mb-2 bg-zinc-800 p-2 rounded">
+                    <div className="grid grid-cols-2 gap-2 mb-2 bg-surface-2 p-2 rounded">
                         <div>
-                            <p className="text-2xs uppercase text-zinc-500 font-bold mb-0.5">{isRun ? 'Ritmo' : 'Potencia'}</p>
-                            <p className="text-xs font-bold text-zinc-200">{isRun ? data.pace : `${data.watts}w`}</p>
+                            <p className="text-2xs uppercase text-ink-4 font-bold mb-0.5">{isRun ? 'Ritmo' : 'Potencia'}</p>
+                            <p className="text-xs font-bold text-ink">{isRun ? data.pace : `${data.watts}w`}</p>
                         </div>
                         <div>
-                            <p className="text-2xs uppercase text-zinc-500 font-bold mb-0.5">Pulso</p>
-                            <p className="text-xs font-bold text-hr-soft">{data.hr} ppm</p>
+                            <p className="text-2xs uppercase text-ink-4 font-bold mb-0.5">Pulso</p>
+                            <p className="text-xs font-bold text-hr-ink">{data.hr} ppm</p>
                         </div>
                     </div>
-                    <div className="border-t border-slate-200/50 dark:border-zinc-700/50 pt-2 mt-1">
+                    <div className="border-t border-line pt-2 mt-1">
                         <p className="text-[12px] text-body-2 truncate font-semibold">{data.name}</p>
-                        <p className="text-2xs text-slate-500">{new Date(data.date).toLocaleDateString()}</p>
-                        <div className="flex items-center gap-1 text-2xs text-blue-500 mt-2 font-medium">
+                        <p className="text-2xs text-ink-4">{new Date(data.date).toLocaleDateString()}</p>
+                        <div className="flex items-center gap-1 text-2xs text-action mt-2 font-medium">
                             <MousePointer2 size={10} /> Clic en el punto para abrir
                         </div>
                     </div>

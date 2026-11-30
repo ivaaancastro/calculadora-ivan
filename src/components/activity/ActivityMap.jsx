@@ -1,11 +1,12 @@
 import React, { memo, useMemo, useEffect, useState } from 'react';
-import { MapContainer, TileLayer, Polyline, useMap, CircleMarker } from 'react-leaflet';
+import { MapContainer, TileLayer, useMap, CircleMarker } from 'react-leaflet';
 import { MapPin } from 'lucide-react';
 import 'leaflet/dist/leaflet.css';
 import { MAP_TILES } from './mapTiles';
 import { useChartTheme } from '../charts/useChartTheme';
 import { useTheme } from '../../hooks/useTheme';
 import { useCursor } from './detail/cursorStore';
+import { RouteLines, RouteSync } from './detail/RouteSync';
 
 const decodePolyline = (str, precision = 5) => {
     let index = 0, lat = 0, lng = 0, coordinates = [], shift = 0, result = 0, byte = null, latitude_change, longitude_change, factor = Math.pow(10, precision);
@@ -87,8 +88,9 @@ const CursorMarker = ({ color, ring, position }) => {
 /**
  * Mapa del recorrido. Memoizado: el cursor de las gráficas no lo vuelve a pintar; el marcador
  * lee el almacén del detalle por su cuenta. `currentPosition` fija el marcador desde fuera.
+ * Con `route` (estable) el recorrido mueve el cursor y resalta el tramo ampliado.
  */
-export const InteractiveMap = memo(function InteractiveMap({ polyline, highResCoords, color, currentPosition }) {
+export const InteractiveMap = memo(function InteractiveMap({ polyline, highResCoords, color, currentPosition, route }) {
     const ct = useChartTheme();
     const { theme } = useTheme();
     // Sin elección (null) las teselas siguen al tema; elegir la del tema activo vuelve a seguirlo.
@@ -131,8 +133,8 @@ export const InteractiveMap = memo(function InteractiveMap({ polyline, highResCo
 
             <MapContainer center={coords[0]} zoom={13} scrollWheelZoom={true} className="w-full h-full z-0" zoomControl={false}>
                 <TileLayer key={mapType} url={mapSources[mapType].url} attribution={mapSources[mapType].attribution} maxNativeZoom={mapSources[mapType].maxNativeZoom} />
-                <Polyline positions={coords} pathOptions={{ color: mapType === 'light' ? ct.map.haloLight : ct.map.haloDark, weight: 6, opacity: 0.3 }} />
-                <Polyline positions={coords} pathOptions={{ color: color || ct.map.route, weight: 3, opacity: 1 }} />
+                <RouteLines coords={coords} color={color || ct.map.route} halo={mapType === 'light' ? ct.map.haloLight : ct.map.haloDark} synced={!!route} />
+                {route && <RouteSync coords={coords} route={route} />}
                 <CircleMarker center={coords[0]} radius={5} pathOptions={{ color: ct.map.ring, fillColor: ct.map.start, fillOpacity: 1, weight: 2 }} />
                 <CircleMarker center={coords[coords.length - 1]} radius={5} pathOptions={{ color: ct.map.ring, fillColor: ct.map.end, fillOpacity: 1, weight: 2 }} />
 

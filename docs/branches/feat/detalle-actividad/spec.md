@@ -37,22 +37,22 @@ Revisado en `develop` (`33f6670`): código y capturas a 1440 y 390 px con los da
 - [ ] RF5. Junto a la fecha, día abreviado con `formatDayShort(…, { year: true })` y mayúscula inicial: «Sáb 13 jun 2026».
 
 ### 4.2 Cursor sincronizado
-- [ ] RF6. Pasar el ratón o el dedo por cualquier gráfica mueve la línea en todas, las lecturas y el punto del mapa.
-- [ ] RF7. Lo mismo desde el mapa (incluida la pestaña «Mapa» y el mapa del recorrido): se elige el punto del recorrido más cercano. Si la ruta pasa dos veces por el sitio, gana el más próximo en el tiempo al punto anterior. Gesto táctil según **D6**.
-- [ ] RF8. El cursor sigue fuera del estado de la página (un repintado por fotograma como máximo).
+- [x] RF6. Pasar el ratón o el dedo por cualquier gráfica mueve la línea en todas, las lecturas y el punto del mapa.
+- [x] RF7. Lo mismo desde el mapa (incluida la pestaña «Mapa» y el mapa del recorrido): se elige el punto del recorrido más cercano. Si la ruta pasa dos veces por el sitio, gana el más próximo en el tiempo al punto anterior. Gesto táctil según **D6**.
+- [x] RF8. El cursor sigue fuera del estado de la página (un repintado por fotograma como máximo).
 
 ### 4.3 Zoom
-- [ ] RF9. Se eliminan los deslizadores.
-- [ ] RF10. Ratón: arrastrar en horizontal sobre una gráfica marca un tramo y amplía todas. Un clic sin arrastre solo fija el cursor.
-- [ ] RF11. Táctil: un dedo en horizontal recorre el cursor, en vertical desplaza la página; **dos dedos** amplían y desplazan el tramo. El pellizco sobre las gráficas no hace zoom de la página.
-- [ ] RF12. Botón «Restablecer» (≥ 44 px), visible solo con zoom, y se queda a la vista al desplazar. Doble clic también restablece.
-- [ ] RF13. Teclado: con el foco en las gráficas, ←/→ mueven el cursor, +/− amplían y Esc restablece.
-- [ ] RF14. Al ampliar se vuelve a muestrear el tramo desde los datos completos (más detalle real). Tramo mínimo: 30 s.
-- [ ] RF15. Con zoom, el mapa resalta el tramo y la cabecera muestra su resumen: duración, distancia y medias (D5). Los picos fuera del tramo restablecen el zoom al pulsarlos.
+- [x] RF9. Se eliminan los deslizadores.
+- [x] RF10. Ratón: arrastrar en horizontal sobre una gráfica marca un tramo y amplía todas. Un clic sin arrastre solo fija el cursor.
+- [x] RF11. Táctil: un dedo en horizontal recorre el cursor, en vertical desplaza la página; **dos dedos** amplían y desplazan el tramo. El pellizco sobre las gráficas no hace zoom de la página.
+- [x] RF12. Botón «Restablecer» (≥ 44 px), visible solo con zoom, y se queda a la vista al desplazar. Doble clic también restablece.
+- [x] RF13. Teclado: con el foco en las gráficas, ←/→ mueven el cursor, +/− amplían y Esc restablece.
+- [x] RF14. Al ampliar se vuelve a muestrear el tramo desde los datos completos (más detalle real). Tramo mínimo: 30 s.
+- [x] RF15. Con zoom, el mapa resalta el tramo y la cabecera muestra su resumen: duración, distancia y medias (D5). Los picos fuera del tramo restablecen el zoom al pulsarlos.
 
 ### 4.4 Gráficas
-- [ ] RF16. Eje X compartido según **D4**; en cada pista, mínimo y máximo legibles y línea de la media.
-- [ ] RF17. Lectura y tooltips según **D5** y **D7**.
+- [x] RF16. Eje X compartido según **D4**; en cada pista, mínimo y máximo legibles y línea de la media.
+- [x] RF17. Lectura y tooltips según **D5** y **D7**.
 - [ ] RF18. Zonas: barras horizontales con tiempo, porcentaje y rango **visibles** (FC, ritmo y potencia), sin depender de un tooltip.
 - [ ] RF19. Colores de `tokens.css` (paleta «Neón profundo»); se quitan los colores sueltos (`slate`, `zinc`, `rose`, `indigo`…) de los bloques movidos y de «Intervalos» (corrige también la cabecera «V EL»).
 
@@ -109,17 +109,17 @@ En el móvil, arrastrar ya mueve el mapa.
 - **C:** en «Análisis» el mapa queda fijo (no se mueve) y cualquier arrastre recorre la ruta; para moverlo, pestaña «Mapa».
 
 ### D7 · Alcance de los tooltips
-- **A (recomendada):** un único marco en `ui/ChartTooltip`, claro u oscuro según el tema. Afecta al detalle, a **Salud** (`health/HistoryTrendChart`) y a **Rendimiento** (`fitness/{EstimatedFtpCard,WeeklyVolumeAndFocusCard,PowerProfileCard,MmpAndEfCard}`) sin editar esas pantallas ni su contenido. El Dashboard no se ve afectado (su gráfica no tiene tooltip).
+- **A (recomendada):** un único marco en `ui/ChartTooltip`, claro u oscuro según el tema. Afecta al detalle, a **Salud** (`health/HistoryTrendChart`) y a **Rendimiento** (`fitness/{EstimatedFtpCard,WeeklyVolumeAndFocusCard,PowerProfileCard,MmpAndEfCard}`) sin editar esas pantallas ni su contenido (al implementarlo hubo que adaptar las clases de color del contenido de `MmpAndEfCard`, que daban por hecho un fondo oscuro). El Dashboard no se ve afectado (su gráfica no tiene tooltip).
 - **B:** solo cambia el detalle; Salud y Rendimiento siguen como hoy.
 
 ## 6. Criterios de aceptación
 - [ ] No existe la pestaña «Detalle» y nada de lo conservado se ha perdido (según D3).
 - [ ] En «Análisis», las gráficas preceden en el DOM a Impacto y Coach.
-- [ ] Señalar en una gráfica mueve el punto del mapa, y señalar en el mapa mueve las gráficas (ratón y táctil).
-- [ ] Arrastrar y pellizcar amplían todas las pistas; «Restablecer» vuelve al total.
+- [x] Señalar en una gráfica mueve el punto del mapa, y señalar en el mapa mueve las gráficas (ratón y táctil).
+- [x] Arrastrar y pellizcar amplían todas las pistas; «Restablecer» vuelve al total.
 - [ ] La fecha del héroe muestra el día abreviado.
 - [ ] Cada métrica aparece una sola vez en la pantalla.
-- [ ] 390 y 1440 px, claro y oscuro: sin desbordamiento, sin solapes, objetivos táctiles ≥ 44 px.
+- [x] 390 y 1440 px, claro y oscuro: sin desbordamiento, sin solapes, objetivos táctiles ≥ 44 px.
 - [ ] `npm run verify` en verde y CI < 5 min.
 
 ## 7. Diseño técnico

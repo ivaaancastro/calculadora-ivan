@@ -3,7 +3,7 @@ import { useActivityMetrics } from '../../hooks/useActivityMetrics';
 import { useChartTheme } from '../charts/useChartTheme';
 import { useActivityStreams } from '../activity/detail/useActivityStreams';
 import { getSpeedOrPace, getSportTheme } from '../activity/detail/detailUtils';
-import { CursorContext, createCursorStore } from '../activity/detail/cursorStore';
+import { CursorContext, ZoomContext, createCursorStore } from '../activity/detail/cursorStore';
 import { InteractiveMap } from '../activity/ActivityMap';
 import { useConfirmDeleteActivity } from '../../hooks/useConfirmDeleteActivity';
 import { ConfirmDeleteActivityModal } from '../activity/ConfirmDeleteActivityModal';
@@ -12,22 +12,29 @@ import { DetailHero } from '../activity/detail/DetailHero';
 import { Skeleton } from '../ui';
 import { ChartSkeleton } from '../charts/ChartSkeleton';
 import { ActivityCharts } from '../activity/detail/ActivityCharts';
+import { routeOf } from '../activity/detail/chartSeries';
 import { AnalysisSidebar } from '../activity/detail/AnalysisSidebar';
 import { MapTab } from '../activity/detail/MapTab';
 import { LapsTab } from '../activity/detail/LapsTab';
 import { ZonesCard } from '../activity/detail/ZonesCard';
 import { PowerPeaksCard } from '../activity/detail/PowerPeaksCard';
 import { ClimbsCard } from '../activity/detail/ClimbsCard';
-import { getBlocksForSport, getTabsForSport, getZoneOptions, applyChartBlocks, getMetricsForSport } from '../../utils/activityMetricsBySport';
+import { getBlocksForSport, getTabsForSport, getZoneOptions, getMetricsForSport } from '../../utils/activityMetricsBySport';
 import { formatDayShort } from '../../utils/dates';
 
 export const ActivityDetailPage = ({ activity, settings, fetchStreams, onBack, onDelete }) => {
     const ct = useChartTheme();
     const del = useConfirmDeleteActivity(onDelete, onBack);
     const { streams, loadingStreams } = useActivityStreams(activity, fetchStreams);
-    // Cursor de las gráficas fuera del estado de la página (RF-C5): moverlo no repinta la página.
+    // Cursor y tramo ampliado fuera del estado de la página (RF-C5): moverlos no repinta la página.
     const [cursor] = useState(createCursorStore);
-    useEffect(() => () => cursor.dispose(), [cursor]);
+    const [zoom] = useState(createCursorStore);
+    useEffect(() => () => { cursor.dispose(); zoom.dispose(); }, [cursor, zoom]);
+    // Otra actividad empieza sin punto señalado ni zoom.
+    useEffect(() => {
+        cursor.set(null, { immediate: true });
+        zoom.set(null, { immediate: true });
+    }, [activity?.id, cursor, zoom]);
     const [activeTab, setActiveTab] = useState('analyze');
     const [zoneType, setZoneType] = useState('hr'); // 'hr' | 'pace' | 'power'
 
@@ -40,12 +47,11 @@ export const ActivityDetailPage = ({ activity, settings, fetchStreams, onBack, o
         paceThresholdIsDefault,
         proMetrics,
         trainingEffect,
-        chartData: rawChartData,
         fitnessAnalysis
     } = useActivityMetrics(activity, streams, settings);
 
     const blocks = getBlocksForSport(sport);
-    const chartData = useMemo(() => applyChartBlocks(rawChartData, sport), [rawChartData, sport]);
+    const route = useMemo(() => routeOf(streams, sport), [streams, sport]);
     const hasGps = !!(activity?.map_polyline || streams?.latlng?.data?.length);
     const showMap = blocks.tabs.map && hasGps;
     const tabs = getTabsForSport(sport, { hasGps, hasLaps: proMetrics.autoLaps?.length > 0 });
@@ -67,7 +73,7 @@ export const ActivityDetailPage = ({ activity, settings, fetchStreams, onBack, o
 
     // El mapa es memo (RF-C5): con estas props estables, el cursor no lo vuelve a pintar.
     const routeMap = showMap
-        ? <InteractiveMap polyline={activity.map_polyline} highResCoords={streams?.latlng?.data} color={themeColor} />
+        ? <InteractiveMap polyline={activity.map_polyline} highResCoords={streams?.latlng?.data} color={themeColor} route={route} />
         : null;
 
     // Alto fijo en todas las pestañas: la ventana menos la cabecera de la app y, desde `sm`, el
@@ -75,6 +81,7 @@ export const ActivityDetailPage = ({ activity, settings, fetchStreams, onBack, o
     const analyze = effectiveTab === 'analyze';
     return (
         <CursorContext.Provider value={cursor}>
+        <ZoomContext.Provider value={zoom}>
         <div className="animate-in fade-in duration-500 bg-sunken-2 h-[calc(100dvh-var(--nav-h-total))] sm:h-[calc(100dvh-var(--nav-h-total)-1rem)] flex flex-col font-sans pb-safe">
             <DetailHeader
                 activity={activity}
@@ -104,8 +111,8 @@ export const ActivityDetailPage = ({ activity, settings, fetchStreams, onBack, o
 
                 {/* --- ANÁLISIS --- cifras, gráficas con el mapa fijo, zonas, potencia, subidas y valoración */}
                 {analyze && (
-                    <div data-detail="analyze" className="flex-1 min-h-0 overflow-y-auto custom-scrollbar touch-scroll pb-24 lg:pb-0">
-                        <div className="max-w-content mx-auto px-4 md:px-6 py-6 md:py-8 flex flex-col gap-section md:gap-section-lg">
+                    <div data-detail="analyze" className="flex-1 min-h-0 overflow-y-auto custom-scrollbar touch-scroll">
+                        <div className="max-w-content mx-auto px-4 md:px-6 pt-6 md:pt-8 pb-[7.5rem] md:pb-32 lg:pb-8 flex flex-col gap-section md:gap-section-lg">
                             <DetailHero activity={activity} dateStr={dateStr} metrics={metrics} themeColor={themeColor} />
                             {/* En móvil es una columna (el mapa queda pegado arriba mientras duran las gráficas, salvo en
                                 pantallas bajas, donde las taparía); en escritorio, gráficas a la izquierda y mapa fijo a la derecha. */}
@@ -117,7 +124,7 @@ export const ActivityDetailPage = ({ activity, settings, fetchStreams, onBack, o
                                         </div>
                                     </div>
                                 )}
-                                <ActivityCharts chartData={chartData} isPaceBased={isPaceBased} blocks={blocks} />
+                                <ActivityCharts streams={streams} sport={sport} isPaceBased={isPaceBased} blocks={blocks} />
                             </div>
                             <ZonesCard
                                 zoneType={effectiveZone}
@@ -133,12 +140,13 @@ export const ActivityDetailPage = ({ activity, settings, fetchStreams, onBack, o
                     </div>
                 )}
 
-                {effectiveTab === 'map' && <MapTab activity={activity} streams={streams} themeColor={themeColor} />}
+                {effectiveTab === 'map' && <MapTab activity={activity} streams={streams} themeColor={themeColor} route={route} />}
 
                 {effectiveTab === 'laps' && <LapsTab proMetrics={proMetrics} isPaceBased={isPaceBased} />}
             </div>
             <ConfirmDeleteActivityModal activity={del.pending} busy={del.busy} onConfirm={del.confirm} onCancel={del.cancel} />
         </div>
+        </ZoomContext.Provider>
         </CursorContext.Provider>
     );
 };

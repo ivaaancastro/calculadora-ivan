@@ -15,7 +15,7 @@ vi.mock('recharts', () => {
     const Nada = () => null;
     return {
         ResponsiveContainer: Box, AreaChart: Box, 
-        Area: Nada, XAxis: Nada, YAxis: Nada, CartesianGrid: Nada, Tooltip: Nada,
+        Area: Nada, ReferenceLine: Nada, XAxis: Nada, YAxis: Nada, CartesianGrid: Nada, Tooltip: Nada,
     };
 });
 
