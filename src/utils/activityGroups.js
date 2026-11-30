@@ -71,26 +71,34 @@ export { sportOf };
 
 /**
  * Resumen por deporte de las actividades del periodo mostrado (B7, RF-5): sesiones, minutos y
- * metros, de más a menos tiempo. Como mucho `max` deportes con nombre; el resto se junta en
- * «Otros», que va al final.
+ * metros, de más a menos tiempo. Como mucho `max` deportes con nombre; si sobra uno solo, sale con
+ * su propia fila, y si sobran varios se juntan en «Otros», al final. Nunca se suman kilómetros de
+ * actividades dispares: ese «Otros», y el deporte `other` cuando mezcla tipos con distancia, van
+ * con `meters: 0`.
  * @returns {{sport: import('./sport').Sport, count: number, minutes: number, meters: number}[]}
  */
 export const summarizeBySport = (activities = [], max = 3) => {
     const acc = new Map();
+    const otherTypes = new Set();
     for (const a of activities) {
         const sport = sportOf(a.type);
+        const meters = Number(a.distance) || 0;
         const cur = acc.get(sport) || { sport, count: 0, minutes: 0, meters: 0 };
         cur.count += 1;
         cur.minutes += Number(a.duration) || 0;
-        cur.meters += Number(a.distance) || 0;
+        cur.meters += meters;
         acc.set(sport, cur);
+        if (sport === 'other' && meters > 0) otherTypes.add(a.type);
     }
+    if (otherTypes.size > 1) acc.get('other').meters = 0;
     const rows = [...acc.values()].sort((x, y) => y.minutes - x.minutes || y.count - x.count);
     if (rows.length <= max) return rows;
     const head = rows.filter((r) => r.sport !== 'other').slice(0, max);
-    const rest = rows.filter((r) => !head.includes(r)).reduce(
-        (o, r) => ({ ...o, count: o.count + r.count, minutes: o.minutes + r.minutes, meters: o.meters + r.meters }),
+    const rest = rows.filter((r) => !head.includes(r));
+    if (rest.length === 1) return [...head, rest[0]];
+    const merged = rest.reduce(
+        (o, r) => ({ ...o, count: o.count + r.count, minutes: o.minutes + r.minutes }),
         { sport: 'other', count: 0, minutes: 0, meters: 0 },
     );
-    return [...head, rest];
+    return [...head, merged];
 };

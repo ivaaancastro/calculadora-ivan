@@ -10,9 +10,9 @@ import { formatMinutes } from '../../../utils/formatters';
  * sesiones (único recuento de la pantalla, Capa 6 RF-D1; `data-count` da el valor final), el
  * desglose por deporte y, en pequeño, la carga. La sparkline son horas por semana.
  * `totals` viene de `summarizeActivities` y `sports` de `summarizeBySport`, sobre los datos
- * filtrados. Desde 1280 px el reparto entre varios deportes lo da el panel lateral.
+ * filtrados. Con panel lateral (`aside`), desde 1280 px el desglose lo da el panel.
  */
-export const ActivitiesSummary = ({ totals, sports = [], weekly = [] }) => {
+export const ActivitiesSummary = ({ totals, sports = [], weekly = [], aside = false }) => {
     const ct = useChartTheme();
     const minutes = useCountUp(totals.minutes);
     if (totals.count === 0) return null;
@@ -22,7 +22,7 @@ export const ActivitiesSummary = ({ totals, sports = [], weekly = [] }) => {
                 <div>
                     <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-3">Tiempo</p>
                     <p className="mt-1 flex flex-wrap items-baseline gap-x-3">
-                        <span data-history="summary-time" data-metric="duration" className="text-[40px] sm:text-[44px] leading-none font-semibold tracking-[-0.04em] tabular-nums text-ink">
+                        <span data-history="summary-time" data-metric="duration" className="text-[40px] sm:text-[44px] leading-none font-semibold tracking-[-0.04em] tabular-nums whitespace-nowrap text-ink">
                             {formatMinutes(minutes)}
                         </span>
                         <span data-history="summary-count" data-metric="activities" data-count={totals.count} className="text-[13px] font-medium text-ink-3 tabular-nums">
@@ -30,7 +30,7 @@ export const ActivitiesSummary = ({ totals, sports = [], weekly = [] }) => {
                         </span>
                     </p>
                 </div>
-                <SportSplit rows={sports} data-history="summary-sports" className={`text-[13px] text-ink-2-soft ${sports.length > 1 ? 'xl:hidden' : ''}`} />
+                <SportSplit rows={sports} data-history="summary-sports" className={`text-[13px] text-ink-2-soft ${aside ? 'xl:hidden' : ''}`} />
                 {totals.tss > 0 && (
                     <p data-history="summary-load" className="text-[12px] text-ink-4 tabular-nums">Carga {Math.round(totals.tss).toLocaleString('es-ES')}</p>
                 )}

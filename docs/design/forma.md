@@ -98,11 +98,13 @@ kilómetros de deportes distintos ni se mezcla lo planificado con lo realizado. 
 volumen sigue la regla: barras = horas, línea = carga (eje propio).
 
 - Las filas salen de `summarizeBySport` (`utils/activityGroups.js`): de más a menos tiempo, tres
-  deportes como mucho y «Otros».
+  deportes y, si sobra uno, su propia fila; si sobran varios, «Otros» sin distancia.
 - Se pintan con `common/SportSplit` (`rows`, `showTime`, `layout` `inline | stack`). Con un solo
   deporte no repite el desglose: queda su distancia. La distancia solo se escribe si es mayor que 0.
 - Colores de punto y barra: `common/sportDot.js`. Distancias: `formatKm`.
-- Un dato, un sitio: en Actividades, desde 1280 px el reparto vive en el panel lateral.
+- Un dato, un sitio: en Actividades, desde 1280 px el reparto vive en el panel lateral. El panel
+  existe si el historial completo tiene varios deportes: filtrar o buscar no cambia la rejilla.
+- Las cifras de tiempo no se parten (`whitespace-nowrap`).
 
 ## 6. Movimiento
 

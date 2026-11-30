@@ -23,3 +23,4 @@
 - [x] `summarizeBySport` y desglose compartido
 - [x] Historial, Dashboard, Calendario, volumen y chips (RF-5)
 - [x] `npm run verify`, E2E, capturas antes/después, CHANGELOG, MEMORY y PR a `develop`
+- [x] Correcciones de la revisión de la PM (puntos 1–7) con pruebas de 1, 2 y 4

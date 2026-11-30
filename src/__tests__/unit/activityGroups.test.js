@@ -75,6 +75,27 @@ describe('deportes', () => {
             { type: 'Swim', duration: 45, distance: 2000 }, { type: 'Walk', duration: 20, distance: 1500 },
         ]);
         expect(r.map((x) => x.sport)).toEqual(['bike', 'run', 'swim', 'other']);
-        expect(r[3]).toEqual({ sport: 'other', count: 2, minutes: 520, meters: 1500 });
+        // Caminata y yoga en «Otros»: sin kilómetros.
+        expect(r[3]).toEqual({ sport: 'other', count: 2, minutes: 520, meters: 0 });
+    });
+    it('«Otros» con dos deportes con km no los suma', () => {
+        const r = summarizeBySport([
+            { type: 'Ride', duration: 90 }, { type: 'Run', duration: 60 }, { type: 'WeightTraining', duration: 50 },
+            { type: 'Swim', duration: 45, distance: 2000 }, { type: 'Walk', duration: 20, distance: 1500 },
+        ]);
+        expect(r[3]).toEqual({ sport: 'other', count: 2, minutes: 65, meters: 0 });
+    });
+    it('si sobra un solo deporte conserva su nombre y su distancia', () => {
+        const r = summarizeBySport([
+            { type: 'Ride', duration: 90 }, { type: 'Run', duration: 60 }, { type: 'WeightTraining', duration: 40 },
+            { type: 'Swim', duration: 35, distance: 1600 },
+        ]);
+        expect(r.map((x) => x.sport)).toEqual(['bike', 'run', 'strength', 'swim']);
+        expect(r[3].meters).toBe(1600);
+    });
+    it('el deporte «other» no suma km de tipos distintos', () => {
+        const kayak = { type: 'Kayaking', duration: 60, distance: 8000 };
+        expect(summarizeBySport([kayak, kayak])[0].meters).toBe(16000);
+        expect(summarizeBySport([kayak, { type: 'AlpineSki', duration: 60, distance: 20000 }])[0].meters).toBe(0);
     });
 });

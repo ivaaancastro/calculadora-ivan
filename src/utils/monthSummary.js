@@ -9,6 +9,8 @@ const inMonth = (dayKey, year, month) => {
     return x.getFullYear() === year && x.getMonth() === month;
 };
 const sessionsWord = (n) => (n === 1 ? 'sesión' : 'sesiones');
+/** «14h 20m» con espacio de no separación: la frase no parte el tiempo. */
+const unbroken = (text) => text.replace(' ', '\u00a0');
 const tssOf = (list) => Math.round(list.reduce((s, a) => s + (a.tss > 0 ? a.tss : 0), 0));
 const minutesOf = (list) => Math.round(list.reduce((s, a) => s + (a.duration > 0 ? a.duration : 0), 0));
 
@@ -56,7 +58,7 @@ export const buildMonthSummary = ({ activities = [], plannedWorkouts = [], year,
     } else if (cur.length === 0) {
         sentence = `Aún no has registrado sesiones este mes; tienes ${plans.length} planificada${plans.length === 1 ? '' : 's'}.`;
     } else {
-        const parts = [`Llevas ${cur.length} ${sessionsWord(cur.length)}${minutes > 0 ? ` y ${formatMinutes(minutes)}` : ''} este mes`];
+        const parts = [`Llevas ${cur.length} ${sessionsWord(cur.length)}${minutes > 0 ? ` y ${unbroken(formatMinutes(minutes))}` : ''} este mes`];
         const ref = isCurrentMonth ? 'en los mismos días del mes anterior' : 'el mes anterior';
         if (deltaPct != null && Math.abs(deltaPct) >= 2) parts[0] += `, un ${formatNumber(Math.abs(deltaPct), Number.isInteger(deltaPct) ? 0 : 1)} % ${deltaPct > 0 ? 'más' : 'menos'} que ${ref}`;
         sentence = parts[0] + '.';

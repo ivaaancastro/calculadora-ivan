@@ -33,9 +33,9 @@ export const WeeklyVolumeAndFocusCard = ({
                         <ComposedChart data={weeklyChart}>
                             <CartesianGrid strokeDasharray="2 2" stroke={ct.anatomy.gridZinc} opacity={0.1} vertical={false} />
                             <XAxis dataKey="dateLabel" {...axisProps(ct, { fill: ct.anatomy.tick, fontWeight: null })} minTickGap={15} />
-                            <YAxis yAxisId="hours" {...axisProps(ct, { fill: ct.series.hours, fontWeight: null })} />
+                            <YAxis yAxisId="hours" {...axisProps(ct, { fill: ct.series.hours, fontWeight: null })} tickFormatter={(v) => v.toLocaleString('es-ES')} />
                             <YAxis yAxisId="load" orientation="right" {...axisProps(ct, { fill: ct.series.tss, fontWeight: null })} />
-                            <RechartsTooltip contentStyle={chartTooltipStyle(ct)} itemStyle={{ color: ct.tooltip.ink }} isAnimationActive={false} cursor={{ stroke: ct.anatomy.cursorZinc, strokeWidth: 1 }} />
+                            <RechartsTooltip contentStyle={chartTooltipStyle(ct)} itemStyle={{ color: ct.tooltip.ink }} formatter={(v, name) => [name === 'Horas' ? formatNumber(v, 1) : v, name]} isAnimationActive={false} cursor={{ stroke: ct.anatomy.cursorZinc, strokeWidth: 1 }} />
                             <Bar yAxisId="hours" dataKey="hours" name="Horas" fill={ct.series.hours} opacity={1} radius={[4, 4, 0, 0]} barSize={20} {...enter} />
                             <Line yAxisId="load" type="monotone" dataKey="tss" name="Carga" stroke={ct.series.tss} strokeWidth={3} dot={false} {...enter} />
                         </ComposedChart>

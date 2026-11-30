@@ -10,10 +10,11 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 ### Changed — Modo por deporte (B7, PR 3, `feat/modo-por-deporte-resumenes`)
 Spec, plan y tareas en `docs/branches/feat/modo-por-deporte/`.
 - `feat(actividades):` la cabecera pone el tiempo y el desglose por deporte por delante, la carga en pequeño y la tendencia en horas por semana; cada semana añade su distancia por deporte y los filtros muestran solo los deportes presentes.
-- `feat(dashboard):` el pie del periodo da tiempo y distancia por deporte; ya no suma kilómetros de deportes distintos.
+- `feat(dashboard):` el pie del periodo da tiempo y distancia por deporte, con la carga al final y en pequeño; ya no suma kilómetros de deportes distintos.
 - `feat(calendario):` el mes abre con el tiempo (la frase y la comparación son de tiempo) y la semana con el tiempo y la distancia por deporte.
 - `fix(calendario):` el tiempo y la distancia de la semana cuentan solo lo realizado, no lo planificado.
 - `feat(rendimiento):` en volumen semanal las barras son las horas y la línea la carga, cada una con su eje.
+- `fix(resumenes):` «Otros» no suma kilómetros (un único deporte sobrante conserva su fila), el historial no cambia de ancho al filtrar, el chip semanal mantiene la carga planificada y las cifras de tiempo no se parten.
 
 ### Changed — Modo por deporte (B7, PR 2, `feat/modo-por-deporte-rendimiento`)
 Spec, plan y tareas en `docs/branches/feat/modo-por-deporte/`.

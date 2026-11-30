@@ -265,21 +265,21 @@ const PeriodTotals = ({ summary, range }) => {
     const oneSport = sports.length === 1 && sports[0].meters > 0;
     const totals = [
         { label: 'Sesiones', value: formatNumber(summary.count, 0) },
-        { label: 'Tiempo', value: formatMinutes(summary.minutes) },
+        { label: 'Tiempo', value: <span className="whitespace-nowrap">{formatMinutes(summary.minutes)}</span> },
         oneSport && { label: 'Distancia', value: formatKm(sports[0].meters) },
-        { label: 'Carga', value: formatNumber(summary.tss, 0) },
     ].filter(Boolean);
     return (
         <footer data-dash="period-totals" className="mt-5 pt-4 border-t border-hairline flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
             <p className="text-xs text-ink-3">{caption}</p>
             {summary.count > 0 ? (
                 <div className="flex flex-col gap-3 md:items-end min-w-0">
-                    <div className={`grid gap-x-4 gap-y-4 md:gap-x-10 ${oneSport ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'}`}>
+                    <div className={`grid grid-cols-2 gap-x-4 gap-y-4 md:gap-x-10 ${oneSport ? 'sm:grid-cols-3' : ''}`}>
                         {totals.map((t) => (
                             <Stat key={t.label} as="div" size="sm" mono label={t.label} value={t.value} className="min-w-0" />
                         ))}
                     </div>
                     {sports.length > 1 && <SportSplit rows={sports} className="text-xs text-ink-2-soft md:justify-end" />}
+                    {summary.tss > 0 && <p data-dash="period-load" className="text-xs text-ink-4 tabular-nums">Carga {formatNumber(summary.tss, 0)}</p>}
                 </div>
             ) : (
                 <p className="text-sm text-ink-3">Sin sesiones en este periodo.</p>

@@ -65,9 +65,12 @@ test('Dashboard: el pie del periodo da la distancia de cada deporte, sin sumarla
 test('Calendario: las cifras del mes no parten el tiempo', async ({ page }, info) => {
   for (const width of widths(info.project.name)) {
     await open(page, '/calendar', width);
-    const time = page.locator('[data-cal="kpi"]').filter({ visible: true }).first().getByText(/^\d+h( \d+m)?$/);
-    await expect(time).toBeVisible();
-    expect(await time.evaluate((el) => el.getClientRects().length), `${width}px`).toBe(1);
+    const times = page.locator('[data-cal="kpi"]').filter({ visible: true }).first().getByText(/^\d+h( \d+m)?$/);
+    await expect(times.first()).toBeVisible();
+    // El total y el del mes anterior, cada uno en una línea.
+    for (const time of await times.all()) {
+      expect(await time.evaluate((el) => el.getClientRects().length), `${width}px`).toBe(1);
+    }
     expect(await broken(page.locator('[data-cal="kpi"]'), false), `${width}px`).toEqual([]);
   }
 });

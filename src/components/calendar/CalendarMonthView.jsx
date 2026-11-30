@@ -109,7 +109,7 @@ export const CalendarMonthView = ({
                                             <span className="font-semibold text-ink-3">Semana {weekNum}</span>
                                             <span>
                                                 {trained
-                                                    ? <><span className="font-semibold text-ink-3">{formatMinutes(weekDuration, { compact: true })}</span>{weekRealizedTSS > 0 && <> · Carga {progress.hasPlan ? `${progress.realized}/${progress.planned}` : progress.realized}</>}</>
+                                                    ? <><span className="font-semibold text-ink-3">{formatMinutes(weekDuration, { compact: true })}</span>{(weekRealizedTSS > 0 || progress.hasPlan) && <> · Carga {progress.hasPlan ? `${progress.realized}/${progress.planned}` : progress.realized}</>}</>
                                                     : progress.hasPlan ? `Carga planificada ${progress.planned}` : 'Sin plan'}
                                             </span>
                                         </div>

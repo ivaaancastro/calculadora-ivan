@@ -42,7 +42,7 @@ export const MonthHero = ({ summary, heatmap, onPlan }) => {
                 {!summary.empty && (
                     <div data-cal="kpis" className={`grid grid-cols-2 gap-x-6 gap-y-5 ${hasCompliance ? 'xl:grid-cols-4' : 'xl:grid-cols-3'}`}>
                         <Kpi label="Tiempo" className={WIDE} value={<span className="whitespace-nowrap">{formatMinutes(minutes)}</span>} delta={<Delta value={summary.deltaPct} flat={2} unit="%" label="frente al mes anterior" />}
-                            context={summary.minutesPrev > 0 ? `${prevRef}: ${formatMinutes(summary.minutesPrev)}` : 'sin mes anterior'} />
+                            context={summary.minutesPrev > 0 ? <>{prevRef}: <span className="whitespace-nowrap">{formatMinutes(summary.minutesPrev)}</span></> : 'sin mes anterior'} />
                         <Kpi
                             label="Sesiones"
                             className={hasCompliance ? '' : WIDE}

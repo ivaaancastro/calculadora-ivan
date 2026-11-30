@@ -5,11 +5,11 @@ import { SPORT_DOT } from '../../common/sportDot';
 
 /**
  * Panel lateral (≥ 1280 px): reparto del tiempo por deporte sobre los datos filtrados (filas de
- * `summarizeBySport`). Es donde vive el desglose a ese ancho, así que la cabecera no lo repite;
- * con un solo deporte no hay reparto que enseñar.
+ * `summarizeBySport`). Es donde vive el desglose a ese ancho, así que la cabecera no lo repite.
+ * Solo se monta si el historial completo tiene varios deportes; sin resultados no pinta nada.
  */
 export const SportBreakdown = ({ rows }) => {
-    if (rows.length < 2) return null;
+    if (!rows.length) return null;
     const total = rows.reduce((sum, r) => sum + r.minutes, 0);
     return (
         <aside data-history="breakdown" aria-label="Reparto por deporte" className="hidden xl:block self-start sticky top-4">
@@ -21,7 +21,7 @@ export const SportBreakdown = ({ rows }) => {
                         <li key={r.sport}>
                             <div className="flex items-baseline justify-between gap-3 text-[13px]">
                                 <span className="font-semibold text-ink">{SPORT_LABELS[r.sport]}</span>
-                                <span className="tabular-nums text-ink-3">{formatMinutes(r.minutes)} · {share}%</span>
+                                <span className="tabular-nums text-ink-3 whitespace-nowrap">{formatMinutes(r.minutes)} · {share}%</span>
                             </div>
                             <div className="mt-1.5 h-1.5 rounded-full bg-fill-3 overflow-hidden">
                                 <div className={`h-full rounded-full ${SPORT_DOT[r.sport]}`} style={{ width: `${Math.max(3, share)}%` }} />
