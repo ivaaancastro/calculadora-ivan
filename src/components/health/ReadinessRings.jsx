@@ -2,6 +2,7 @@ import React from 'react';
 import { Moon, Zap } from 'lucide-react';
 import { Card } from '../ui';
 import { AppleRingGauge } from './AppleRingGauge';
+import { GLOSSARY } from '../../utils/glossary';
 
 /** Las etiquetas de estado llegan en mayúsculas de título («Buen Sueño»); se muestran en frase. */
 const sentence = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1).toLowerCase() : s);
@@ -28,8 +29,8 @@ export const ReadinessRings = ({ wellnessMetrics, strainInfo, sleepInfo, ct }) =
     const hasHours = hours !== undefined && hours !== null && hours !== '--' && hours !== '';
     return (
         <div data-health="pillars" className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
-            <Pillar icon={Zap} title="Esfuerzo del día" status={strainInfo.label} sub="Impacto del día, de 0 a 10" color={ct.series.strain} delay="">
-                <AppleRingGauge value={strainInfo.val} max={10} digits={1} color={ct.series.strain} title="Esfuerzo del día" />
+            <Pillar icon={Zap} title={GLOSSARY.effort.name} status={strainInfo.label} sub="De 0 a 10" color={ct.series.strain} delay="">
+                <AppleRingGauge value={strainInfo.val} max={10} digits={1} color={ct.series.strain} title={GLOSSARY.effort.name} />
             </Pillar>
             <Pillar icon={Moon} title="Sueño" status={sleepInfo.label} sub={hasHours ? `${hours} h descansadas` : 'Sin horas registradas'} color={ct.series.sleep} delay="motion-safe:[animation-delay:0.08s]">
                 <AppleRingGauge value={wellnessMetrics?.latestSleepScore} metric="sleep" unit="%" color={ct.series.sleep} title="Calidad del sueño" />

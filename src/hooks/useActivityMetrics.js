@@ -172,7 +172,7 @@ export const useActivityMetrics = (activity, streams, settings) => {
                     if (countTotal > 300) {
                         const efTotal = (workTotal / countTotal) / (hrTotal / countTotal);
                         const efVal = isPowerBased ? efTotal : (efTotal * 60);
-                        efObj = { value: formatNumber(efVal, 2), unit: isPowerBased ? 'w/bpm' : 'm/bpm' };
+                        efObj = { value: formatNumber(efVal, 2), unit: isPowerBased ? 'W/lpm' : 'm/lpm' };
 
                         if (count1 > 150 && count2 > 150) {
                             const ef1 = (work1 / count1) / (hr1 / count1);

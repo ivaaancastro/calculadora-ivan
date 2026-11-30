@@ -21,7 +21,7 @@ test('Detalle en bici: potencia, NP y carga a la vista; el resto en «Más métr
   await setupApp(page, { authenticated: true });
   await gotoReady(page, `/activity/${DETAIL_ACTIVITY_ID}`, '/history');
   const stats = page.locator('[data-detail="stats"]');
-  for (const label of ['W Media', 'NP', 'Carga']) await expect(stats.getByText(label, { exact: true })).toBeVisible();
+  for (const label of ['Potencia media', 'NP', 'Carga']) await expect(stats.getByText(label, { exact: true })).toBeVisible();
   const more = page.locator('[data-detail="more-stats"]');
   await expect(more).toBeHidden();
   await page.locator('[data-detail="more"] summary').press('Enter');

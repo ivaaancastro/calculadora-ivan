@@ -38,6 +38,16 @@ mientras no se pasa el cursor (debe estar oculto, no mostrar «hoy»).
 Claves en uso: `ctl`, `atl`, `tsb`, `acwr`, `ramp`, `vo2max` (`vo2max-run`, `vo2max-bike` en
 las subtarjetas), `load7`, `hrv`, `rhr`, `recovery`, `sleep`, `activities`, `impact`.
 
+### Un nombre por concepto (B6, RF-2)
+Nombres, siglas, unidades y explicaciones salen de `src/utils/glossary.js`; no se escriben a mano
+en un componente. La cifra se presenta con `titled(id)` («Fitness (CTL)»); en leyendas y huecos
+pequeños basta el nombre. «Forma» es la marca y el TSB; las pantallas son «Inicio» y «Rendimiento».
+Unidades: FC `lpm`, cadencia `ppm` (carrera) y `rpm` (bici). Zonas: `utils/zones.js`.
+`glossary.test.js` falla si vuelve un nombre retirado.
+
+«Un dato, un sitio» también vale entre pantallas: un mismo dato no recibe dos nombres ni dos
+valoraciones.
+
 ### Cada control junto a lo que cambia (RF-D3)
 Un selector (rango, pestañas, deporte, zoom) va en la **cabecera del bloque que controla**,
 igual en móvil y escritorio. Nunca en el héroe si no cambia la cifra del héroe.

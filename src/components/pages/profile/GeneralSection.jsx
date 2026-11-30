@@ -78,12 +78,12 @@ export const GeneralSection = ({ formData, isUploadingAvatar, handleAvatarUpload
                     type="number"
                     inputMode="numeric"
                     name="fcReposo"
-                    aria-label="FC en reposo (bpm)"
+                    aria-label="FC en reposo (lpm)"
                     value={formData.fcReposo}
                     onChange={handleChange}
                     variant="inline" mono ringTone="action-bright" className="w-16 min-h-11 text-right px-2 py-1"
                 />
-                <Unit>ppm</Unit>
+                <Unit>lpm</Unit>
             </SettingsRow>
             <SettingsRow icon={Activity} title="Calibrar Fitness (CTL)" hint="Ajusta la base histórica">
                 <Input

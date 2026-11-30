@@ -4,6 +4,7 @@
  * El eFTP vive en la pestaña Potencia. Función pura sobre datos ya calculados.
  */
 import { FORM_STATES, formStateKey } from './formState';
+import { titled } from './glossary';
 
 const signed = (n) => `${n > 0 ? '+' : ''}${n}`;
 
@@ -19,7 +20,7 @@ export function buildStatsNarrative({ metrics, hrv } = {}) {
         if (key !== 'insufficient') {
             const state = FORM_STATES[key];
             sentences.push(`${state.lead}.`);
-            figure = { label: 'Forma (TSB)', value: signed(metrics.tsb), metric: 'tsb' };
+            figure = { label: titled('tsb'), value: signed(metrics.tsb), metric: 'tsb' };
             chip = { label: state.label, tone: state.tone };
             sub = state.advice;
         }

@@ -16,10 +16,18 @@ Notas:
 - Visto y no tocado (ya estaba): en móvil el visor del Calendario se abre fuera de pantalla; por eso no hay capturas suyas a 390 px.
 
 ## PR 2 · Glosario y nombres (RF-2, RF-3, RF-8)
-- [ ] `utils/glossary.js` y trinquete de nombres
-- [ ] Navegación, CTL/ATL/TSB, rampa, ratio
-- [ ] Salud, detalle, Potencia y Perfil (zonas, unidades, textos)
-- [ ] Textos esperados de pruebas y `docs/design/forma.md`
+- [x] `utils/glossary.js` y trinquete de nombres (sustituye a `activityMetricDescriptions.js`)
+- [x] Navegación, CTL/ATL/TSB, rampa, ratio
+- [x] Salud, detalle, Potencia y Perfil (zonas, unidades, textos)
+- [x] Textos esperados de pruebas y `docs/design/forma.md`
+
+Verificado: `npm run verify`; E2E local de dashboard, metrics, intervals-sync, carga, detail-by-sport, mobile
+y layout (138 pasan, 8 omitidos); capturas antes/después a 390 y 1440 px, claro y oscuro. La cabecera del
+detalle ahora parte la etiqueta en dos líneas en vez de cortarla («Velocidad media» a 390 px).
+
+Fuera de alcance, por ver: las zonas de ritmo siguen en inglés («Zone 1»…); `coachInsights` compara beneficios
+(«Umbral», «VO2 Max») que el motor no produce (previo); las etiquetas cortas de FC del planificador no cambian;
+la landing no se toca.
 
 ## PR 3 · No repetir y explicar (RF-4, RF-5, RF-6)
 - [ ] R1–R7

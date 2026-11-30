@@ -3,7 +3,7 @@ import { healthHeadline } from '../../components/health/healthHeadline';
 
 describe('healthHeadline', () => {
     it('devuelve una frase por cada estado conocido', () => {
-        for (const l of ['Óptima', 'Adaptándose', 'Fatiga Alta']) {
+        for (const l of ['Óptima', 'Adaptándose', 'Baja']) {
             const h = healthHeadline(l);
             expect(h.lead && h.accent && h.tail).toBeTruthy();
         }

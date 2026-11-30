@@ -39,7 +39,7 @@ test.describe(`Detalle por deporte`, () => {
     await expect(tab(page, 'Análisis').first()).toBeVisible();
     await expect(tab(page, 'Mapa')).toHaveCount(0);
     await expect(tab(page, 'Intervalos')).toHaveCount(0);
-    await expect(page.getByText('Kcal totales').filter({ visible: true }).first()).toBeVisible();
+    await expect(page.getByText('Calorías').filter({ visible: true }).first()).toBeVisible();
   });
 
   test('natación (genérico): sin subidas ni picos de potencia', async ({ page }) => {
@@ -50,7 +50,7 @@ test.describe(`Detalle por deporte`, () => {
 
   test('ritmo en senderismo, sin bloques de bici', async ({ page }) => {
     await open(page, 's-hike');
-    await expect(page.getByText('Ritmo Medio').filter({ visible: true }).first()).toBeVisible();
+    await expect(page.getByText('Ritmo medio').filter({ visible: true }).first()).toBeVisible();
     await expect(page.locator('[data-detail="climbs"], [data-detail="power-peaks"]')).toHaveCount(0);
   });
 

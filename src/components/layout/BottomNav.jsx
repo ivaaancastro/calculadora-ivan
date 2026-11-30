@@ -14,7 +14,7 @@ export const BottomNav = ({ activeIndex, onTabChange }) => {
   // Las 4 pestañas de navegación contenidas en la cápsula principal Liquid Glass
   const capsuleTabs = [
     { path: '/', icon: Home, label: 'Inicio', index: 0 },
-    { path: '/stats', icon: BarChart3, label: 'Forma', index: 1 },
+    { path: '/stats', icon: BarChart3, label: 'Rendimiento', index: 1 },
     { path: '/calendar', icon: Calendar, label: 'Calendario', index: 2 },
     { path: '/health', icon: HeartPulse, label: 'Salud', index: 3 },
   ];

@@ -17,7 +17,7 @@ const DOMAIN_ALT = ['dataMin - 10', 'dataMax + 10'];
 
 const fmtPace = (p) => (p.pace != null ? `${formatPace(p.pace)} /km` : null);
 const fmtSpeed = (p) => (p.speed != null ? `${formatNumber(p.speed, 1)} km/h` : null);
-const fmtHr = (p) => (p.hr != null ? `${p.hr} bpm` : null);
+const fmtHr = (p) => (p.hr != null ? `${p.hr} lpm` : null);
 const fmtWatts = (p) => (p.watts != null ? `${p.watts} W` : null);
 const fmtAlt = (p) => {
     if (p.alt == null) return null;
@@ -77,7 +77,7 @@ function Charts({ streams, sport, isPaceBased, blocks }) {
                 stats: isPaceBased ? statsLine(stats.pace, formatPace, '/km', ['Mejor', 'Peor']) : statsLine(stats.speed, decimal, 'km/h'),
                 mean: stats[speedKey]?.avg,
             },
-            has.hr && { dataKey: 'hr', label: 'Frecuencia cardiaca', color: ct.series.hr, domain: DOMAIN_HR, format: fmtHr, unit: 'bpm', stats: statsLine(stats.hr, whole, 'bpm'), mean: stats.hr?.avg },
+            has.hr && { dataKey: 'hr', label: 'Frecuencia cardiaca', color: ct.series.hr, domain: DOMAIN_HR, format: fmtHr, unit: 'lpm', stats: statsLine(stats.hr, whole, 'lpm'), mean: stats.hr?.avg },
             has.watts && { dataKey: 'watts', label: 'Potencia', color: ct.series.power, domain: DOMAIN, format: fmtWatts, unit: 'W', stats: statsLine(stats.watts, whole, 'W'), mean: stats.watts?.avg },
             has.alt && { dataKey: 'alt', label: 'Altitud', color: ct.series.altitude, domain: DOMAIN_ALT, format: fmtAlt, unit: 'm', stats: statsLine(stats.alt, whole, 'm'), mean: stats.alt?.avg },
             has.cadence && { dataKey: 'cadence', label: 'Cadencia', color: ct.series.cadence, domain: DOMAIN_HR, format: isPaceBased ? fmtCadRun : fmtCadBike, stats: statsLine(stats.cadence, whole, isPaceBased ? 'ppm' : 'rpm'), mean: stats.cadence?.avg },

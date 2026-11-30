@@ -67,7 +67,7 @@ export const IntegrationsSection = ({ formData, isSyncingIntervals, intervalsSyn
                             {syncPreview.fc_reposo != null && (
                                 <div className="flex justify-between">
                                     <dt className="text-ink-3">FC en reposo</dt>
-                                    <dd className="font-mono font-semibold text-ink">{formData.fcReposo} → {syncPreview.fc_reposo} ppm</dd>
+                                    <dd className="font-mono font-semibold text-ink">{formData.fcReposo} → {syncPreview.fc_reposo} lpm</dd>
                                 </div>
                             )}
                             {syncPreview.ftp != null && (

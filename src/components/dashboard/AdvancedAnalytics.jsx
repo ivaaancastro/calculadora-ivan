@@ -29,6 +29,7 @@ import { todayKey as getTodayKey } from '../../utils/dates';
 import { formatNumber, formatKm, formatMinutes } from '../../utils/formatters';
 import { SportSplit } from '../common/SportSplit';
 import { pickPrimaryVo2, VO2_SOURCES } from '../../utils/vo2Source';
+import { GLOSSARY, titled } from '../../utils/glossary';
 
 const TIME_INTERVALS = [1, 5, 15, 30, 60, 180, 300, 600, 1200, 2400, 3600, 7200];
 // const formatInterval = (secs) => { if (secs < 60) return `${secs}s`; if (secs < 3600) return `${secs / 60}m`; return `${secs / 3600}h`; };
@@ -151,8 +152,8 @@ export const AdvancedAnalytics = React.memo(({ activities, settings, timeRange, 
 
     // Tendencia y capacidad: sin dato no hay fila (RF-D6).
     const ledger = [
-        model.rampRate != null && { label: 'Rampa', metric: 'ramp', value: `${model.rampRate > 0 ? '+' : ''}${formatNumber(model.rampRate, 1)}`, sub: 'pts/sem' },
-        model.monotony > 0 && { label: 'Monotonía', value: formatNumber(model.monotony, 2), sub: 'índice de carga' },
+        model.rampRate != null && { label: GLOSSARY.ramp.name, metric: 'ramp', value: `${model.rampRate > 0 ? '+' : ''}${formatNumber(model.rampRate, 1)}`, sub: GLOSSARY.ramp.unit },
+        model.monotony > 0 && { label: 'Monotonía', value: formatNumber(model.monotony, 2), sub: 'uniformidad de 7 días' },
         primaryVo2.value && { label: primaryVo2.source ? VO2_SOURCES[primaryVo2.source].label : 'VO₂max', metric: 'vo2max', value: formatNumber(primaryVo2.value, 1), sub: primaryVo2.source ? VO2_SOURCES[primaryVo2.source].source : '' },
     ].filter(Boolean);
 
@@ -201,19 +202,19 @@ export const AdvancedAnalytics = React.memo(({ activities, settings, timeRange, 
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
                     <KpiCard
                         className="motion-safe:[animation-delay:0.18s]"
-                        label="Fatiga (ATL)" metric="atl" icon={Battery} color={ct.series.atl}
+                        label={titled('atl')} metric="atl" icon={Battery} color={ct.series.atl}
                         value={Math.round(model.atl)} format={(n) => String(Math.round(n))}
                         delta={atlDelta} spark={atlVals} sub="Cambio en 7 días"
                     />
                     <KpiCard
                         className="motion-safe:[animation-delay:0.24s]"
-                        label="Forma (TSB)" metric="tsb" icon={Zap} color={ct.series.tsb}
+                        label={titled('tsb')} metric="tsb" icon={Zap} color={ct.series.tsb}
                         value={Math.round(model.tsb)} format={(n) => (Math.round(n) > 0 ? '+' : '') + Math.round(n)}
                         delta={tsbDelta} spark={tsbVals} sub="Cambio en 7 días"
                     />
                     <KpiCard
                         className="col-span-2 md:col-span-1 motion-safe:[animation-delay:0.3s]"
-                        label="Ratio de carga" metric="acwr" icon={Target} color={ct.series.tsb}
+                        label={GLOSSARY.acwr.name} metric="acwr" icon={Target} color={ct.series.tsb}
                         value={model.acwr > 0 ? model.acwr : null} format={(n) => formatNumber(n, 2)}
                         sub="Aguda / crónica · óptimo 0,8–1,3"
                         chip={<span className={`text-2xs font-bold px-2 py-0.5 rounded-full border uppercase tracking-[0.05em] ${ACWR_CHIP[acwrInfo.tone]}`}>{acwrInfo.label}</span>}

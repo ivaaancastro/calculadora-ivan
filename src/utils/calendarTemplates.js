@@ -70,7 +70,7 @@ export const WORKOUT_TEMPLATES = {
             ]
         },
         {
-            name: 'Intervalos VO2', cat: 'VO2', tss: 80, duration: 60, blocks: [
+            name: 'Intervalos VO₂max', cat: 'VO2', tss: 80, duration: 60, blocks: [
                 { id: 1, type: 'warmup', duration: 15, zone: 'Z2', details: '', unit: 'time' },
                 {
                     id: 2, type: 'repeat', repeats: 5, steps: [

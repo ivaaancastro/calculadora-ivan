@@ -26,7 +26,7 @@ export const LapsTab = ({ proMetrics, isPaceBased }) => {
                                 <th className={`${TH} text-right`}>Dist (km)</th>
                                 <th className={`${TH} text-right`}>{isPaceBased ? 'Ritmo' : 'Vel. (km/h)'}</th>
                                 {hasPower && <th className={`${TH} text-right`}>Pot (W)</th>}
-                                <th className={`${TH} text-right`}>FC (bpm)</th>
+                                <th className={`${TH} text-right`}>FC (lpm)</th>
                                 {hasCadence && <th className={`${TH} text-right`}>Cad</th>}
                                 <th className={`${TH} text-right`}>Desnivel</th>
                             </tr>

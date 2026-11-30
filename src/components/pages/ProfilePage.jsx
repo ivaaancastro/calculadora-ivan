@@ -266,7 +266,7 @@ export const ProfilePage = ({
                     if (u.bike.zonesMode === 'lthr') u.bike.zones = calcZonesFromLTHR(bLthr, u.bike.max);
                     return u;
                 });
-                toast.success(`¡Escáner completado!\n🚴 Bici LTHR: ${bLthr} ppm\n🏃 Run LTHR: ${rLthr} ppm`);
+                toast.success(`¡Escáner completado!\n🚴 Bici LTHR: ${bLthr} lpm\n🏃 Run LTHR: ${rLthr} lpm`);
             } else toast.error("No hay suficientes datos para calcular.");
             setIsScanning(false);
         }, 500);

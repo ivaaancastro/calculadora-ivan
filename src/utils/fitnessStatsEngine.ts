@@ -432,7 +432,7 @@ export function estimateFTP(
     eFTP,
     wPerKg: eFTP ? (eFTP / weight).toFixed(2) : null,
     method: eFTP ? 'ratio' : 'none',
-    description: eFTP ? `Mejor esfuerzo de ${durationLabel}: ${bestEstimate.power}W → eFTP ${eFTP}W` : 'Sin datos suficientes',
+    description: eFTP ? `Mejor esfuerzo de ${durationLabel}: ${bestEstimate.power}W → FTP estimado ${eFTP}W` : 'Sin datos suficientes',
     anchorDuration: durationLabel,
     anchorPower: bestEstimate?.power || 0,
     anchorActivity: bestEstimate?.activity || null,
@@ -665,7 +665,7 @@ export function estimateRunningVO2max(activities: Activity[], settings: UserSett
     };
   }
 
-  return { vo2max: 0, method: 'none', description: 'Sin datos para estimar VO2max' };
+  return { vo2max: 0, method: 'none', description: 'Sin datos para estimar VO₂max' };
 }
 
 export function predictRaceTimes(vo2max: number, activities: Activity[] = []): RacePrediction[] | null {
@@ -811,11 +811,11 @@ export function calculateTrainingEffect(act: Activity, settings: UserSettings): 
   } else {
     if (aS >= 3.5) {
       if (aS > 4.0) {
-        primaryBenefit = 'Altamente Impactante: VO2 Máx';
+        primaryBenefit = 'VO₂max muy alto';
         benefitDesc = 'Mejora significativamente tu potencia aeróbica y velocidad de crucero.';
         color = 'text-rose-600';
       } else {
-        primaryBenefit = 'VO2 Máx';
+        primaryBenefit = 'VO₂max';
         benefitDesc = 'Estimula la capacidad de transporte de oxígeno y el consumo máximo.';
         color = 'text-rose-500';
       }
@@ -836,17 +836,17 @@ export function calculateTrainingEffect(act: Activity, settings: UserSettings): 
       }
     } else if (aS >= 2.0) {
       primaryBenefit = 'Mantenimiento';
-      benefitDesc = 'Carga adecuada para no perder el nivel de forma actual.';
+      benefitDesc = 'Carga adecuada para no perder tu nivel actual.';
       color = 'text-blue-400';
     }
   }
 
   const getFinalLabel = (s: number) =>
     s >= 5.0 ? 'Sobre-esfuerzo' :
-    s >= 4.0 ? 'Altamente Impactante' :
-    s >= 3.0 ? 'Impacto Importante' :
+    s >= 4.0 ? 'Muy alto' :
+    s >= 3.0 ? 'Alto' :
     s >= 2.0 ? 'Mantenimiento' :
-    s >= 1.0 ? 'Beneficio Ligero' : 'Sin Impacto';
+    s >= 1.0 ? 'Ligero' : 'Sin beneficio';
 
   return {
     aerobic: { score: aS, label: getFinalLabel(aS), color },
@@ -884,7 +884,7 @@ export function calculateDanielsPaces(vo2max: number): DanielsPaceZone[] | null 
     { name: 'E', label: 'Easy', pctVo2: 0.65, desc: 'Recuperación y base aeróbica' },
     { name: 'M', label: 'Maratón', pctVo2: 0.79, desc: 'Ritmo específico maratón' },
     { name: 'T', label: 'Umbral', pctVo2: 0.88, desc: 'Umbral de lactato (~60min race pace)' },
-    { name: 'I', label: 'Intervalos', pctVo2: 0.98, desc: 'VO2max (3-5min esfuerzos)' },
+    { name: 'I', label: 'Intervalos', pctVo2: 0.98, desc: 'VO₂max (3-5min esfuerzos)' },
     { name: 'R', label: 'Repeticiones', pctVo2: 1.05, desc: 'Velocidad y economía (<2min)' },
   ];
 

@@ -22,9 +22,9 @@ const valueTone = (curveType, isPace) => {
 
 /** Textos de la eficiencia según de dónde sale (spec-b7: sin potenciómetro no se habla de vatios). */
 const EF_KINDS = {
-    power: { badge: 'Potencia / FC', tone: 'bg-power-tint text-power-ink-2', unit: 'w/bpm', label: 'Potencia', value: (d) => `${d.watts}w`, info: 'Relación entre vatios medios y pulso medio. Un EF al alza indica que eres más eficiente (generas más vatios a menos pulso).' },
-    speed: { badge: 'Velocidad / FC', tone: 'bg-speed-tint text-speed-ink', unit: 'm/bpm', label: 'Velocidad', value: (d) => `${d.speed} km/h`, info: 'Relación entre velocidad (m/min) y pulso medio. Un EF al alza indica que vas más rápido a menos pulso; el viento y el desnivel también influyen.' },
-    pace: { badge: 'Ritmo / FC', tone: 'bg-sport-run-tint text-sport-run-ink-3', unit: 'm/bpm', label: 'Ritmo', value: (d) => d.pace, info: 'Relación entre velocidad (m/min) y pulso medio. Un EF al alza indica que eres más eficiente (corres más rápido a menos pulso).' },
+    power: { badge: 'Potencia / FC', tone: 'bg-power-tint text-power-ink-2', unit: 'W/lpm', label: 'Potencia', value: (d) => `${d.watts}w`, info: 'Relación entre vatios medios y pulso medio. Un EF al alza indica que eres más eficiente (generas más vatios a menos pulso).' },
+    speed: { badge: 'Velocidad / FC', tone: 'bg-speed-tint text-speed-ink', unit: 'm/lpm', label: 'Velocidad', value: (d) => `${d.speed} km/h`, info: 'Relación entre velocidad (m/min) y pulso medio. Un EF al alza indica que vas más rápido a menos pulso; el viento y el desnivel también influyen.' },
+    pace: { badge: 'Ritmo / FC', tone: 'bg-sport-run-tint text-sport-run-ink-3', unit: 'm/lpm', label: 'Ritmo', value: (d) => d.pace, info: 'Relación entre velocidad (m/min) y pulso medio. Un EF al alza indica que eres más eficiente (corres más rápido a menos pulso).' },
 };
 
 export const MmpAndEfCard = ({
@@ -97,7 +97,7 @@ export const MmpAndEfCard = ({
                         </div>
                         <div>
                             <p className="text-2xs uppercase text-ink-4 font-bold mb-0.5">Pulso</p>
-                            <p className="text-xs font-bold text-hr-ink">{data.hr} ppm</p>
+                            <p className="text-xs font-bold text-hr-ink">{data.hr} lpm</p>
                         </div>
                     </div>
                     <div className="border-t border-line pt-2 mt-1">
@@ -146,20 +146,20 @@ export const MmpAndEfCard = ({
                         {telemetryStats && telemetryStats.total > 0 && (
                             <span className="flex items-center gap-1.5">
                                 <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full ${telemetryStats.percentage >= 85 ? 'bg-positive' : (telemetryStats.percentage >= 40 ? 'bg-warning' : 'bg-danger')}`} />
-                                Telemetría: {telemetryStats.withStreams}/{telemetryStats.total} ({telemetryStats.percentage} %)
-                                <InfoPopover label="Más información sobre la telemetría" content="Las curvas MMP requieren telemetría detallada. Las sincronizaciones rápidas de Strava solo traen resúmenes hasta procesar el Deep Sync." />
+                                Con datos segundo a segundo: {telemetryStats.withStreams}/{telemetryStats.total} ({telemetryStats.percentage} %)
+                                <InfoPopover label="Más información sobre los datos descargados" content="Las curvas MMP necesitan los datos segundo a segundo. La sincronización rápida de Strava solo trae resúmenes hasta que pulses «Completar datos»." />
                             </span>
                         )}
                         {isLoadingHistoricalStreams && (
                             <span className="flex items-center gap-1.5 text-action">
                                 <RefreshCw size={12} className="animate-spin" aria-hidden="true" />
-                                Cargando telemetría histórica…
+                                Cargando datos históricos…
                             </span>
                         )}
                         {telemetryStats && telemetryStats.withStreams < telemetryStats.total && handleDeepSync && (
                             <Button variant="link" onClick={handleDeepSync} disabled={isDeepSyncing} className="flex items-center gap-1.5">
                                 <RefreshCw size={12} className={isDeepSyncing ? 'animate-spin' : ''} aria-hidden="true" />
-                                {isDeepSyncing ? `Descargando (${deepSyncProgress?.current || 0}/${deepSyncProgress?.total || 0})…` : 'Completar telemetría'}
+                                {isDeepSyncing ? `Descargando (${deepSyncProgress?.current || 0}/${deepSyncProgress?.total || 0})…` : 'Completar datos'}
                             </Button>
                         )}
                     </div>
@@ -242,7 +242,7 @@ export const MmpAndEfCard = ({
                                 <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-3">
                                     {peaksViewMode === 'alltime' ? 'Récords absolutos' : `Récords (${mmpTimeframe === 'all' ? 'Todo' : mmpTimeframe.toUpperCase()})`}
                                 </span>
-                                <InfoPopover label="Más información sobre los récords" content={peaksViewMode === 'alltime' ? "Tus mejores marcas de todos los tiempos en actividades con telemetría registrada." : "Tus mejores marcas dentro del periodo seleccionado arriba (90d / 1y / Todo)."} />
+                                <InfoPopover label="Más información sobre los récords" content={peaksViewMode === 'alltime' ? "Tus mejores marcas de todos los tiempos en actividades con datos segundo a segundo." : "Tus mejores marcas dentro del periodo seleccionado arriba (90d / 1y / Todo)."} />
                             </div>
                             <Segmented
                                 variant="card"
@@ -262,7 +262,7 @@ export const MmpAndEfCard = ({
                                 .map((secs) => ({ secs, pk: analytics?.peaksRecord?.[curveSport]?.[metricKey]?.[secs] }))
                                 .filter(({ pk }) => pk?.value > 0);
                             if (peaks.length === 0) {
-                                return <p className="py-4 text-sm text-ink-4">Sin récords con telemetría en este periodo.</p>;
+                                return <p className="py-4 text-sm text-ink-4">Sin récords con datos segundo a segundo en este periodo.</p>;
                             }
                             return (
                                 <ul className="m-0 p-0 list-none divide-y divide-line">

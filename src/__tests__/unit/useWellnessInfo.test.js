@@ -9,7 +9,7 @@ vi.mock('../../hooks/useWellnessData', () => ({
 }));
 
 const insights = (metrics) => renderHook(() => useWellnessInfo([], {}, metrics)).result.current.wellnessMetrics;
-const tsbAlerts = (metrics) => insights(metrics).insights.filter((i) => /TSB|Desentrenamiento/.test(i.label)).map((i) => i.type);
+const tsbAlerts = (metrics) => insights(metrics).insights.filter((i) => /Fatiga crítica|Transición/.test(i.label)).map((i) => i.type);
 
 describe('useWellnessInfo — TSB de hoy y estados de formState', () => {
     it('usa el TSB de las métricas de hoy', () => {

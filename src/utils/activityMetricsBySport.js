@@ -8,6 +8,7 @@
 
 import { formatMinutes, formatNumber } from './formatters';
 import { sportOf } from './sport';
+import { GLOSSARY, UNITS } from './glossary';
 
 /** Deportes reconocidos. La caminata se agrupa con el senderismo (`hike`). */
 export const SPORTS = ['bike', 'run', 'hike', 'strength', 'generic'];
@@ -115,26 +116,26 @@ export function getZoneOptions(sport, { hasHr = false, hasPace = false, hasPower
 /** Definiciones de todas las métricas posibles del resumen (show = tiene dato). */
 export function buildMetricDefs(activity, proMetrics, sport, speedMetric) {
     const pm = proMetrics || {};
-    const cadenceUnit = isPaceSport(sport) ? 'ppm' : 'rpm';
-    const isPace = speedMetric?.label === 'Ritmo Medio';
+    const cadenceUnit = isPaceSport(sport) ? UNITS.cadenceRun : UNITS.cadenceBike;
+    const isPace = speedMetric?.label === GLOSSARY.pace.name;
     return {
-        kcal: { id: 'kcal', metricId: 'kcal', label: 'Kcal totales', value: Math.round(activity.calories || 0), unit: 'kcal', show: positive(activity.calories) },
-        distance: { id: 'distance', metricId: 'distance', label: 'Distancia', value: formatNumber((activity.distance || 0) / 1000, 2), unit: 'km', show: positive(activity.distance) },
-        duration: { id: 'duration', metricId: 'duration', label: 'Tiempo', value: formatMinutes(activity.duration || 0), unit: null, show: positive(activity.duration) },
-        elevation: { id: 'elevation', metricId: 'elevation', label: 'Desnivel', value: activity.elevation_gain || 0, unit: 'm', show: positive(activity.elevation_gain) },
-        hrAvg: { id: 'hrAvg', metricId: 'hrAvg', label: 'FC Media', value: activity.hr_avg, unit: 'bpm', accent: 'text-hr', show: positive(activity.hr_avg) },
+        kcal: { id: 'kcal', metricId: 'kcal', label: GLOSSARY.kcal.name, value: Math.round(activity.calories || 0), unit: 'kcal', show: positive(activity.calories) },
+        distance: { id: 'distance', metricId: 'distance', label: GLOSSARY.distance.name, value: formatNumber((activity.distance || 0) / 1000, 2), unit: 'km', show: positive(activity.distance) },
+        duration: { id: 'duration', metricId: 'duration', label: GLOSSARY.duration.name, value: formatMinutes(activity.duration || 0), unit: null, show: positive(activity.duration) },
+        elevation: { id: 'elevation', metricId: 'elevation', label: GLOSSARY.elevation.name, value: activity.elevation_gain || 0, unit: 'm', show: positive(activity.elevation_gain) },
+        hrAvg: { id: 'hrAvg', metricId: 'hrAvg', label: GLOSSARY.hrAvg.name, value: activity.hr_avg, unit: UNITS.hr, accent: 'text-hr', show: positive(activity.hr_avg) },
         speedPace: speedMetric
             ? { id: isPace ? 'pace' : 'speed', metricId: isPace ? 'pace' : 'speed', label: speedMetric.label, value: speedMetric.value, unit: speedMetric.unit, accent: 'text-speed', show: true }
             : { id: 'speedPace', show: false },
-        tss: { id: 'tss', metricId: 'tss', label: 'Carga', value: Math.round(activity.tss || 0), unit: null, accent: 'text-load', show: positive(activity.tss) },
-        if: { id: 'if', metricId: 'if', label: 'IF', value: positive(pm.ifFactor) ? formatNumber(pm.ifFactor, 2) : pm.ifFactor, unit: null, accent: 'text-power', show: positive(pm.ifFactor) },
-        vi: { id: 'vi', metricId: 'vi', label: 'VI', value: formatNumber(pm.vi, 2), unit: null, accent: 'text-power', show: positive(pm.vi) },
-        work: { id: 'work', metricId: 'work', label: 'Trabajo', value: pm.workKj, unit: 'kJ', show: positive(pm.workKj) },
-        wattsAvg: { id: 'wattsAvg', metricId: 'wattsAvg', label: 'W Media', value: pm.avgWatts, unit: 'w', accent: 'text-power', show: positive(pm.avgWatts) },
-        np: { id: 'np', metricId: 'np', label: 'NP', value: pm.npWatts, unit: 'w', accent: 'text-power-strong', show: positive(pm.npWatts) },
-        ef: { id: 'ef', metricId: 'ef', label: 'EF', value: pm.efObj?.value, unit: pm.efObj?.unit, show: !!pm.efObj },
-        decoupling: { id: 'decoupling', metricId: 'decoupling', label: 'Drift', value: pm.decouplingObj?.value, unit: '%', accent: pm.decouplingObj?.color, show: !!pm.decouplingObj },
-        cadence: { id: 'cadence', metricId: 'cadence', label: 'Cadencia', value: pm.cadenceAvg, unit: cadenceUnit, show: positive(pm.cadenceAvg) },
+        tss: { id: 'tss', metricId: 'load', label: GLOSSARY.load.name, value: Math.round(activity.tss || 0), unit: null, accent: 'text-load', show: positive(activity.tss) },
+        if: { id: 'if', metricId: 'if', label: GLOSSARY.if.name, value: positive(pm.ifFactor) ? formatNumber(pm.ifFactor, 2) : pm.ifFactor, unit: null, accent: 'text-power', show: positive(pm.ifFactor) },
+        vi: { id: 'vi', metricId: 'vi', label: GLOSSARY.vi.name, value: formatNumber(pm.vi, 2), unit: null, accent: 'text-power', show: positive(pm.vi) },
+        work: { id: 'work', metricId: 'work', label: GLOSSARY.work.name, value: pm.workKj, unit: 'kJ', show: positive(pm.workKj) },
+        wattsAvg: { id: 'wattsAvg', metricId: 'wattsAvg', label: GLOSSARY.wattsAvg.name, value: pm.avgWatts, unit: 'w', accent: 'text-power', show: positive(pm.avgWatts) },
+        np: { id: 'np', metricId: 'np', label: GLOSSARY.np.name, value: pm.npWatts, unit: 'w', accent: 'text-power-strong', show: positive(pm.npWatts) },
+        ef: { id: 'ef', metricId: 'ef', label: GLOSSARY.ef.name, value: pm.efObj?.value, unit: pm.efObj?.unit, show: !!pm.efObj },
+        decoupling: { id: 'decoupling', metricId: 'decoupling', label: GLOSSARY.decoupling.name, value: pm.decouplingObj?.value, unit: '%', accent: pm.decouplingObj?.color, show: !!pm.decouplingObj },
+        cadence: { id: 'cadence', metricId: 'cadence', label: GLOSSARY.cadence.name, value: pm.cadenceAvg, unit: cadenceUnit, show: positive(pm.cadenceAvg) },
     };
 }
 

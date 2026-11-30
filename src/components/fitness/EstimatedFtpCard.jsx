@@ -9,6 +9,7 @@ import { chartTooltipStyle, Delta, Stat } from '../ui';
 import { StatsCard } from './StatsCard';
 import { chartFigureProps, summarizeCategories } from '../charts/chartA11y';
 import { axisProps } from '../charts/axisProps.js';
+import { GLOSSARY } from '../../utils/glossary';
 
 export const EstimatedFtpCard = ({
     ftp,
@@ -22,14 +23,14 @@ export const EstimatedFtpCard = ({
     return (
         <StatsCard
             id="ftp"
-            title="FTP estimado"
-            info="Umbral funcional de potencia proyectado (eFTP) a partir de tus mejores esfuerzos."
+            title={GLOSSARY.ftpEstimated.name}
+            info={GLOSSARY.ftpEstimated.description}
             badge={<span className="text-[11px] font-semibold text-ink-3 bg-fill-3 px-2 py-0.5 rounded-full">Modelo</span>}
         >
                 <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-6 md:gap-10 items-center">
                     <div className="flex flex-col gap-4">
                         <Stat
-                            label="eFTP"
+                            label={GLOSSARY.ftpEstimated.name}
                             size="lg"
                             value={ftp.eFTP}
                             unit="W"
@@ -38,7 +39,7 @@ export const EstimatedFtpCard = ({
                         />
                         {ftp.wPerKg && <Stat label="Relación" size="sm" mono value={ftp.wPerKg} unit="W/kg" />}
                     </div>
-                    <div className="h-[220px] w-full" {...chartFigureProps('Curva de potencia para el eFTP', summarizeCategories(curveChartData, 'name', 'actual', 'W'))}>
+                    <div className="h-[220px] w-full" {...chartFigureProps('Curva de potencia para el FTP estimado', summarizeCategories(curveChartData, 'name', 'actual', 'W'))}>
                         {curveChartData.length > 0 ? (
                             <ResponsiveContainer width="100%" height="100%">
                                 <AreaChart data={curveChartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>

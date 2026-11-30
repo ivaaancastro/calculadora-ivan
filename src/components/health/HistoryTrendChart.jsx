@@ -20,7 +20,7 @@ const TrendTooltip = ({ active, payload }) => {
             <p className="text-2xs font-bold uppercase tracking-[0.05em] text-ink-4 pb-1">{d.dateLabelFull || d.date}</p>
             <div className="flex justify-between gap-4 font-semibold tabular-nums"><span>Recuperación</span><span>{d.readinessScore}%</span></div>
             {d.sleep > 0 && <div className="flex justify-between gap-4 font-semibold tabular-nums"><span>Sueño</span><span>{d.sleep} h</span></div>}
-            {d.rhr > 0 && <div className="flex justify-between gap-4 font-semibold tabular-nums"><span>FC reposo</span><span>{d.rhr} lpm</span></div>}
+            {d.rhr > 0 && <div className="flex justify-between gap-4 font-semibold tabular-nums"><span>FC en reposo</span><span>{d.rhr} lpm</span></div>}
             {d.hrv > 0 && <div className="flex justify-between gap-4 font-semibold tabular-nums"><span>VFC</span><span>{d.hrv} ms</span></div>}
         </ChartTooltip>
     );

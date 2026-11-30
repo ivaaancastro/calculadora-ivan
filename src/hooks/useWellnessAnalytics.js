@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { formStateKey } from '../utils/formState';
+import { FORM_STATES, formStateKey } from '../utils/formState';
 
 /**
  * Función pura que calcula las métricas analíticas de bienestar.
@@ -101,7 +101,7 @@ function calculateWellnessAnalytics(wellnessData, pmcToday, dailyTSS, error) {
     } else if (latestDailyHrv > normalHrvRange[1]) {
       scoreHRV  = 35;
       hrvStatus = { label: 'Hiper-Recuperado', color: 'text-amber-500', id: 'unbalanced' };
-      insights.push({ type: 'warning', label: 'Fatiga Parasimpática', desc: 'VFC inusualmente alta. Puede denotar una respuesta protectora ante el sobreentrenamiento.' });
+      insights.push({ type: 'warning', label: 'VFC muy alta', desc: 'VFC inusualmente alta. Puede denotar una respuesta protectora ante el sobreentrenamiento.' });
     } else {
       const dropRatio = Math.max(0, latestDailyHrv / normalHrvRange[0]);
       scoreHRV  = Math.round(45 * dropRatio);
@@ -133,10 +133,10 @@ function calculateWellnessAnalytics(wellnessData, pmcToday, dailyTSS, error) {
       scoreRHR = 20;
     } else if (diff <= 8) {
       scoreRHR = 10;
-      insights.push({ type: 'warning', label: 'Pulsaciones Elevadas', desc: `Tu FC Mínima está ${diff} lpm por encima de la media. Tu cuerpo está combatiendo estrés o fatiga metabólica.` });
+      insights.push({ type: 'warning', label: 'Pulsaciones Elevadas', desc: `Tu FC en reposo está ${diff} lpm por encima de la media. Tu cuerpo está combatiendo estrés o fatiga metabólica.` });
     } else {
       scoreRHR = 0;
-      insights.push({ type: 'danger', label: 'Alerta Cardiovascular', desc: `RHR significativamente elevado (+${diff} lpm). Riesgo inminente de sobreentrenamiento o enfermedad.` });
+      insights.push({ type: 'danger', label: 'Alerta Cardiovascular', desc: `FC en reposo significativamente elevada (+${diff} lpm). Riesgo inminente de sobreentrenamiento o enfermedad.` });
     }
   } else {
     scoreRHR = 10;
@@ -150,14 +150,14 @@ function calculateWellnessAnalytics(wellnessData, pmcToday, dailyTSS, error) {
   // Alertas de forma: mismos estados que en el resto de la app (formState).
   const form = pmcToday ? formStateKey(pmcToday) : 'insufficient';
   if (form === 'critical') {
-    insights.push({ type: 'danger', label: 'Carga Extrema (TSB)', desc: 'Acumulación de fatiga crónica altísima. Riesgo de estancamiento asegurado sin descanso.' });
+    insights.push({ type: 'danger', label: FORM_STATES.critical.label, desc: 'Fatiga reciente altísima. Riesgo de estancamiento asegurado sin descanso.' });
   } else if (form === 'transition') {
-    insights.push({ type: 'warning', label: 'Desentrenamiento', desc: 'Riesgo de perder estado de forma general. TSB indicando infra-carga.' });
+    insights.push({ type: 'warning', label: FORM_STATES.transition.label, desc: `${FORM_STATES.transition.lead}.` });
   }
 
   // ── Esfuerzo / Strain ────────────────────────────────────────────────
   let effortScore = 0;
-  let effortLabel = 'Recuperación';
+  let effortLabel = 'Sin esfuerzo';
   let effortColor = 'text-blue-500';
 
   if (activeTSS > 0) {
@@ -168,7 +168,7 @@ function calculateWellnessAnalytics(wellnessData, pmcToday, dailyTSS, error) {
     else                       { effortLabel = 'Ligero';   effortColor = 'text-emerald-500'; }
   } else {
     effortColor = 'text-slate-400';
-    effortLabel = 'Día Base';
+    effortLabel = 'Sin esfuerzo';
   }
 
   // Sintetizar estrés si no está disponible desde datos reales

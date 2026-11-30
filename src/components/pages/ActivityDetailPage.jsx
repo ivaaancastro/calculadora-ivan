@@ -94,7 +94,7 @@ export const ActivityDetailPage = ({ activity, settings, fetchStreams, onBack, o
 
             <div className="flex-1 min-h-0 overflow-hidden relative flex flex-col w-full">
                 {loadingStreams ? (
-                    <div data-detail="loading" role="status" aria-label="Procesando telemetría" className="absolute inset-0 z-20 bg-surface-9 overflow-hidden">
+                    <div data-detail="loading" role="status" aria-label="Procesando los datos de la actividad" className="absolute inset-0 z-20 bg-surface-9 overflow-hidden">
                         <div className="max-w-content mx-auto px-4 md:px-6 py-6 md:py-8 space-y-6">
                             <div className="space-y-4">
                                 <Skeleton className="h-3 w-40" />
@@ -103,7 +103,7 @@ export const ActivityDetailPage = ({ activity, settings, fetchStreams, onBack, o
                             </div>
                             <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-8">
                                 <Skeleton className="h-[200px] sm:h-[260px] lg:h-[440px] lg:order-2" />
-                                <ChartSkeleton className="h-48" label="Procesando telemetría" />
+                                <ChartSkeleton className="h-48" label="Procesando los datos de la actividad" />
                             </div>
                         </div>
                     </div>

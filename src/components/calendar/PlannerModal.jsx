@@ -164,7 +164,7 @@ export const PlannerModal = ({
                                         // Sport-specific zone labels
                                         const sportKey = newPlan.type === 'Ride' ? 'bike' : newPlan.type === 'Swim' ? 'swim' : 'run';
                                         const sportZones = settings?.[sportKey]?.zones || settings?.run?.zones || [];
-                                        const zoneLabels = ['Rec', 'Base', 'Tempo', 'Umbr', 'VO2', 'AnC', 'Neu'];
+                                        const zoneLabels = ['Rec', 'Base', 'Tempo', 'Umbr', 'VO₂', 'AnC', 'Neu'];
                                         const currentZoneMode = block.zoneMode || 'hr';
                                         const zones = isStr
                                             ? [{ v: 'Z1', l: 'Ligero' }, { v: 'Z2', l: 'Mod.' }, { v: 'Z3', l: 'Duro' }, { v: 'Z4', l: 'Máx.' }]
@@ -182,11 +182,11 @@ export const PlannerModal = ({
                                                 : [
                                                     ...(sportZones || []).map((z, i) => ({
                                                         v: `Z${i + 1}`,
-                                                        l: `Z${i + 1} ${zoneLabels[i] || ''} ${z.min}-${z.max}bpm`,
+                                                        l: `Z${i + 1} ${zoneLabels[i] || ''} ${z.min}-${z.max} lpm`,
                                                     })),
                                                     ...(sportZones.length >= 2 ? [
-                                                        { v: 'R12', l: `Rampa Z1→Z2` },
-                                                        { v: 'R23', l: `Rampa Z2→Z3` },
+                                                        { v: 'R12', l: `Progresivo Z1→Z2` },
+                                                        { v: 'R23', l: `Progresivo Z2→Z3` },
                                                     ] : []),
                                                 ];
                                         // Helper: toggle zone mode & auto-set target type

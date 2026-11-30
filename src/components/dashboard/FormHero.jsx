@@ -1,6 +1,7 @@
 import React from 'react';
 import { useCountUp } from '../../hooks/useCountUp';
 import { Delta, Hero } from '../ui';
+import { titled } from '../../utils/glossary';
 
 /**
  * Héroe del Dashboard (spec Capa 6, RF-D2): lo primero que se ve es Fitness (CTL), con su
@@ -19,11 +20,11 @@ export const FormHero = ({ summary, ctl, loadTrend, className }) => {
             data-dash="hero"
             data-hero="form"
             className={className}
-            eyebrow="Estado de forma"
+            eyebrow="Tu estado hoy"
             chip={{ label: summary.label, tone: summary.tone }}
             line={summary.sentence}
             sub={summary.advice}
-            label="Fitness (CTL)"
+            label={titled('ctl')}
             metric="ctl"
             value={hasData ? Math.round(shown) : null}
             delta={hasData && <Delta value={loadTrend} flat={2} digits={1} unit="%" label="en 28 días" />}

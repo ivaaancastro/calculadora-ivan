@@ -276,7 +276,7 @@ export function useStravaSync({ activities, plannedWorkouts, deletePlannedWorkou
       if (toSync.length > 0) {
         setDeepSyncState(true, { current: 1, total: toSync.length });
         for (let i = 0; i < toSync.length; i++) {
-          setUploadState(true, `Telemetría: ${i + 1} de ${toSync.length}...`);
+          setUploadState(true, `Descargando datos: ${i + 1} de ${toSync.length}...`);
           setDeepSyncState(true, { current: i + 1, total: toSync.length });
           await fetchActivityStreams(toSync[i].id, toSync[i].strava_id);
           await new Promise(r => setTimeout(r, 100));
@@ -317,11 +317,11 @@ export function useStravaSync({ activities, plannedWorkouts, deletePlannedWorkou
       .not('strava_id', 'is', null)
       .is('streams_data', null);
 
-    if (error) { toast.error('Error consultando pendientes de telemetría'); return; }
+    if (error) { toast.error('Error al consultar los datos pendientes'); return; }
 
     const toSync = withoutStreams || [];
     if (toSync.length === 0) {
-      toast.success('¡Todo perfecto! Todas tus actividades ya tienen telemetría completa.');
+      toast.success('¡Todo perfecto! Todas tus actividades ya tienen sus datos completos.');
       return;
     }
 
@@ -345,7 +345,7 @@ export function useStravaSync({ activities, plannedWorkouts, deletePlannedWorkou
       if (hitRateLimit) {
         toast.info('Sincronización pausada por límite de peticiones de Strava (100 req/15 min). Puedes continuar más tarde.');
       } else {
-        toast.success('¡Sincronización profunda completada! Telemetría y mapas 100% exactos.');
+        toast.success('Datos y mapas completados.');
       }
     } catch (err) {
       console.error('Error en deep sync:', err);

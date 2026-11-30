@@ -116,7 +116,7 @@ export const FitnessStatsPage = ({
     const goProfile = <Button variant="secondary" onClick={() => navigate('/profile')}>Configurar umbrales</Button>;
     const canDeepSync = handleDeepSync && telemetryStats && telemetryStats.withStreams < telemetryStats.total;
     const powerAction = canDeepSync
-        ? <Button variant="secondary" onClick={handleDeepSync} disabled={isDeepSyncing}>{isDeepSyncing ? 'Descargando telemetría…' : 'Completar telemetría'}</Button>
+        ? <Button variant="secondary" onClick={handleDeepSync} disabled={isDeepSyncing}>{isDeepSyncing ? 'Descargando datos…' : 'Completar datos'}</Button>
         : goProfile;
 
     const hasProfile = ppChartData.some((p) => Number(p['Usuario']) > 0);
@@ -197,7 +197,7 @@ export const FitnessStatsPage = ({
                         id="power-profile"
                         icon={Zap}
                         title="Sin perfil de potencia ni FTP estimado"
-                        description="Hacen falta salidas en bici con potenciómetro y telemetría completa para calcularlos."
+                        description="Hacen falta salidas en bici con potenciómetro y datos segundo a segundo para calcularlos."
                         action={powerAction}
                     />
                 )}

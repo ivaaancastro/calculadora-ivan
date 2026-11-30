@@ -98,7 +98,7 @@ export const HealthPage = ({ activities, settings, currentMetrics }) => {
         }
         return {
             color: 'text-rose-500',
-            label: 'Fatiga Alta',
+            label: 'Baja',
             msg: 'El sistema nervioso autónomo refleja sobrecarga. Prioriza el descanso profundo o una sesión de descarga.',
             badge: 'bg-rose-50 text-hr-ink dark:bg-rose-950/40 border border-rose-200/50 dark:border-rose-800/40'
         };
@@ -107,11 +107,11 @@ export const HealthPage = ({ activities, settings, currentMetrics }) => {
     // Información de Esfuerzo (Strain)
     const strainInfo = useMemo(() => {
         if (!wellnessMetrics || wellnessMetrics.effort?.score === undefined || wellnessMetrics.effort?.score === '--') {
-            return { color: 'text-slate-400', label: 'Sin Carga', val: '--' };
+            return { color: 'text-slate-400', label: 'Sin datos', val: '--' };
         }
         const score = wellnessMetrics.effort.score;
         let c = 'text-slate-400';
-        let l = 'Muy Ligero';
+        let l = 'Sin esfuerzo';
         if (score >= 9) { c = 'text-rose-500'; l = 'Extremo'; }
         else if (score >= 7) { c = 'text-orange-500'; l = 'Muy Duro'; }
         else if (score >= 5) { c = 'text-amber-500'; l = 'Duro'; }
