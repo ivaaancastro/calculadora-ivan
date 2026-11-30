@@ -172,7 +172,7 @@ export const useActivityMetrics = (activity, streams, settings) => {
                     if (countTotal > 300) {
                         const efTotal = (workTotal / countTotal) / (hrTotal / countTotal);
                         const efVal = isPowerBased ? efTotal : (efTotal * 60);
-                        efObj = { value: formatNumber(efVal, 2), unit: isPowerBased ? 'w/bpm' : 'm/bpm' };
+                        efObj = { value: formatNumber(efVal, 2), unit: isPowerBased ? 'W/lpm' : 'm/lpm' };
 
                         if (count1 > 150 && count2 > 150) {
                             const ef1 = (work1 / count1) / (hr1 / count1);
@@ -372,7 +372,7 @@ export const useActivityMetrics = (activity, streams, settings) => {
 
         const tss = activity.tss || 0;
         if (tss > 100) {
-            nextStep = "Tras una carga de más de 100, mañana es obligatorio un rodaje muy suave (Z1) o descanso total para no entrar en fatiga crónica.";
+            nextStep = "Tras una carga de más de 100, mañana es obligatorio un rodaje muy suave (Z1) o descanso total para no acumular demasiada fatiga.";
         } else if (tss > 50) {
             nextStep = "Carga moderada. Mañana puedes realizar un entrenamiento similar o de intensidad baja para seguir sumando.";
         } else {

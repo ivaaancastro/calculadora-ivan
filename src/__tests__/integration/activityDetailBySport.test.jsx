@@ -30,22 +30,22 @@ describe('detalle por deporte (integración)', () => {
         renderAct({ type: 'Ciclismo' });
         for (const t of ['Análisis', 'Mapa', 'Intervalos']) expect(hasTab(t)).toBe(true);
         expect(hasTab('Detalle')).toBe(false);
-        expect(screen.getAllByText('Kcal totales').length).toBeGreaterThan(0);
-        expect(screen.getAllByText('Vel. Media').length).toBeGreaterThan(0);
-        expect(screen.queryAllByText('Ritmo Medio')).toHaveLength(0);
+        expect(screen.getAllByText('Calorías').length).toBeGreaterThan(0);
+        expect(screen.getAllByText('Velocidad media').length).toBeGreaterThan(0);
+        expect(screen.queryAllByText('Ritmo medio')).toHaveLength(0);
     });
 
     it('carrera: ritmo y sin EF/IF', () => {
         renderAct({ type: 'Carrera' });
-        expect(screen.getAllByText('Ritmo Medio').length).toBeGreaterThan(0);
+        expect(screen.getAllByText('Ritmo medio').length).toBeGreaterThan(0);
         expect(screen.queryAllByText('EF')).toHaveLength(0);
         expect(screen.queryAllByText('IF')).toHaveLength(0);
     });
 
     it('senderismo (Hike de Strava): ritmo y sin velocidad', () => {
         renderAct({ type: 'Hike' });
-        expect(screen.getAllByText('Ritmo Medio').length).toBeGreaterThan(0);
-        expect(screen.queryAllByText('Vel. Media')).toHaveLength(0);
+        expect(screen.getAllByText('Ritmo medio').length).toBeGreaterThan(0);
+        expect(screen.queryAllByText('Velocidad media')).toHaveLength(0);
     });
 
     it('fuerza: sin Mapa ni Intervalos, sin mapa y sin distancia', () => {
@@ -55,7 +55,7 @@ describe('detalle por deporte (integración)', () => {
         expect(hasTab('Análisis')).toBe(true);
         expect(screen.queryAllByTestId('map')).toHaveLength(0);
         expect(screen.queryAllByText('Distancia')).toHaveLength(0);
-        expect(screen.getAllByText('Kcal totales').length).toBeGreaterThan(0);
+        expect(screen.getAllByText('Calorías').length).toBeGreaterThan(0);
     });
 
     it('genérico (natación): sin Intervalos y sin bloques de potencia; sin GPS no hay Mapa', () => {
@@ -67,6 +67,6 @@ describe('detalle por deporte (integración)', () => {
 
     it('sin calorías no se muestra Kcal', () => {
         renderAct({ type: 'Carrera', calories: 0 });
-        expect(screen.queryAllByText('Kcal totales')).toHaveLength(0);
+        expect(screen.queryAllByText('Calorías')).toHaveLength(0);
     });
 });

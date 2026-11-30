@@ -9,6 +9,7 @@ import { summarizeSeries, chartFigureProps } from '../charts/chartA11y';
 import { projectionLabelText } from '../../utils/pmcPoints';
 import { toLocalDate, todayKey } from '../../utils/dates';
 import { axisProps, AXIS_FONT_SIZE } from '../charts/axisProps.js';
+import { GLOSSARY, titled } from '../../utils/glossary';
 
 /**
  * Etiquetas de «HOY» y «PROYECCIÓN» (BUG-10): cada una a un lado de la línea de hoy, así no se
@@ -30,9 +31,9 @@ const ProjectionLabel = ({ viewBox, fill }) => {
 const TSB_OPTIMAL = [5, 25];
 
 const SERIES = [
-  { key: 'ctl', label: 'Fitness', dot: 'bg-metric-ctl', ink: 'text-metric-ctl-ink' },
-  { key: 'atl', label: 'Fatiga', dot: 'bg-metric-atl', ink: 'text-metric-atl-ink' },
-  { key: 'tsb', label: 'Forma', dot: 'bg-metric-tsb', ink: 'text-metric-tsb-ink', signed: true },
+  { key: 'ctl', label: GLOSSARY.ctl.name, dot: 'bg-metric-ctl', ink: 'text-metric-ctl-ink' },
+  { key: 'atl', label: GLOSSARY.atl.name, dot: 'bg-metric-atl', ink: 'text-metric-atl-ink' },
+  { key: 'tsb', label: GLOSSARY.tsb.name, dot: 'bg-metric-tsb', ink: 'text-metric-tsb-ink', signed: true },
 ];
 
 const fmtPoint = (v, signed) => {
@@ -127,7 +128,7 @@ export const EvolutionChart = ({ data, loading = false }) => {
         onPointerEnter={() => { inside.current = true; }}
         {...chartFigureProps(
           'Evolución de forma: fitness, fatiga y forma',
-          summarizeSeries(data, [{ key: 'ctl', label: 'Fitness (CTL)' }, { key: 'atl', label: 'Fatiga (ATL)' }, { key: 'tsb', label: 'Forma (TSB)' }]),
+          summarizeSeries(data, [{ key: 'ctl', label: titled('ctl') }, { key: 'atl', label: titled('atl') }, { key: 'tsb', label: titled('tsb') }]),
         )}
       >
         <ResponsiveContainer width="100%" height="100%">

@@ -39,18 +39,18 @@ describe('buildCoachInsights', () => {
     });
 });
 
-describe('AnalysisSidebar · Coach Insights', () => {
+describe('AnalysisSidebar · Comentarios del entrenador', () => {
     const base = { showMap: false, activity: {}, streams: null, themeColor: '#000', activePayload: null };
     const te = { primaryBenefit: 'Mantenimiento', benefitColor: 'text-slate-500', aerobic: 1, anaerobic: 0, aerobicLabel: 'a', anaerobicLabel: 'b', description: 'd', peakEpoc: 0 };
 
     it('no pinta la tarjeta sin frases', () => {
         render(<AnalysisSidebar {...base} trainingEffect={te} fitnessAnalysis={{ insights: [] }} />);
-        expect(screen.queryByText('Coach Insights')).toBeNull();
+        expect(screen.queryByText('Comentarios del entrenador')).toBeNull();
     });
 
     it('pinta la tarjeta con frases', () => {
         render(<AnalysisSidebar {...base} trainingEffect={te} fitnessAnalysis={{ insights: ['Hola coach'] }} />);
-        expect(screen.getByText('Coach Insights')).toBeTruthy();
+        expect(screen.getByText('Comentarios del entrenador')).toBeTruthy();
         expect(screen.getByText('Hola coach')).toBeTruthy();
     });
 });

@@ -3,7 +3,7 @@ import { Bike, Footprints, Mountain, Dumbbell, Activity as ActivityIcon, ArrowUp
 import { InfoPopover } from '../../ui';
 import { detectSportType, pickHeroMetrics } from '../../../utils/activityMetricsBySport';
 import { activityTypeLabel } from '../../../utils/sport';
-import { getActivityMetricDescription } from '../../../utils/activityMetricDescriptions';
+import { GLOSSARY } from '../../../utils/glossary';
 
 const SPORT_META = {
     bike: { label: 'Ciclismo', icon: Bike },
@@ -15,10 +15,10 @@ const SPORT_META = {
 
 /** Cada cifra es su propio disparador: al pulsarla se explica qué es. */
 const MetricInfo = ({ metric, children }) => {
-    const text = getActivityMetricDescription(metric.metricId);
+    const text = GLOSSARY[metric.metricId];
     return (
         <InfoPopover
-            title={text?.label ?? metric.label}
+            title={text?.name ?? metric.label}
             content={text?.description}
             label={`${metric.label}: ${[metric.value, metric.unit].filter(Boolean).join(' ')}. Más información`}
         >
@@ -33,7 +33,7 @@ const MetricLedger = ({ metrics, name }) => (
         {metrics.map((m) => (
             <MetricInfo key={m.id} metric={m}>
                 <div data-detail="ledger-row" className="flex items-baseline justify-between gap-3 py-2.5 border-b border-hairline min-w-0">
-                    <span className="text-[12px] font-medium text-ink-3 truncate">{m.label}</span>
+                    <span className="min-w-0 text-[12px] leading-tight font-medium text-ink-3">{m.label}</span>
                     <span className="flex items-baseline gap-1 shrink-0">
                         <span className={`text-sm font-semibold tabular-nums ${m.accent || 'text-ink'}`}>{m.value}</span>
                         {m.unit && <span className="text-2xs font-medium text-ink-4">{m.unit}</span>}
@@ -85,8 +85,8 @@ export const DetailHero = memo(function DetailHero({ activity, dateStr, metrics,
                     <div data-detail="figures" style={{ gridTemplateColumns: `repeat(${hero.length}, minmax(0, 1fr))` }} className="grid [&>*+*]:border-l [&>*+*]:border-line">
                         {hero.map((m) => (
                             <MetricInfo key={m.id} metric={m}>
-                                <div data-detail="figure" className="min-w-0 px-3 first:pl-0 last:pr-0 sm:px-5 lg:px-4 motion-safe:animate-rise motion-safe:[animation-delay:0.12s]">
-                                    <div className="text-2xs font-semibold uppercase tracking-[0.08em] text-ink-4 truncate">{m.label}</div>
+                                <div data-detail="figure" className="min-w-0 h-full flex flex-col justify-between px-3 first:pl-0 last:pr-0 sm:px-5 lg:px-4 motion-safe:animate-rise motion-safe:[animation-delay:0.12s]">
+                                    <div className="text-2xs font-semibold uppercase tracking-[0.08em] leading-tight text-ink-4">{m.label}</div>
                                     <div className="mt-1.5 flex items-baseline gap-1 min-w-0">
                                         <span className={`text-[28px] sm:text-[40px] lg:text-[44px] leading-none font-semibold tracking-[-0.04em] tabular-nums truncate ${m.accent || 'text-ink'}`}>{m.value}</span>
                                         {m.unit && <span className="text-[12px] font-medium text-ink-4 shrink-0">{m.unit}</span>}

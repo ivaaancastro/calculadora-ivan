@@ -46,7 +46,7 @@ function PeakChips({ peaks, isPaceBased, segment }) {
     const zoom = useZoomStore();
     const active = useCursor(indexOf);
     const items = [
-        peaks.hr && { id: 'hr', pt: peaks.hr, label: 'Pico FC', value: `${peaks.hr.hr} bpm` },
+        peaks.hr && { id: 'hr', pt: peaks.hr, label: 'Pico FC', value: `${peaks.hr.hr} lpm` },
         peaks.watts && { id: 'power', pt: peaks.watts, label: 'Pico W', value: `${peaks.watts.watts} W` },
         peaks.speed && { id: 'speed', pt: peaks.speed, label: isPaceBased ? 'Mejor ritmo' : 'Vel. máx.', value: isPaceBased ? `${formatPace(peaks.speed.pace)} /km` : `${formatNumber(peaks.speed.speed, 1)} km/h` },
         peaks.alt && { id: 'alt', pt: peaks.alt, label: 'Cima', value: `${peaks.alt.alt} m` },
@@ -85,7 +85,7 @@ export const TelemetryPanel = memo(function TelemetryPanel({ peaks, isPaceBased,
     return (
         <div data-detail="telemetry" className="px-4 md:px-6 pt-4 md:pt-5 pb-3 space-y-3 border-b border-hairline">
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-                <h3 className="text-sm font-semibold text-ink">Telemetría</h3>
+                <h3 className="text-sm font-semibold text-ink">Segundo a segundo</h3>
                 {onAxisChange && (
                     <Segmented
                         label="Eje horizontal"

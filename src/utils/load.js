@@ -61,7 +61,7 @@ export const acwr = (dailyLoads) => {
 /** Única escala del ACWR: óptimo 0,8–1,3; vigilar hasta 1,5; riesgo por encima. */
 export const acwrZone = (value) => {
     if (!(value > 0)) return { key: 'none', label: 'Sin datos', tone: 'neutral' };
-    if (value < 0.8) return { key: 'low', label: 'Carga baja', tone: 'neutral' };
+    if (value < 0.8) return { key: 'low', label: 'Por debajo de tu base', tone: 'neutral' };
     if (value <= 1.3) return { key: 'optimal', label: 'Zona óptima', tone: 'peak' };
     if (value <= 1.5) return { key: 'watch', label: 'Vigilar', tone: 'overload' };
     return { key: 'risk', label: 'Riesgo', tone: 'critical' };

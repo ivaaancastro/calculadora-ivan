@@ -27,7 +27,7 @@ export const SecuritySection = ({ newPassword, setNewPassword, isUpdatingPwd, ha
             <SettingsRow
                 icon={Database}
                 stack
-                title="Deep Sync (datos crudos)"
+                title="Completar datos"
                 hint={`${pureActs.length} de ${stravaActs.length} actividades descargadas${stravaActs.length > 0 ? ` (${syncPct} %)` : ''}`}
             >
                 {syncPct === 100 ? (

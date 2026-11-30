@@ -11,7 +11,7 @@ export const ZonesCard = memo(function ZonesCard({ zoneType, zoneOptions = [], o
     const ct = useChartTheme();
     if (!data?.some((z) => z.pct > 0)) return null;
     const colors = zoneType === 'hr' ? ct.zones.hr : ct.zones.all;
-    const unit = zoneType === 'hr' ? ' bpm' : zoneType === 'pace' ? ' /km' : '';
+    const unit = zoneType === 'hr' ? ' lpm' : zoneType === 'pace' ? ' /km' : '';
     return (
         <Card as="section" data-detail="zones" variant="detail" className="p-card md:p-card-lg space-y-4">
             <div className="flex items-center justify-between gap-3">

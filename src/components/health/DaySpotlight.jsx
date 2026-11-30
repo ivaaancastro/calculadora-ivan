@@ -30,7 +30,7 @@ export const DaySpotlight = ({ currentSelectedDay: d }) => {
             <div className="grid grid-cols-3 gap-4 pt-4">
                 <Figure label="Sueño" value={d.sleep || null} unit="h" sub={`Score: ${d.sleepScore ? `${d.sleepScore}%` : '--'}`} />
                 <Figure label="VFC" value={d.hrv || null} unit="ms" sub={`Media 7d: ${d.hrv7dAvg || '--'}`} />
-                <Figure label="FC reposo" value={d.rhr || null} unit="lpm" sub={`Media 7d: ${d.rhr7dAvg || '--'}`} />
+                <Figure label="FC en reposo" value={d.rhr || null} unit="lpm" sub={`Media 7d: ${d.rhr7dAvg || '--'}`} />
             </div>
         </Card>
     );

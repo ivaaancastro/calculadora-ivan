@@ -9,8 +9,8 @@ const pro = {
     ifFactor: 0.8, workKj: 250, avgWatts: 200, npWatts: 220, vi: 1.05,
     efObj: { value: '1.25', unit: 'w/bpm' }, decouplingObj: { value: '3.5', color: 'text-ok' }, cadenceAvg: 85,
 };
-const pace = { value: '5:00', unit: '/km', label: 'Ritmo Medio' };
-const speed = { value: '30.0', unit: 'km/h', label: 'Vel. Media' };
+const pace = { value: '5:00', unit: '/km', label: 'Ritmo medio' };
+const speed = { value: '30.0', unit: 'km/h', label: 'Velocidad media' };
 const ids = (sport, a = act, p = pro, sm = speed) => getMetricsForSport(sport, a, p, sm).map((m) => m.id);
 
 describe('detectSportType', () => {
@@ -29,12 +29,12 @@ describe('resumen por deporte', () => {
     it('bici: bloque completo de potencia', () => {
         expect(ids('bike')).toEqual(['kcal', 'tss', 'wattsAvg', 'np', 'if', 'vi', 'work', 'hrAvg', 'speed', 'cadence', 'distance', 'duration', 'elevation', 'ef', 'decoupling']);
     });
-    it('carrera: sin EF ni potencia, con Drift y ritmo', () => {
+    it('carrera: sin EF ni potencia, con Desacople y ritmo', () => {
         const r = ids('run', act, pro, pace);
         expect(r).toEqual(['kcal', 'hrAvg', 'pace', 'cadence', 'distance', 'duration', 'elevation', 'tss', 'decoupling']);
         expect(r).not.toContain('ef');
     });
-    it('senderismo: ritmo, sin cadencia ni Drift', () => {
+    it('senderismo: ritmo, sin cadencia ni Desacople', () => {
         expect(ids('hike', act, pro, pace)).toEqual(['kcal', 'hrAvg', 'pace', 'distance', 'duration', 'elevation', 'tss']);
     });
     it('fuerza: kcal, tiempo, FC y carga; sin series', () => {
@@ -100,7 +100,7 @@ describe('pickHeroMetrics', () => {
     it('tolera lista vacía', () => {
         expect(_pick('generic', undefined)).toEqual({ hero: [], rest: [], more: [] });
     });
-    it('bici con potencia: potencia, NP y carga a la vista; IF, VI, trabajo, EF y Drift plegados', () => {
+    it('bici con potencia: potencia, NP y carga a la vista; IF, VI, trabajo, EF y Desacople plegados', () => {
         const r = _pick('bike', getMetricsForSport('bike', act, pro, speed));
         expect(r.rest.map((m) => m.id)).toEqual(['kcal', 'tss', 'wattsAvg', 'np', 'hrAvg', 'cadence', 'elevation']);
         expect(r.more.map((m) => m.id)).toEqual(['if', 'vi', 'work', 'ef', 'decoupling']);

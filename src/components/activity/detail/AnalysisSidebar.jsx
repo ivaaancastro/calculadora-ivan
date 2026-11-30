@@ -1,5 +1,6 @@
 import React, { memo } from 'react';
 import { Card } from '../../ui';
+import { GLOSSARY } from '../../../utils/glossary';
 
 /** ¿La frase del Coach repite el impacto del chip? Entonces no se pinta (RF-D1). */
 const repeatsImpact = (insight, te) => !!te?.primaryBenefit && insight.toLowerCase().includes(te.primaryBenefit.toLowerCase());
@@ -18,7 +19,7 @@ const Meter = ({ label, value, sub, fill }) => (
 );
 
 /**
- * Impacto del entrenamiento y Coach (RF-D1): una tarjeta con dos columnas separadas por un filete. El chip de
+ * Beneficio de la sesión y comentarios (RF-D1): una tarjeta con dos columnas separadas por un filete. El chip de
  * impacto es el único sitio donde se nombra el beneficio; el Coach no lo repite.
  */
 export const AnalysisSidebar = memo(function AnalysisSidebar({ trainingEffect, fitnessAnalysis }) {
@@ -29,7 +30,7 @@ export const AnalysisSidebar = memo(function AnalysisSidebar({ trainingEffect, f
             <div data-detail="impact" className="p-card md:p-card-lg space-y-5 min-w-0">
                 <div className="flex items-start justify-between gap-3">
                     <div className="space-y-1 min-w-0">
-                        <h3 className="text-sm font-semibold text-ink">Impacto del entrenamiento</h3>
+                        <h3 className="text-sm font-semibold text-ink">{GLOSSARY.impact.name}</h3>
                         <p className="text-[12px] text-ink-4">
                             Efecto aeróbico y anaeróbico
                             {trainingEffect.peakEpoc > 0 && <span className="font-mono tabular-nums"> · EPOC {trainingEffect.peakEpoc} ml</span>}
@@ -48,7 +49,7 @@ export const AnalysisSidebar = memo(function AnalysisSidebar({ trainingEffect, f
 
             {insights.length > 0 && (
                 <div data-detail="insights" className="p-card md:p-card-lg min-w-0 border-t md:border-t-0 md:border-l border-hairline">
-                    <h3 className="text-sm font-semibold text-ink mb-4">Coach Insights</h3>
+                    <h3 className="text-sm font-semibold text-ink mb-4">Comentarios del entrenador</h3>
                     <ol className="space-y-3">
                         {insights.map((insight, idx) => (
                             <li key={idx} className="flex gap-3">

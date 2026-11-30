@@ -54,7 +54,7 @@ test('CTL, ATL y TSB cuadran entre sí y entre pantallas', async ({ page }) => {
     expect(tsb, label).toBe(ctl - atl);
   }
 
-  await nav('Dashboard');
+  await nav('Inicio');
   await expect.poll(dashboard).toEqual(first);
 
   // Perfil calibra sobre ese mismo CTL; Salud, en zona productiva, no avisa de la forma.
@@ -62,7 +62,7 @@ test('CTL, ATL y TSB cuadran entre sí y entre pantallas', async ({ page }) => {
   await expect(page.getByLabel('Calibrar Fitness (CTL)')).toHaveValue(String(first.ctl));
   await gotoReady(page, '/health');
   await expect(page.locator('[data-health="biomarkers"]').filter({ visible: true }).first()).toBeVisible();
-  await expect(page.locator('[data-health="insight"]').filter({ hasText: /Desentrenamiento|TSB/ })).toHaveCount(0);
+  await expect(page.locator('[data-health="insight"]').filter({ hasText: /Transición|TSB/ })).toHaveCount(0);
 });
 
 // Con un ajuste manual de +40 en el CTL, la forma de hoy pasa a «Transición»: Dashboard, Perfil y
@@ -84,5 +84,5 @@ test('Salud y Perfil usan el mismo CTL y TSB que el Dashboard', async ({ page })
   await gotoReady(page, '/profile');
   await expect(page.getByLabel('Calibrar Fitness (CTL)')).toHaveValue(String(ctl));
   await gotoReady(page, '/health');
-  await expect(page.locator('[data-health="insight"]').filter({ hasText: 'Desentrenamiento', visible: true }).first()).toBeVisible();
+  await expect(page.locator('[data-health="insight"]').filter({ hasText: 'Transición', visible: true }).first()).toBeVisible();
 });

@@ -7,7 +7,7 @@ const TABS = [
   { link: 'Calendario', path: '/calendar' },
   { link: 'Actividades', path: '/history' },
   { link: 'Salud', path: '/health' },
-  { link: 'Dashboard', path: '/' },
+  { link: 'Inicio', path: '/' },
 ];
 
 test.describe('Dashboard (autenticado)', () => {

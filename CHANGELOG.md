@@ -7,6 +7,12 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Changed — Lenguaje y no repetir (B6, PR 2, `feat/b6-glosario`)
+- `feat(lenguaje):` un glosario único (`utils/glossary.js`) da nombre, explicación y unidad a cada métrica.
+- `feat(lenguaje):` las pestañas son «Inicio» y «Rendimiento»; «Forma» queda para la marca y el TSB, y CTL, ATL y TSB se presentan con nombre y sigla.
+- `feat(lenguaje):` textos en español claro («Comentarios del entrenador», «Calorías», «Completar datos»), pulso en `lpm`, cadencia de carrera en `ppm` y nombres de zonas unificados.
+- `fix(detalle):` las etiquetas largas de la cabecera ya no se cortan en móvil.
+
 ### Changed — CI por debajo de 4 minutos (`ci/e2e-mas-rapido`)
 Spec, plan y tareas en `docs/branches/ci/e2e-mas-rapido/`.
 - `ci(e2e):` el E2E corre contra la build de producción y se reparte en 2 shards; el job `e2e` resume el resultado. Mismas pruebas.

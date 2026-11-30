@@ -9,8 +9,8 @@ export const LTHR_ZONE_PCT = [
     { pMin: 0.81, pMax: 0.89 }, // Z2 — Aeróbico
     { pMin: 0.90, pMax: 0.93 }, // Z3 — Tempo
     { pMin: 0.94, pMax: 0.99 }, // Z4 — Subumbral
-    { pMin: 1.00, pMax: 1.02 }, // Z5 — Superumbral
-    { pMin: 1.03, pMax: 1.06 }, // Z6 — Capacidad aeróbica
+    { pMin: 1.00, pMax: 1.02 }, // Z5 — Supraumbral
+    { pMin: 1.03, pMax: 1.06 }, // Z6 — VO₂max
     { pMin: 1.06, pMax: 1.15 }, // Z7 — Anaeróbico
 ];
 
@@ -31,7 +31,7 @@ export const POWER_ZONES = [
     { label: 'Resistencia', short: 'Endur', pMin: 0.56, pMax: 0.75 },
     { label: 'Tempo', short: 'Tempo', pMin: 0.76, pMax: 0.90 },
     { label: 'Umbral', short: 'Umbral', pMin: 0.91, pMax: 1.05 },
-    { label: 'VO₂max', short: 'VO2', pMin: 1.06, pMax: 1.20 },
+    { label: 'VO₂max', short: 'VO₂', pMin: 1.06, pMax: 1.20 },
     { label: 'Anaeróbico', short: 'AnC', pMin: 1.21, pMax: 1.50 },
     { label: 'Neuromuscular', short: 'Neu', pMin: 1.51, pMax: 2.00 },
 ];
@@ -39,8 +39,8 @@ export const SWEET_SPOT = { label: 'Sweet Spot', pMin: 0.84, pMax: 0.97 };
 
 /** Rampas de potencia del planificador. */
 export const POWER_RAMPS = {
-    R23: { label: 'Rampa Z2→Z3', pMin: 0.65, pMax: 0.90 },
-    R34: { label: 'Rampa Z3→Z4', pMin: 0.83, pMax: 1.05 },
+    R23: { label: 'Progresivo Z2→Z3', pMin: 0.65, pMax: 0.90 },
+    R34: { label: 'Progresivo Z3→Z4', pMin: 0.83, pMax: 1.05 },
 };
 
 /** 7 zonas de ritmo como % de la velocidad umbral (estilo intervals.icu). */
@@ -61,7 +61,10 @@ export const ZONE_PACE = {
     Swim: { Z1: 3.0, R12: 2.75, Z2: 2.5, R23: 2.35, Z3: 2.2, R34: 2.1, Z4: 2.0, R45: 1.85, Z5: 1.7, Z6: 1.5 },
 };
 
-export const HR_ZONE_LABELS = ['Z1 Recuperación', 'Z2 Aeróbico', 'Z3 Tempo', 'Z4 SubUmbral', 'Z5 SupraUmbral', 'Z6 VO2Max', 'Z7 Anaeróbico'];
+export const HR_ZONE_NAMES = ['Recuperación', 'Aeróbico', 'Tempo', 'Subumbral', 'Supraumbral', 'VO₂max', 'Anaeróbico'];
+/** Rótulos cortos del planificador, en el mismo orden que `HR_ZONE_NAMES`. */
+export const HR_ZONE_SHORT = ['Rec', 'Aer', 'Tempo', 'SubU', 'SupraU', 'VO₂', 'AnC'];
+export const HR_ZONE_LABELS = HR_ZONE_NAMES.map((name, i) => `Z${i + 1} ${name}`);
 
 /** Zonas de FC desde el LTHR: Z1 empieza en 0 y Z7 acaba en la FC máxima. */
 export const calcZonesFromLTHR = (lthr, maxHr) =>

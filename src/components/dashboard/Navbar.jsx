@@ -59,14 +59,14 @@ export const Navbar = ({ settings, uploading, isStravaConnected, onSync }) => {
   };
 
   const configOptions = [
-    { id: 'general', label: 'General', desc: 'Perfil, peso, FC reposo y CTL', icon: Activity, color: 'text-section-general bg-section-general/15' },
+    { id: 'general', label: 'General', desc: 'Perfil, peso, FC en reposo y Fitness', icon: Activity, color: 'text-section-general bg-section-general/15' },
     { id: 'zones', label: 'Zonas y Umbrales', desc: 'Carrera, ciclismo, FC y ritmos', icon: Heart, color: 'text-section-zones bg-section-zones/15' },
     { id: 'integrations', label: 'Cuentas Conectadas', desc: 'Intervals.icu y sincronización', icon: Link2, color: 'text-section-integrations bg-section-integrations/15' },
-    { id: 'security', label: 'Seguridad y Datos', desc: 'Contraseña y Deep Sync', icon: Lock, color: 'text-section-security bg-section-security/15' },
+    { id: 'security', label: 'Seguridad y Datos', desc: 'Contraseña y datos', icon: Lock, color: 'text-section-security bg-section-security/15' },
   ];
 
   const tabs = [
-    { path: '/', label: 'Dashboard', icon: LayoutDashboard },
+    { path: '/', label: 'Inicio', icon: LayoutDashboard },
     { path: '/stats', label: 'Rendimiento', icon: BarChart3 },
     { path: '/calendar', label: 'Calendario', icon: Calendar },
     { path: '/history', label: 'Actividades', icon: List },

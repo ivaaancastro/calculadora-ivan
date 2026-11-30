@@ -11,6 +11,7 @@ import { weeklyLoads } from '../utils/load';
 import { loadDistribution } from '../utils/loadDistribution';
 import { bestAverages } from '../utils/streamTime';
 import { formatNumber } from '../utils/formatters';
+import { GLOSSARY } from '../utils/glossary';
 import { HR_ZONE_LABELS, hrSettingsFor, hrZoneMins, secondsInZones } from '../utils/zones';
 
 export const formatInterval = (secs) => {
@@ -387,7 +388,7 @@ export const useFitnessAnalytics = (activities, settings, options = {}) => {
 
     const isPace = sport === 'run' && curveType === 'speed';
     const curveColor = curveType === 'hr' ? '#ef4444' : (curveType === 'power' ? '#fbbf24' : (isPace ? '#ea580c' : '#2563eb'));
-    const curveUnit = curveType === 'power' ? 'w' : (isPace ? '/km' : (curveType === 'speed' ? 'km/h' : 'ppm'));
+    const curveUnit = curveType === 'power' ? 'w' : (isPace ? '/km' : (curveType === 'speed' ? 'km/h' : 'lpm'));
 
     // Merge actual + modeled power curve for chart
     const curveChartData = useMemo(() => {
@@ -422,7 +423,7 @@ export const useFitnessAnalytics = (activities, settings, options = {}) => {
         });
 
         if (selectedDurs.has('eftp')) {
-            const entry = { name: 'eFTP', duration: 3601 };
+            const entry = { name: GLOSSARY.ftpEstimated.name, duration: 3601 };
             const factor = powerUnit === 'w' ? weight : 1;
             entry['Usuario'] = powerUnit === 'w' ? eFTP : Number((eFTP / weight).toFixed(2));
 

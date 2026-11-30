@@ -5,6 +5,7 @@ import { Sparkline } from '../charts/Sparkline';
 import { useChartTheme } from '../charts/useChartTheme';
 import { biomarkerStatus, orderByAttention, lastSeries, BIOMARKER_KEYS } from './biomarkerStatus';
 import { formatNumber } from '../../utils/formatters';
+import { GLOSSARY } from '../../utils/glossary';
 
 const fmt = (v, d = 0) => (typeof v === 'number' ? formatNumber(v, d) : '--');
 const numOrDash = (v) => (v === undefined || v === null || v === '--' ? '--' : v);
@@ -17,11 +18,11 @@ export const BiomarkersGrid = ({ wellnessMetrics: wm }) => {
     const sparkOf = (field) => lastSeries(cd, field);
 
     const defs = {
-        rhr: { metric: 'rhr', label: 'FC Reposo', icon: Activity, value: typeof wm?.latestRhr === 'number' ? Math.round(wm.latestRhr) : '--', unit: 'lpm', sub: `Base: ${typeof wm?.baselineRhr === 'number' ? Math.round(wm.baselineRhr) : '--'}`, spark: sparkOf('rhr'), color: ct.series.hr, deltaUnit: '' },
+        rhr: { metric: 'rhr', label: GLOSSARY.rhr.name, icon: Activity, value: typeof wm?.latestRhr === 'number' ? Math.round(wm.latestRhr) : '--', unit: GLOSSARY.rhr.unit, sub: `Base: ${typeof wm?.baselineRhr === 'number' ? Math.round(wm.baselineRhr) : '--'}`, spark: sparkOf('rhr'), color: ct.series.hr, deltaUnit: '' },
         hrv: { metric: 'hrv', label: 'VFC anoche', icon: Zap, value: numOrDash(wm?.latestHrv), unit: 'ms', sub: `7d: ${numOrDash(wm?.avgHrv7d)} ms`, spark: sparkOf('hrv'), color: ct.series.ef, deltaUnit: '' },
         steps: { label: 'Pasos', icon: Footprints, value: typeof wm?.latestSteps === 'number' ? wm.latestSteps.toLocaleString('es-ES') : numOrDash(wm?.latestSteps), unit: '', sub: 'Objetivo 10.000', spark: sparkOf('steps'), color: ct.series.cadence },
         spo2: { label: 'SpO₂', icon: Wind, value: fmt(wm?.latestSpo2), unit: '%', sub: 'Saturación', spark: [], color: ct.series.ef },
-        vo2: { metric: 'vo2max', label: 'VO₂max', icon: TrendingUp, value: fmt(wm?.latestVo2max, 1), unit: 'ml/kg', sub: 'Del dispositivo (Intervals.icu)', spark: [], color: ct.series.ef },
+        vo2: { metric: 'vo2max', label: 'VO₂max', icon: TrendingUp, value: fmt(wm?.latestVo2max, 1), unit: GLOSSARY.vo2max.unit, sub: 'Del dispositivo (Intervals.icu)', spark: [], color: ct.series.ef },
         weight: { label: 'Peso', icon: Scale, value: numOrDash(wm?.latestWeight), unit: 'kg', sub: wm?.weightTrend != null ? '7 días' : 'Estable', spark: sparkOf('weight'), color: ct.series.power },
     };
 

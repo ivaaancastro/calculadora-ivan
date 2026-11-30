@@ -7,7 +7,7 @@ import { DetailHero } from '../../components/activity/detail/DetailHero.jsx';
 const activity = { id: 'a1', name: 'Salida larga', type: 'Ride' };
 const metrics = [
   { id: 'distance', metricId: 'distance', label: 'Distancia', value: '67,46', unit: 'km' },
-  { id: 'tss', metricId: 'tss', label: 'Carga', value: '120', unit: null },
+  { id: 'tss', metricId: 'load', label: 'Carga', value: '120', unit: null },
 ];
 
 describe('integration/activityDetailInfoPopover', () => {

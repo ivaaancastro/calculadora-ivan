@@ -262,7 +262,7 @@ export const CalendarMonthView = ({
                                                                 if (act.distance > 0) extraInfo.push(`${formatNumber(act.distance / 1000, 1)} km`);
                                                                 if (act.np > 0) extraInfo.push(`${Math.round(act.np)} W NP`);
                                                                 else if (act.averagePower > 0) extraInfo.push(`${Math.round(act.averagePower)} W`);
-                                                                if (extraInfo.length < 3 && act.averageHeartRate > 0) extraInfo.push(`${Math.round(act.averageHeartRate)} ppm`);
+                                                                if (extraInfo.length < 3 && act.averageHeartRate > 0) extraInfo.push(`${Math.round(act.averageHeartRate)} lpm`);
                                                             } else {
                                                                 let planDist = 0;
                                                                 blocks.forEach(b => {

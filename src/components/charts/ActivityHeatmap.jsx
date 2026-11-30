@@ -12,6 +12,7 @@ import { intersectRects, popoverPosition } from '../ui/popoverPosition';
 import { buildHeatmap, dayTotals, LOAD_LEVEL_LABELS, LOAD_THRESHOLDS } from '../../utils/heatmapGrid';
 import { activityDayKey, formatDayShort } from '../../utils/dates';
 import { formatMinutes } from '../../utils/formatters';
+import { GLOSSARY } from '../../utils/glossary';
 
 const CELL = 16;
 const STEP = CELL + 3;
@@ -35,7 +36,7 @@ function dayDetail(cell) {
 
 const Explanation = ({ weeks }) => (
   <>
-    <p>La carga (TSS) resume cada sesión según su duración e intensidad: una hora al umbral son 100.</p>
+    <p>{GLOSSARY.load.description}</p>
     <p className="mt-1.5">
       Cada cuadro es un día de las últimas {weeks} semanas; cuanto más intenso el color, más carga
       (cortes en {LOAD_THRESHOLDS.join(', ')}). Una sesión sin carga se pinta con el tono más claro.
