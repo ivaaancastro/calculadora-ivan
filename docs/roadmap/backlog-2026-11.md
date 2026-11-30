@@ -117,7 +117,7 @@ El 2026-11-28 se aprobaron las tres specs con las opciones recomendadas:
 
 **Hallazgo de B4:** en móvil, el visor y el planificador del Calendario se abren fuera de pantalla (ya en `develop`).
 
-**Hallazgo de B2:** picos de potencia, NP y VI cuentan muestras como segundos. Fix propuesto, sin lanzar; coordinar con el PR 2 de B2.
+**Hallazgo de B2:** picos de potencia, NP y VI cuentan muestras como segundos. Fix lanzado el 2026-11-28 (sesión `fix-picos-de-potencia-np`, rama `fix/potencia-por-segundos`, en spec); va antes del PR 2 de B2.
 
 ## Decisiones
 
