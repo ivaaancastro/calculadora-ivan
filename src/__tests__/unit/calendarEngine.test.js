@@ -140,7 +140,7 @@ describe('persistencia del plan', () => {
     it('construye el payload', () => {
         const d = new Date('2026-06-15T10:00:00Z');
         const p = buildPlanPayload(d, { type: 'Run', name: '', tss: '40', duration: '30', blocks: [{ id: 1 }] });
-        expect(p).toEqual({ date: d.toISOString(), type: 'Run', name: 'Plan Run', tss: 40, duration: 30, description: '{"blocks":[{"id":1}]}' });
+        expect(p).toEqual({ date: d.toISOString(), type: 'Run', name: 'Entrenamiento de Carrera', tss: 40, duration: 30, description: '{"blocks":[{"id":1}]}' });
     });
 });
 

@@ -70,7 +70,7 @@ describe('usePlanEditor', () => {
         expect(result.current.newPlan.duration).toBe(10); // auto-estimado
         await act(() => result.current.handleSavePlan());
         expect(fns.addPlannedWorkout).toHaveBeenCalledTimes(1);
-        expect(fns.addPlannedWorkout.mock.calls[0][0]).toMatchObject({ type: 'Run', name: 'Plan Run' });
+        expect(fns.addPlannedWorkout.mock.calls[0][0]).toMatchObject({ type: 'Run', name: 'Entrenamiento de Carrera' });
         expect(result.current.isModalOpen).toBe(false);
         expect(document.body.style.overflow).toBe('');
         expect(result.current.newPlan.blocks).toEqual([]);
