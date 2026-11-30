@@ -5,6 +5,7 @@ import { getSportCategory } from '../../utils/tssEngine';
 import { getComplianceForDay, computeWeekStats, findWeekPmc, getWeekNumber } from '../../utils/calendarEngine';
 import { getZoneColor } from './calendarHelpers';
 import { SportIcon } from '../common/SportIcon';
+import { SportSplit } from '../common/SportSplit';
 import { InfoPopover } from '../ui';
 import { formatMinutes, formatNumber } from '../../utils/formatters';
 import { toDateKey, formatWeekdayShort } from '../../utils/dates';
@@ -86,7 +87,8 @@ export const CalendarMonthView = ({
                         {/* CUERPO DEL CALENDARIO */}
                         <div className="pb-2">
                             {calendarGrid.map((week, wIdx) => {
-                                const { weekRealizedTSS, weekPlannedTSS, weekDuration, weekDist } = computeWeekStats(week, activitiesByDate);
+                                const { weekRealizedTSS, weekPlannedTSS, weekDuration, weekSports } = computeWeekStats(week, activitiesByDate);
+                                const trained = weekSports.length > 0;
                                 const weekKey = toDateKey(week[0].date);
 
                                 // Estado de forma al cierre de la semana (real o proyectado).
@@ -106,8 +108,8 @@ export const CalendarMonthView = ({
                                         <div data-cal="week-chip" className="lg:hidden flex items-center justify-between gap-3 sticky top-[var(--nav-h)] z-[5] min-h-8 px-4 bg-sunken border-b border-line-faint text-[11px] font-medium text-ink-4 tabular-nums">
                                             <span className="font-semibold text-ink-3">Semana {weekNum}</span>
                                             <span>
-                                                {weekRealizedTSS > 0
-                                                    ? <>Carga {progress.hasPlan ? `${progress.realized}/${progress.planned}` : progress.realized} · {formatMinutes(weekDuration, { compact: true })}</>
+                                                {trained
+                                                    ? <><span className="font-semibold text-ink-3">{formatMinutes(weekDuration, { compact: true })}</span>{(weekRealizedTSS > 0 || progress.hasPlan) && <> · Carga {progress.hasPlan ? `${progress.realized}/${progress.planned}` : progress.realized}</>}</>
                                                     : progress.hasPlan ? `Carga planificada ${progress.planned}` : 'Sin plan'}
                                             </span>
                                         </div>
@@ -119,15 +121,13 @@ export const CalendarMonthView = ({
                                                 {isProjected && <span className="text-[11px] font-semibold text-action">Proy.</span>}
                                             </div>
 
-                                            {/* Lo realizado: carga y tiempo, con la distancia como contexto. Sin sesiones no se pinta un «0». */}
-                                            {(weekRealizedTSS > 0) && <div>
-                                                <div className="text-[15px] leading-5 font-semibold tracking-[-0.01em] text-ink tabular-nums">
-                                                    <span className="text-[11px] font-medium text-ink-4">Carga</span> {Math.round(weekRealizedTSS)}
-                                                </div>
-                                                <div className="mt-0.5 text-[12px] text-ink-3 tabular-nums">
+                                            {/* Lo realizado: tiempo, distancia por deporte y, en pequeño, la carga. Sin sesiones no se pinta un «0». */}
+                                            {trained && <div data-cal="week-done">
+                                                <div className="text-[17px] leading-6 font-semibold tracking-[-0.01em] text-ink tabular-nums">
                                                     {formatMinutes(weekDuration, { compact: true })}
-                                                    {weekDist > 0 && <> · {formatNumber(weekDist / 1000, 1)} km</>}
                                                 </div>
+                                                <SportSplit rows={weekSports} showTime={false} layout="stack" className="mt-0.5 text-[11px] leading-4 text-ink-3" />
+                                                {weekRealizedTSS > 0 && <div className="mt-1 text-[11px] text-ink-4 tabular-nums whitespace-nowrap">Carga {Math.round(weekRealizedTSS)}</div>}
                                             </div>}
 
                                             {/* Estado de carga al cierre de la semana (Intervals.icu). */}

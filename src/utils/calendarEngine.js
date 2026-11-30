@@ -1,6 +1,7 @@
 // Lógica pura del Calendario (extraída de CalendarPage.jsx, PR 8a). Sin React: testeable.
 import { ZONE_PACE } from './zones';
 import { activityDayKey, planDayKey, toDateKey } from './dates';
+import { summarizeActivities, summarizeBySport } from './activityGroups';
 
 /** Fecha guardada en sessionStorage o ahora. */
 export const loadSavedCalendarDate = (storage = sessionStorage) => {
@@ -302,38 +303,17 @@ export const buildPlanPayload = (date, newPlan) => ({
 
 // ── Resumen semanal de la vista de mes ──
 
-/** TSS realizado/planificado, duración y distancia (m) de una semana de la cuadrícula. */
+/**
+ * Resumen de una semana de la cuadrícula. Tiempo y desglose por deporte salen solo de lo realizado
+ * (B7, RF-5); de lo planificado solo cuenta su carga, para el progreso del plan.
+ */
 export const computeWeekStats = (week, activitiesByDate) => {
-    let weekRealizedTSS = 0; let weekPlannedTSS = 0; let weekDuration = 0; let weekDist = 0;
-    week.forEach(day => {
-        const dateKey = toDateKey(day.date);
-        const acts = activitiesByDate[dateKey] || [];
-        acts.forEach(a => {
-            // Todos los deportes suman (D3): el total coincide con las fichas de la semana.
-            if (a.isPlanned) weekPlannedTSS += (a.tss || 0);
-            else weekRealizedTSS += (a.tss || 0);
-            weekDuration += (a.duration || 0);
-            if (a.isPlanned) {
-                let planDist = 0;
-                try {
-                    const desc = typeof a.description === 'string' ? JSON.parse(a.description) : a.description;
-                    (desc?.blocks || []).forEach(b => {
-                        if (b.type === 'repeat') {
-                            (b.steps || []).forEach(s => {
-                                if (s.unit === 'dist') planDist += (Number(s.duration) || 0) * (b.repeats || 1);
-                            });
-                        } else if (b.unit === 'dist') {
-                            planDist += Number(b.duration) || 0;
-                        }
-                    });
-                } catch { /* descripción no válida: sin distancia */ }
-                weekDist += planDist * 1000;
-            } else {
-                weekDist += (a.distance || 0);
-            }
-        });
-    });
-    return { weekRealizedTSS, weekPlannedTSS, weekDuration, weekDist };
+    const items = week.flatMap((day) => activitiesByDate[toDateKey(day.date)] || []);
+    // Todos los deportes suman (D3): el total coincide con las fichas de la semana.
+    const real = items.filter((a) => !a.isPlanned);
+    const done = summarizeActivities(real);
+    const weekPlannedTSS = items.filter((a) => a.isPlanned).reduce((sum, a) => sum + (a.tss || 0), 0);
+    return { weekRealizedTSS: done.tss, weekPlannedTSS, weekDuration: done.minutes, weekSports: summarizeBySport(real) };
 };
 
 /** PMC del último día de la semana con datos (real o proyectado); {} si no hay. */

@@ -91,6 +91,21 @@ un solo control (los cuadros no llegan a 44 px): ratón, arrastre del dedo y fle
 propio, no `InfoPopover`, no tapa la cabecera ni la barra inferior ni se sale de la tarjeta.
 Cualquier control que se arrastre en horizontal lleva `data-no-swipe` para el carrusel móvil.
 
+### Resúmenes por deporte (B7)
+Todo resumen de un periodo (historial, Dashboard, mes y semana del Calendario) va en este orden:
+**tiempo**, sesiones y **distancia por deporte** y, al final y en pequeño, la carga. Nunca se suman
+kilómetros de deportes distintos ni se mezcla lo planificado con lo realizado. La gráfica de
+volumen sigue la regla: barras = horas, línea = carga (eje propio).
+
+- Las filas salen de `summarizeBySport` (`utils/activityGroups.js`): de más a menos tiempo, tres
+  deportes y, si sobra uno, su propia fila; si sobran varios, «Otros» sin distancia.
+- Se pintan con `common/SportSplit` (`rows`, `showTime`, `layout` `inline | stack`). Con un solo
+  deporte no repite el desglose: queda su distancia. La distancia solo se escribe si es mayor que 0.
+- Colores de punto y barra: `common/sportDot.js`. Distancias: `formatKm`.
+- Un dato, un sitio: en Actividades, desde 1280 px el reparto vive en el panel lateral. El panel
+  existe si el historial completo tiene varios deportes: filtrar o buscar no cambia la rejilla.
+- Las cifras de tiempo no se parten (`whitespace-nowrap`).
+
 ## 6. Movimiento
 
 - Nunca `transition-all` (trinquete `npm run lint:motion`, línea base 0). Se anima solo

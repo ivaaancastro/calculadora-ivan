@@ -17,16 +17,18 @@ describe('buildMonthSummary', () => {
         expect(s.pending).toBe(1);
         expect(s.sentence).toMatch(/1 planificada\./);
     });
-    it('suma carga/tiempo y delta frente al mes anterior', () => {
+    it('suma carga/tiempo y compara el tiempo con el mes anterior', () => {
         const s = buildMonthSummary({
             ...base,
-            activities: [act('2026-06-02T10:00:00'), act('2026-06-05T10:00:00', { tss: 70 }), act('2026-05-10T10:00:00', { tss: 100 })],
+            activities: [act('2026-06-02T10:00:00'), act('2026-06-05T10:00:00', { tss: 70 }), act('2026-05-10T10:00:00', { tss: 100, duration: 100 })],
         });
         expect(s.sessions).toBe(2);
         expect(s.tss).toBe(120);
         expect(s.tssPrev).toBe(100);
         expect(s.deltaPct).toBe(20);
         expect(s.minutes).toBe(120);
+        expect(s.minutesPrev).toBe(100);
+        expect(s.sentence).toMatch(/^Llevas 2 sesiones y 2h este mes/);
         expect(s.sentence).toMatch(/20 % más que en los mismos días del mes anterior/);
     });
     it('BUG-2: «sesiones» bien escrito y «sesión» en singular', () => {
@@ -49,7 +51,7 @@ describe('buildMonthSummary', () => {
     it('un mes pasado se compara completo con el anterior', () => {
         const s = buildMonthSummary({
             year: 2026, month: 4, today: new Date(2026, 5, 15, 12),
-            activities: [act('2026-05-02T10:00:00', { tss: 200 }), act('2026-04-28T10:00:00', { tss: 100 })],
+            activities: [act('2026-05-02T10:00:00', { tss: 200, duration: 120 }), act('2026-04-28T10:00:00', { tss: 100 })],
         });
         expect(s.tssPrev).toBe(100);
         expect(s.deltaPct).toBe(100);

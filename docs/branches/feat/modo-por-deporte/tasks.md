@@ -20,5 +20,7 @@
 - [x] `npm run verify`, capturas antes/después, CHANGELOG, MEMORY y PR a `develop`
 
 ## PR 3 · Resúmenes (tras mergear el PR 2)
-- [ ] `summarizeBySport` y desglose compartido
-- [ ] Historial, Dashboard, Calendario, volumen y chips (RF-5)
+- [x] `summarizeBySport` y desglose compartido
+- [x] Historial, Dashboard, Calendario, volumen y chips (RF-5)
+- [x] `npm run verify`, E2E, capturas antes/después, CHANGELOG, MEMORY y PR a `develop`
+- [x] Correcciones de la revisión de la PM (puntos 1–7) con pruebas de 1, 2 y 4

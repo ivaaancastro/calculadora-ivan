@@ -164,18 +164,18 @@ describe('parsePasteText', () => {
 
 describe('resumen semanal', () => {
     const week = buildCalendarGrid(2026, 5)[2]; // 15–21 junio
-    it('suma TSS, duración y distancia (los planificados convierten bloques `dist` a metros)', () => {
+    it('tiempo y desglose salen solo de lo realizado; de lo planificado, la carga', () => {
         const byDate = {
             '2026-06-15': [
                 { type: 'Run', tss: 50, duration: 40, distance: 8000, isPlanned: false },
-                { type: 'Run', tss: 60, duration: 45, isPlanned: true, description: JSON.stringify({ blocks: [{ type: 'main', unit: 'dist', duration: 5 }, { type: 'repeat', repeats: 3, steps: [{ unit: 'dist', duration: 1 }] }] }) },
+                { type: 'Run', tss: 60, duration: 45, isPlanned: true },
             ],
         };
         const s = computeWeekStats(week, byDate);
         expect(s.weekRealizedTSS).toBe(50);
         expect(s.weekPlannedTSS).toBe(60);
-        expect(s.weekDuration).toBe(85);
-        expect(s.weekDist).toBe(8000 + 8000);
+        expect(s.weekDuration).toBe(40);
+        expect(s.weekSports).toEqual([{ sport: 'run', count: 1, minutes: 40, meters: 8000 }]);
     });
     it('suma el TSS de todos los deportes, también fuerza y yoga (D3)', () => {
         const byDate = { '2026-06-15': [{ type: 'WeightTraining', tss: 30 }, { type: 'Yoga', tss: 10 }, { type: 'Run', tss: 50, isPlanned: true }] };
