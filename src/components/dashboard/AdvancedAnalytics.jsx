@@ -236,7 +236,7 @@ export const AdvancedAnalytics = React.memo(({ activities, settings, timeRange, 
                         optionClassName="min-w-[44px] min-h-[44px] md:min-h-[36px] touch-manipulation"
                     />
                 </header>
-                <div data-dash="chart-body" className="h-[280px] sm:h-[320px] lg:h-[360px]">
+                <div data-dash="chart-body" className="h-[360px] sm:h-[400px] lg:h-[440px]">
                     <EvolutionChart data={chartData} />
                 </div>
                 <PeriodTotals summary={periodSummary} range={timeRange} />
