@@ -13,7 +13,6 @@
  *  9.  calculateFTPHistory        — Evolución del eFTP en los últimos meses
  * 10. calculateFitnessScore      — Score global 0-100 (VO2max + W/kg + CTL)
  * 11. getPowerProfileBenchmarks  — Comparación W/kg vs nivel Coggan
- * 12. getHRVAnalysis             — Análisis de variabilidad cardíaca
  */
 import { sportOf } from './sport';
 import { formatDuration } from './formatters';
@@ -154,16 +153,6 @@ export interface PowerProfileBenchmarks {
   references: { category: string; [key: string]: number }[];
   weight: number;
   eFTP: number;
-}
-
-export interface HrVAnalysisResult {
-  rmssd: number;
-  baseline: number | null;
-  state: string | null;
-  color: string | null;
-  msg: string | null;
-  source: string;
-  stress: number | null;
 }
 
 // ── Constantes internas ──────────────────────────────────────────────────────
@@ -1086,61 +1075,3 @@ export function getPowerProfileBenchmarks(
   };
 }
 
-/**
- * VFC medida (dispositivo o actividades). Sin dato real no hay análisis: no se estima ninguna VFC
- * (D5), y sin línea base tampoco se inventan el estado ni el estrés.
- */
-export function getHRVAnalysis(
-  activities: Activity[],
-  wellnessData?: { latestHrv: number | string | null; baselineHrv?: number | null; isSimulated?: boolean } | null
-): HrVAnalysisResult | null {
-  if (!activities || activities.length === 0) return null;
-
-  let rmssd: number | null = null;
-  let source = 'activities';
-  let baseline: number | null = null;
-
-  const measured = wellnessData && !wellnessData.isSimulated ? Number(wellnessData.latestHrv) : NaN;
-  if (measured > 0) {
-    rmssd = measured;
-    source = 'garmin';
-    baseline = wellnessData!.baselineHrv || null;
-  } else {
-    const hrvData = activities.filter((a) => (a.hrv_rmssd || 0) > 0).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-    if (hrvData.length > 0) {
-      rmssd = hrvData[0].hrv_rmssd!;
-      const last30 = hrvData.filter((a) => (Date.now() - new Date(a.date).getTime()) / 86400000 <= 30);
-      const sample = last30.length > 0 ? last30 : hrvData;
-      baseline = Math.round(sample.reduce((s, a) => s + (a.hrv_rmssd || 0), 0) / sample.length);
-    }
-  }
-
-  if (rmssd === null) return null;
-  if (baseline === null) {
-    return { rmssd: Math.round(rmssd), baseline, state: null, color: null, msg: null, source, stress: null };
-  }
-
-  let state = 'Equilibrado';
-  let color = '#10b981';
-  let msg = 'Tu recuperación es óptima. Tu cuerpo responde bien.';
-
-  if (rmssd < baseline * 0.7) {
-    state = 'No equilibrado';
-    color = '#ef4444';
-    msg = 'Estrés elevado. Tu sistema nervioso necesita descanso.';
-  } else if (rmssd < baseline * 0.85) {
-    state = 'Bajo';
-    color = '#f59e0b';
-    msg = 'Ligero estrés acumulado. Considera un día suave.';
-  }
-
-  return {
-    rmssd: Math.round(rmssd),
-    baseline,
-    state,
-    color,
-    msg,
-    source,
-    stress: Math.round(Math.max(0, 100 - (rmssd / baseline) * 100 + 40)),
-  };
-}

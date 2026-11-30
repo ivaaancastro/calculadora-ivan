@@ -7,6 +7,13 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Changed — Lenguaje y no repetir (B6, PR 3, `feat/b6-no-repetir`)
+- `refactor(lenguaje):` Inicio dice estado, frase y consejo; Rendimiento muestra la Forma, su estado y la carga de 7 días, sin repetir la frase.
+- `refactor(salud):` la VFC se lee solo en Salud (datos del dispositivo); Rendimiento deja de mostrar VFC y «Estrés» calculado.
+- `refactor(calendario):` la frase del mes solo compara el tiempo con el mes anterior y «Sin plan» solo aparece en meses con plan.
+- `refactor(detalle):` sin beneficio ni pico de vatios repetidos.
+- `feat(lenguaje):` botón de explicación junto a CTL, ATL, TSB, ratio de carga y VFC, con texto del glosario.
+
 ### Changed — Lenguaje y no repetir (B6, PR 2, `feat/b6-glosario`)
 - `feat(lenguaje):` un glosario único (`utils/glossary.js`) da nombre, explicación y unidad a cada métrica.
 - `feat(lenguaje):` las pestañas son «Inicio» y «Rendimiento»; «Forma» queda para la marca y el TSB, y CTL, ATL y TSB se presentan con nombre y sigla.

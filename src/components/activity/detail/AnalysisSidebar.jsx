@@ -14,7 +14,7 @@ const Meter = ({ label, value, sub, fill }) => (
         <div data-detail="meter" className="h-2 bg-surface-2 [background-image:repeating-linear-gradient(90deg,transparent_0,transparent_calc(20%-1px),rgb(var(--surface))_calc(20%-1px),rgb(var(--surface))_20%)] rounded-full overflow-hidden">
             <div className={`h-full ${fill}`} style={{ width: `${(value / 5) * 100}%` }} />
         </div>
-        <p className="text-[12px] text-ink-4 truncate">{sub}</p>
+        {sub && <p className="text-[12px] text-ink-4 truncate">{sub}</p>}
     </div>
 );
 
@@ -25,6 +25,8 @@ const Meter = ({ label, value, sub, fill }) => (
 export const AnalysisSidebar = memo(function AnalysisSidebar({ trainingEffect, fitnessAnalysis }) {
     if (!trainingEffect) return null;
     const insights = (fitnessAnalysis?.insights || []).filter((i) => !repeatsImpact(i, trainingEffect)).slice(0, 3);
+    // El nivel de un medidor que coincide con el chip no se vuelve a escribir (B6, R6).
+    const level = (label) => (label === trainingEffect.primaryBenefit ? null : label);
     return (
         <Card as="section" data-detail="sidebar" className={`grid ${insights.length ? 'md:grid-cols-2' : ''}`}>
             <div data-detail="impact" className="p-card md:p-card-lg space-y-5 min-w-0">
@@ -41,8 +43,8 @@ export const AnalysisSidebar = memo(function AnalysisSidebar({ trainingEffect, f
                     </span>
                 </div>
                 <div className="grid grid-cols-2 gap-6">
-                    <Meter label="Aeróbico" value={trainingEffect.aerobic} sub={trainingEffect.aerobicLabel} fill={trainingEffect.aerobic >= 3 ? 'bg-indigo-500' : 'bg-indigo-400'} />
-                    <Meter label="Anaeróbico" value={trainingEffect.anaerobic} sub={trainingEffect.anaerobicLabel} fill={trainingEffect.anaerobic >= 3 ? 'bg-purple-600' : 'bg-purple-400'} />
+                    <Meter label="Aeróbico" value={trainingEffect.aerobic} sub={level(trainingEffect.aerobicLabel)} fill={trainingEffect.aerobic >= 3 ? 'bg-indigo-500' : 'bg-indigo-400'} />
+                    <Meter label="Anaeróbico" value={trainingEffect.anaerobic} sub={level(trainingEffect.anaerobicLabel)} fill={trainingEffect.anaerobic >= 3 ? 'bg-purple-600' : 'bg-purple-400'} />
                 </div>
                 <p className="pt-4 border-t border-hairline text-[13px] leading-relaxed text-body">{trainingEffect.description}</p>
             </div>

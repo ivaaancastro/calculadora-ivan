@@ -1,6 +1,6 @@
 // Resumen del mes del Calendario (Fase Premium D5). Sin React ni red: reglas deterministas.
 import { getSportCategory } from './tssEngine';
-import { formatMinutes, formatNumber } from './formatters';
+import { formatNumber } from './formatters';
 import { activityDayKey, planDayKey, toDateKey as key, toLocalDate } from './dates';
 
 // Fechas en hora local: '2026-06-01' es el 1 de junio en cualquier huso (BUG-7).
@@ -8,9 +8,6 @@ const inMonth = (dayKey, year, month) => {
     const x = toLocalDate(dayKey);
     return x.getFullYear() === year && x.getMonth() === month;
 };
-const sessionsWord = (n) => (n === 1 ? 'sesión' : 'sesiones');
-/** «14h 20m» con espacio de no separación: la frase no parte el tiempo. */
-const unbroken = (text) => text.replace(' ', '\u00a0');
 const tssOf = (list) => Math.round(list.reduce((s, a) => s + (a.tss > 0 ? a.tss : 0), 0));
 const minutesOf = (list) => Math.round(list.reduce((s, a) => s + (a.duration > 0 ? a.duration : 0), 0));
 
@@ -52,18 +49,20 @@ export const buildMonthSummary = ({ activities = [], plannedWorkouts = [], year,
     const compliance = due.length > 0 ? Math.round((done / due.length) * 100) : null;
     const empty = cur.length === 0 && plans.length === 0;
 
-    let sentence;
+    // La frase solo dice la comparación (B6, D6): sesiones, tiempo, plan y cumplimiento van en las cifras.
+    let sentence = '';
     if (empty) {
         sentence = 'Sin sesiones este mes. Planifica una para empezar a ver tu constancia.';
     } else if (cur.length === 0) {
-        sentence = `Aún no has registrado sesiones este mes; tienes ${plans.length} planificada${plans.length === 1 ? '' : 's'}.`;
-    } else {
-        const parts = [`Llevas ${cur.length} ${sessionsWord(cur.length)}${minutes > 0 ? ` y ${unbroken(formatMinutes(minutes))}` : ''} este mes`];
-        const ref = isCurrentMonth ? 'en los mismos días del mes anterior' : 'el mes anterior';
-        if (deltaPct != null && Math.abs(deltaPct) >= 2) parts[0] += `, un ${formatNumber(Math.abs(deltaPct), Number.isInteger(deltaPct) ? 0 : 1)} % ${deltaPct > 0 ? 'más' : 'menos'} que ${ref}`;
-        sentence = parts[0] + '.';
-        if (pending > 0) sentence += ` Te quedan ${pending} planificada${pending === 1 ? '' : 's'}.`;
-        else if (compliance != null) sentence += ` Has cumplido el ${compliance} % del plan.`;
+        sentence = 'Aún no has registrado sesiones este mes.';
+    } else if (deltaPct != null) {
+        if (Math.abs(deltaPct) < 2) {
+            sentence = `Un tiempo parecido al ${isCurrentMonth ? 'de los mismos días del mes anterior' : 'del mes anterior'}.`;
+        } else {
+            const ref = isCurrentMonth ? 'en los mismos días del mes anterior' : 'el mes anterior';
+            const amount = formatNumber(Math.abs(deltaPct), Number.isInteger(deltaPct) ? 0 : 1);
+            sentence = `Un ${amount} % ${deltaPct > 0 ? 'más' : 'menos'} tiempo que ${ref}.`;
+        }
     }
     return { sessions: cur.length, comparedDays: isCurrentMonth ? prevUpToDay : null, planned: due.length, pending, done, tss, tssPrev, deltaPct, minutes, minutesPrev, compliance, empty, sentence };
 };

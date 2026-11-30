@@ -1,5 +1,6 @@
 import React from 'react';
 import { StatsCard } from './StatsCard';
+import { GLOSSARY } from '../../utils/glossary';
 
 /** Preparación de cada distancia → color del punto (bien, vigilar, mal). */
 const PREP_TONE = (p) => (p > 80 ? 'bg-positive' : p > 50 ? 'bg-warning' : 'bg-danger');
@@ -8,7 +9,7 @@ export const RacePredictionsCard = ({ racePredictions }) => {
     if (!racePredictions) return null;
 
     return (
-        <StatsCard id="race" title="Pronóstico de carrera" info="Predicción teórica basada en tu VO₂max de carrera (estimado de ritmo y FC).">
+        <StatsCard id="race" title={GLOSSARY.racePrediction.name} info={GLOSSARY.racePrediction.description}>
             <ul className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-6 m-0 p-0 list-none">
                 {racePredictions.map((r) => (
                     <li key={r.name} className="min-w-0 border-l border-line pl-4">

@@ -2,9 +2,8 @@ import { useMemo, useState, useEffect } from 'react';
 import {
     estimateFTP, estimateCyclingVO2max, estimateRunningVO2max,
     analyzePowerProfile, getPowerProfileBenchmarks,
-    getHRVAnalysis, predictRaceTimes
+    predictRaceTimes
 } from '../utils/fitnessStatsEngine';
-import { useWellnessInfo } from './useWellnessInfo';
 import { sportOf } from '../utils/sport';
 import { activityDayKey, addDays, parseDateKey, todayKey } from '../utils/dates';
 import { weeklyLoads } from '../utils/load';
@@ -75,15 +74,12 @@ export const useFitnessAnalytics = (activities, settings, options = {}) => {
         return { total, withStreams, percentage };
     }, [activities]);
 
-    // Call the wellness hook for real Garmin data
-    const { wellnessMetrics } = useWellnessInfo(activities, settings);
-
     const stats = useMemo(() => {
         if (!activities || activities.length === 0) {
             return {
                 vo2: { run: { vo2max: 0 }, bike: { vo2max: 0 } },
                 ftp: {}, profile: null, powerProfile: null, balance: null,
-                hrv: null, racePredictions: null
+                racePredictions: null
             };
         }
 
@@ -97,14 +93,13 @@ export const useFitnessAnalytics = (activities, settings, options = {}) => {
         const powerProfile = getPowerProfileBenchmarks(activities, settings, ftp.eFTP, { days: ppDays });
 
         const balance = loadDistribution(activities, settings, balanceDays);
-        const hrv = getHRVAnalysis(activities, wellnessMetrics);
         const racePredictions = predictRaceTimes(runVo2Result.vo2max, activities);
 
         return {
             vo2: { run: runVo2Result, bike: bikeVo2Result },
-            ftp, profile, powerProfile, balance, hrv, racePredictions
+            ftp, profile, powerProfile, balance, racePredictions
         };
-    }, [activities, settings, balanceDays, wellnessMetrics, powerProfileTimeframe]);
+    }, [activities, settings, balanceDays, powerProfileTimeframe]);
 
     const currentVo2Obj = sport === 'run' ? stats.vo2.run : stats.vo2.bike;
     const currentVo2 = currentVo2Obj.vo2max;

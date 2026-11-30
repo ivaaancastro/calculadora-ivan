@@ -3,6 +3,7 @@ import { Gauge } from 'lucide-react';
 import { EmptyState, Stat } from '../ui';
 import { formatNumber } from '../../utils/formatters';
 import { StatsCard } from './StatsCard';
+import { GLOSSARY } from '../../utils/glossary';
 
 /**
  * Umbrales del perfil. Solo se muestran los configurados y los que aplican (FTP y W/kg con
@@ -18,12 +19,11 @@ export const ThresholdsCard = ({ settings, action, showFtp = true, showPace = tr
         weight && { id: 'weight', label: 'Peso', value: formatNumber(weight, Number.isInteger(weight) ? 0 : 1), unit: 'kg' },
     ].filter(Boolean);
 
-    const references = [showFtp && 'FTP en bici', showPace && 'ritmo umbral en carrera'].filter(Boolean).join(', ') || 'peso';
     const wanted = [showFtp && 'tu FTP', showPace && 'tu ritmo umbral', 'tu peso'].filter(Boolean);
     const wantedText = wanted.length > 1 ? `${wanted.slice(0, -1).join(', ')} y ${wanted.at(-1)}` : wanted[0];
 
     return (
-        <StatsCard id="thresholds" title="Umbrales actuales" info={`Tus valores de referencia (${references}) configurados en tu perfil.`}>
+        <StatsCard id="thresholds" title={GLOSSARY.thresholds.name} info={GLOSSARY.thresholds.description}>
             {items.length > 0 ? (
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-5">
                     {items.map((it) => (
