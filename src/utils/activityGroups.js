@@ -46,13 +46,14 @@ export const groupByWeek = (activities = []) => {
 };
 
 /**
- * TSS por semana (más antigua → más reciente), hasta `n` semanas consecutivas que acaban en la semana
- * más reciente con datos, para la sparkline del resumen. Las semanas sin actividad cuentan como 0 (BUG-12).
+ * Horas por semana (más antigua → más reciente), hasta `n` semanas consecutivas que acaban en la
+ * semana más reciente con datos, para la sparkline del resumen. Las semanas sin actividad cuentan
+ * como 0 (BUG-12).
  */
-export const weeklyTss = (activities = [], n = 12) => {
+export const weeklyHours = (activities = [], n = 12) => {
     const groups = groupByWeek(activities);
     if (groups.length === 0) return [];
-    const byWeek = new Map(groups.map((g) => [g.key, g.totals.tss]));
+    const byWeek = new Map(groups.map((g) => [g.key, g.totals.minutes]));
     const last = parseDateKey(groups[0].key);
     const first = parseDateKey(groups[groups.length - 1].key);
     // Sin rellenar con ceros antes de la primera semana con datos.
@@ -60,7 +61,7 @@ export const weeklyTss = (activities = [], n = 12) => {
     const out = [];
     for (let i = Math.min(n, span) - 1; i >= 0; i--) {
         const d = new Date(last.getFullYear(), last.getMonth(), last.getDate() - i * 7);
-        out.push(Math.round(byWeek.get(toDateKey(d)) || 0));
+        out.push(Number(((byWeek.get(toDateKey(d)) || 0) / 60).toFixed(1)));
     }
     return out;
 };
@@ -68,20 +69,28 @@ export const weeklyTss = (activities = [], n = 12) => {
 /** Deporte normalizado (clasificación única de `utils/sport`). */
 export { sportOf };
 
-/** Reparto por deporte: minutos, sesiones y cuota (0–1) del tiempo total; de mayor a menor tiempo. */
-export const breakdownBySport = (activities = []) => {
+/**
+ * Resumen por deporte de las actividades del periodo mostrado (B7, RF-5): sesiones, minutos y
+ * metros, de más a menos tiempo. Como mucho `max` deportes con nombre; el resto se junta en
+ * «Otros», que va al final.
+ * @returns {{sport: import('./sport').Sport, count: number, minutes: number, meters: number}[]}
+ */
+export const summarizeBySport = (activities = [], max = 3) => {
     const acc = new Map();
-    let total = 0;
     for (const a of activities) {
-        const k = sportOf(a.type);
-        const m = Number(a.duration) || 0;
-        const cur = acc.get(k) || { sport: k, minutes: 0, count: 0 };
-        cur.minutes += m;
+        const sport = sportOf(a.type);
+        const cur = acc.get(sport) || { sport, count: 0, minutes: 0, meters: 0 };
         cur.count += 1;
-        acc.set(k, cur);
-        total += m;
+        cur.minutes += Number(a.duration) || 0;
+        cur.meters += Number(a.distance) || 0;
+        acc.set(sport, cur);
     }
-    return [...acc.values()]
-        .sort((x, y) => y.minutes - x.minutes)
-        .map((r) => ({ ...r, share: total > 0 ? r.minutes / total : 0 }));
+    const rows = [...acc.values()].sort((x, y) => y.minutes - x.minutes || y.count - x.count);
+    if (rows.length <= max) return rows;
+    const head = rows.filter((r) => r.sport !== 'other').slice(0, max);
+    const rest = rows.filter((r) => !head.includes(r)).reduce(
+        (o, r) => ({ ...o, count: o.count + r.count, minutes: o.minutes + r.minutes, meters: o.meters + r.meters }),
+        { sport: 'other', count: 0, minutes: 0, meters: 0 },
+    );
+    return [...head, rest];
 };

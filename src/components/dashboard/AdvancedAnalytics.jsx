@@ -26,7 +26,8 @@ import { supabase } from '../../supabase';
 import { useTheme } from '../../hooks/useTheme';
 import { Card, SectionHeader, Segmented, Stat } from '../ui';
 import { todayKey as getTodayKey } from '../../utils/dates';
-import { formatNumber } from '../../utils/formatters';
+import { formatNumber, formatKm, formatMinutes } from '../../utils/formatters';
+import { SportSplit } from '../common/SportSplit';
 import { pickPrimaryVo2, VO2_SOURCES } from '../../utils/vo2Source';
 
 const TIME_INTERVALS = [1, 5, 15, 30, 60, 180, 300, 600, 1200, 2400, 3600, 7200];
@@ -252,23 +253,33 @@ const RANGES = [
 
 const RANGE_CAPTION = { '7d': 'Últimos 7 días', '30d': 'Últimos 30 días', '90d': 'Últimos 3 meses', all: 'Desde el inicio' };
 
-/** Totales del periodo de la gráfica: lo único, además de la gráfica, que cambia con el rango. */
+/**
+ * Totales del periodo de la gráfica: lo único, además de la gráfica, que cambia con el rango.
+ * Sesiones, tiempo y distancia por deporte (B7, RF-5: nunca la suma de km de deportes distintos);
+ * la carga, al final.
+ */
 const PeriodTotals = ({ summary, range }) => {
     if (!summary) return null;
     const caption = RANGE_CAPTION[range] || 'Periodo';
+    const sports = summary.bySport || [];
+    const oneSport = sports.length === 1 && sports[0].meters > 0;
+    const totals = [
+        { label: 'Sesiones', value: formatNumber(summary.count, 0) },
+        { label: 'Tiempo', value: formatMinutes(summary.minutes) },
+        oneSport && { label: 'Distancia', value: formatKm(sports[0].meters) },
+        { label: 'Carga', value: formatNumber(summary.tss, 0) },
+    ].filter(Boolean);
     return (
         <footer data-dash="period-totals" className="mt-5 pt-4 border-t border-hairline flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
             <p className="text-xs text-ink-3">{caption}</p>
             {summary.count > 0 ? (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-4 md:gap-x-10">
-                    {[
-                        { label: 'Sesiones', value: formatNumber(summary.count, 0) },
-                        { label: 'Tiempo', value: formatNumber(summary.duration, 0), unit: 'h' },
-                        { label: 'Distancia', value: formatNumber(summary.distance, 0), unit: 'km' },
-                        { label: 'Carga', value: formatNumber(summary.tss, 0) },
-                    ].map((t) => (
-                        <Stat key={t.label} as="div" size="sm" mono label={t.label} value={t.value} unit={t.unit} className="min-w-0" />
-                    ))}
+                <div className="flex flex-col gap-3 md:items-end min-w-0">
+                    <div className={`grid gap-x-4 gap-y-4 md:gap-x-10 ${oneSport ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'}`}>
+                        {totals.map((t) => (
+                            <Stat key={t.label} as="div" size="sm" mono label={t.label} value={t.value} className="min-w-0" />
+                        ))}
+                    </div>
+                    {sports.length > 1 && <SportSplit rows={sports} className="text-xs text-ink-2-soft md:justify-end" />}
                 </div>
             ) : (
                 <p className="text-sm text-ink-3">Sin sesiones en este periodo.</p>

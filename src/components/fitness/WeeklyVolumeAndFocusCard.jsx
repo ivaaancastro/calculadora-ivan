@@ -25,18 +25,19 @@ export const WeeklyVolumeAndFocusCard = ({
             <StatsCard
                 id="volume"
                 title="Volumen semanal"
-                info="Carga de entrenamiento y horas totales acumuladas cada semana. Las barras indican la carga y la línea el tiempo."
+                info="Horas y carga de entrenamiento de cada semana. Las barras (eje izquierdo) son las horas y la línea (eje derecho), la carga."
                 className="lg:col-span-2 flex flex-col"
             >
-                <div className="flex-1 min-h-[240px]" {...chartFigureProps('Volumen semanal', summarizeSeries(weeklyChart, [{ key: 'tss', label: 'Carga' }, { key: 'hours', label: 'Horas' }]))}>
+                <div className="flex-1 min-h-[240px]" {...chartFigureProps('Volumen semanal', summarizeSeries(weeklyChart, [{ key: 'hours', label: 'Horas' }, { key: 'tss', label: 'Carga' }]))}>
                     <ResponsiveContainer width="100%" height="100%">
                         <ComposedChart data={weeklyChart}>
                             <CartesianGrid strokeDasharray="2 2" stroke={ct.anatomy.gridZinc} opacity={0.1} vertical={false} />
                             <XAxis dataKey="dateLabel" {...axisProps(ct, { fill: ct.anatomy.tick, fontWeight: null })} minTickGap={15} />
-                            <YAxis yAxisId="left" {...axisProps(ct, { fill: ct.series.tss, fontWeight: null })} />
+                            <YAxis yAxisId="hours" {...axisProps(ct, { fill: ct.series.hours, fontWeight: null })} />
+                            <YAxis yAxisId="load" orientation="right" {...axisProps(ct, { fill: ct.series.tss, fontWeight: null })} />
                             <RechartsTooltip contentStyle={chartTooltipStyle(ct)} itemStyle={{ color: ct.tooltip.ink }} isAnimationActive={false} cursor={{ stroke: ct.anatomy.cursorZinc, strokeWidth: 1 }} />
-                            <Bar yAxisId="left" dataKey="tss" name="Carga" fill={ct.series.tss} opacity={1} radius={[4, 4, 0, 0]} barSize={20} {...enter} />
-                            <Line yAxisId="left" type="monotone" dataKey="hours" name="Horas" stroke={ct.series.hours} strokeWidth={3} dot={false} {...enter} />
+                            <Bar yAxisId="hours" dataKey="hours" name="Horas" fill={ct.series.hours} opacity={1} radius={[4, 4, 0, 0]} barSize={20} {...enter} />
+                            <Line yAxisId="load" type="monotone" dataKey="tss" name="Carga" stroke={ct.series.tss} strokeWidth={3} dot={false} {...enter} />
                         </ComposedChart>
                     </ResponsiveContainer>
                 </div>

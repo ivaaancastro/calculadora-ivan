@@ -8,15 +8,15 @@ import { Button, Card, EmptyState, Input, Select } from '../ui';
 import { useConfirmDeleteActivity } from '../../hooks/useConfirmDeleteActivity';
 import { ConfirmDeleteActivityModal } from '../activity/ConfirmDeleteActivityModal';
 import { ActivitiesSummary } from './history/ActivitiesSummary';
-import { summarizeActivities, weeklyTss, groupByWeek, breakdownBySport } from '../../utils/activityGroups';
+import { summarizeActivities, weeklyHours, groupByWeek, summarizeBySport } from '../../utils/activityGroups';
 import { SportChips } from './history/SportChips';
 import { SportBreakdown } from './history/SportBreakdown';
 import { WeekHeader } from './history/WeekHeader';
 import { RowMenu } from './history/RowMenu';
 
-// Rejilla con panel lateral.
-const Layout = ({ children }) => (
-    <div data-history="layout" className="h-full xl:grid xl:grid-cols-[minmax(0,1fr)_300px] xl:gap-8 max-w-[1440px] mx-auto">{children}</div>
+// Rejilla con panel lateral; sin varios deportes no hay panel y la lista queda centrada.
+const Layout = ({ aside, children }) => (
+    <div data-history="layout" className={`h-full max-w-[1440px] mx-auto ${aside ? 'xl:grid xl:grid-cols-[minmax(0,1fr)_300px] xl:gap-8' : ''}`}>{children}</div>
 );
 
 const ROW_H = 64;
@@ -49,6 +49,9 @@ export const HistoryList = React.memo(({ activities, onDelete, onSelectActivity 
     const [searchTerm, setSearchTerm] = useState('');
     const [sportFilter, setSportFilter] = useState('all');
     const [dateFilter, setDateFilter] = useState('all');
+    const presentSports = useMemo(() => new Set((activities || []).map((a) => sportOf(a.type))), [activities]);
+    // Si se borra la última actividad del deporte filtrado, su chip desaparece: se vuelve a «Todo».
+    const activeSport = presentSports.has(sportFilter) ? sportFilter : 'all';
 
     // MOTOR DE FILTRADO
     const filteredActivities = useMemo(() => {
@@ -66,8 +69,8 @@ export const HistoryList = React.memo(({ activities, onDelete, onSelectActivity 
         }
 
         // 2. Filtro de Deporte
-        if (sportFilter !== 'all') {
-            filtered = filtered.filter((act) => sportOf(act.type) === sportFilter);
+        if (activeSport !== 'all') {
+            filtered = filtered.filter((act) => sportOf(act.type) === activeSport);
         }
 
         // 3. Filtro de Fecha
@@ -82,15 +85,15 @@ export const HistoryList = React.memo(({ activities, onDelete, onSelectActivity 
         }
 
         return filtered;
-    }, [activities, searchTerm, sportFilter, dateFilter]);
+    }, [activities, searchTerm, activeSport, dateFilter]);
 
     const summary = useMemo(
-        () => ({ totals: summarizeActivities(filteredActivities), weekly: weeklyTss(filteredActivities) }),
+        () => ({ totals: summarizeActivities(filteredActivities), weekly: weeklyHours(filteredActivities) }),
         [filteredActivities],
     );
 
-    const breakdown = useMemo(() => breakdownBySport(filteredActivities), [filteredActivities]);
-    const hasFilters = searchTerm !== '' || sportFilter !== 'all' || dateFilter !== 'all';
+    const sports = useMemo(() => summarizeBySport(filteredActivities), [filteredActivities]);
+    const hasFilters = searchTerm !== '' || activeSport !== 'all' || dateFilter !== 'all';
     const clearFilters = () => { setSearchTerm(''); setSportFilter('all'); setDateFilter('all'); };
 
     // Lista plana: se intercalan cabeceras de semana (36 px) entre filas (64 px).
@@ -130,10 +133,10 @@ export const HistoryList = React.memo(({ activities, onDelete, onSelectActivity 
 
     return (
         <>
-        <Layout>
-        <Card data-history="root" className="flex flex-col h-full overflow-hidden max-w-[1100px] mx-auto xl:max-w-none xl:mx-0">
+        <Layout aside={sports.length > 1}>
+        <Card data-history="root" className={`flex flex-col h-full overflow-hidden max-w-[1100px] mx-auto ${sports.length > 1 ? 'xl:max-w-none xl:mx-0' : ''}`}>
 
-            <ActivitiesSummary totals={summary.totals} weekly={summary.weekly} />
+            <ActivitiesSummary totals={summary.totals} sports={sports} weekly={summary.weekly} />
 
             {/* BARRA DE FILTROS ESTILO APPLE */}
             <div data-history="filters" className="p-3 sm:p-4 border-b border-line bg-sunken flex flex-col flex-wrap sm:flex-row gap-2.5 sm:gap-3 max-sm:grid max-sm:grid-cols-2 max-sm:gap-2 max-sm:[&_input]:min-h-[44px] max-sm:[&_select]:min-h-[44px]">
@@ -151,7 +154,7 @@ export const HistoryList = React.memo(({ activities, onDelete, onSelectActivity 
                     />
                 </div>
 
-                <div data-history="chips-row" className="col-span-full min-w-0 sm:order-last sm:basis-full"><SportChips value={sportFilter} onChange={setSportFilter} /></div>
+                <div data-history="chips-row" className="col-span-full min-w-0 sm:order-last sm:basis-full"><SportChips value={activeSport} onChange={setSportFilter} sports={presentSports} /></div>
 
                 {/* Selector de Fecha */}
                 <div className="max-sm:col-span-full sm:w-44 relative">
@@ -282,7 +285,7 @@ export const HistoryList = React.memo(({ activities, onDelete, onSelectActivity 
                 )}
             </div>
         </Card>
-        <SportBreakdown rows={breakdown} />
+        <SportBreakdown rows={sports} />
         </Layout>
         <ConfirmDeleteActivityModal activity={del.pending} busy={del.busy} onConfirm={del.confirm} onCancel={del.cancel} />
         </>

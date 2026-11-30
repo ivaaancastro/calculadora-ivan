@@ -7,6 +7,7 @@ import {
 } from "../utils/tssEngine";
 import { activityDayKey, addDays, todayKey } from "../utils/dates";
 import { streamsWindowStart, totalTss } from "../utils/load";
+import { summarizeActivities, summarizeBySport } from "../utils/activityGroups";
 
 // ── Constantes de timeRange ──────────────────────────────────────────────────
 const TIME_RANGE_DAYS = { '7d': 7, '30d': 30, '90d': 90, '1y': 365 };
@@ -70,6 +71,8 @@ export function usePMCMetrics({ activities, plannedWorkouts, settings, timeRange
       distribution: Object.entries(cats).map(([name, value]) => ({ name, value })),
       summary: {
         count:        visible.length,
+        minutes:      summarizeActivities(visible).minutes,
+        bySport:      summarizeBySport(visible),
         duration:     Math.floor(sumDur / 60),     // Horas
         distance:     Math.round(sumDist / 1000),  // km
         elevation:    sumElev,                      // m

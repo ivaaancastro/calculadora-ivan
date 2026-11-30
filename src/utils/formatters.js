@@ -38,6 +38,12 @@ export const formatMinutes = (minutes, { compact = false } = {}) => {
     return `${h}h${compact ? '' : ' '}${m}m`;
 };
 
+/** Distancia a partir de METROS: «3,2 km» por debajo de 10 km y sin decimales desde ahí («246 km»). */
+export const formatKm = (meters) => {
+    const km = (Number(meters) || 0) / 1000;
+    return `${km < 10 ? formatNumber(km, 1) : Math.round(km).toLocaleString('es-ES')} km`;
+};
+
 /**
  * Duración de un bloque o paso de entreno en minutos fraccionarios, con segundos:
  * 0.333 → «20s», 1.5 → «1m 30s», 15 → «15m».

@@ -136,6 +136,9 @@ describe('HistoryList: semanas, chips y panel', () => {
         expect(weeks).toHaveLength(2);
         expect(weeks[0].textContent).toContain('Semana del 9 mar');
         expect(weeks[0].textContent).toContain('2 act');
+        expect(weeks[0].textContent).toContain('2h 45m');
+        expect(weeks[0].textContent).toContain('Ciclismo 60 km');
+        expect(weeks[0].textContent).toContain('Carrera 8,0 km');
         expect(weeks[0].textContent).toContain('Carga 120');
         expect(weeks[1].textContent).toContain('Semana del 2 mar');
         expect(container.querySelectorAll('[data-history="row"]')).toHaveLength(3);
@@ -155,9 +158,15 @@ describe('HistoryList: semanas, chips y panel', () => {
         expect(screen.getByRole('button', { name: 'Carrera' }).getAttribute('aria-pressed')).toBe('true');
     });
 
+    it('solo hay chips de los deportes presentes y, con uno solo, no hay reparto', () => {
+        const { container } = render(<HistoryList activities={weekActs.slice(0, 1)} onDelete={vi.fn()} onSelectActivity={vi.fn()} />);
+        expect([...container.querySelectorAll('[data-history="chip"]')].map((c) => c.textContent)).toEqual(['Todo', 'Ciclismo']);
+        expect(container.querySelector('[data-history="breakdown"]')).toBeNull();
+    });
+
     it('sin resultados ofrece quitar filtros', () => {
         render(<HistoryList activities={weekActs} onDelete={vi.fn()} onSelectActivity={vi.fn()} />);
-        fireEvent.click(screen.getByRole('button', { name: 'Natación' }));
+        fireEvent.change(screen.getByPlaceholderText('Buscar por título...'), { target: { value: 'zzz' } });
         expect(screen.getByText('No hay resultados')).toBeTruthy();
         fireEvent.click(screen.getByRole('button', { name: 'Quitar filtros' }));
         expect(screen.queryByText('No hay resultados')).toBeNull();
