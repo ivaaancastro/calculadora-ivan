@@ -90,7 +90,9 @@ export function RouteLines({ coords, color, halo, synced }) {
                 <Polyline
                     positions={coords.slice(segment.from, segment.to + 1)}
                     interactive={false}
-                    pathOptions={{ color, weight: 6, opacity: 1, className: 'route-segment' }}
+                    // Propiedad y no `pathOptions`: Leaflet solo pone la clase al crear el trazo.
+                    className="route-segment"
+                    pathOptions={{ color, weight: 6, opacity: 1 }}
                 />
             )}
         </>
