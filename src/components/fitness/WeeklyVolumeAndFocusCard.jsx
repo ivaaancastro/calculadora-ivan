@@ -7,6 +7,7 @@ import { useChartTheme } from '../charts/useChartTheme';
 import { useChartMotion } from '../charts/useChartMotion';
 import { chartTooltipStyle, Segmented } from '../ui';
 import { StatsCard } from './StatsCard';
+import { GLOSSARY } from '../../utils/glossary';
 import { chartFigureProps, summarizeSeries } from '../charts/chartA11y';
 import { axisProps } from '../charts/axisProps.js';
 import { formatNumber } from '../../utils/formatters';
@@ -24,8 +25,8 @@ export const WeeklyVolumeAndFocusCard = ({
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
             <StatsCard
                 id="volume"
-                title="Volumen semanal"
-                info="Horas y carga de entrenamiento de cada semana. Las barras (eje izquierdo) son las horas y la línea (eje derecho), la carga."
+                title={GLOSSARY.weeklyVolume.name}
+                info={GLOSSARY.weeklyVolume.description}
                 className="lg:col-span-2 flex flex-col"
             >
                 <div className="flex-1 min-h-[240px]" {...chartFigureProps('Volumen semanal', summarizeSeries(weeklyChart, [{ key: 'hours', label: 'Horas' }, { key: 'tss', label: 'Carga' }]))}>

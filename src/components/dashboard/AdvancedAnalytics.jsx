@@ -202,19 +202,19 @@ export const AdvancedAnalytics = React.memo(({ activities, settings, timeRange, 
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
                     <KpiCard
                         className="motion-safe:[animation-delay:0.18s]"
-                        label={titled('atl')} metric="atl" icon={Battery} color={ct.series.atl}
+                        label={titled('atl')} metric="atl" info="atl" icon={Battery} color={ct.series.atl}
                         value={Math.round(model.atl)} format={(n) => String(Math.round(n))}
                         delta={atlDelta} spark={atlVals} sub="Cambio en 7 días"
                     />
                     <KpiCard
                         className="motion-safe:[animation-delay:0.24s]"
-                        label={titled('tsb')} metric="tsb" icon={Zap} color={ct.series.tsb}
+                        label={titled('tsb')} metric="tsb" info="tsb" icon={Zap} color={ct.series.tsb}
                         value={Math.round(model.tsb)} format={(n) => (Math.round(n) > 0 ? '+' : '') + Math.round(n)}
                         delta={tsbDelta} spark={tsbVals} sub="Cambio en 7 días"
                     />
                     <KpiCard
                         className="col-span-2 md:col-span-1 motion-safe:[animation-delay:0.3s]"
-                        label={GLOSSARY.acwr.name} metric="acwr" icon={Target} color={ct.series.tsb}
+                        label={GLOSSARY.acwr.name} metric="acwr" info="acwr" icon={Target} color={ct.series.tsb}
                         value={model.acwr > 0 ? model.acwr : null} format={(n) => formatNumber(n, 2)}
                         sub="Aguda / crónica · óptimo 0,8–1,3"
                         chip={<span className={`text-2xs font-bold px-2 py-0.5 rounded-full border uppercase tracking-[0.05em] ${ACWR_CHIP[acwrInfo.tone]}`}>{acwrInfo.label}</span>}

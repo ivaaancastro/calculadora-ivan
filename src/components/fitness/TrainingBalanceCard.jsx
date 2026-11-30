@@ -3,6 +3,7 @@ import { Activity } from 'lucide-react';
 import { Button, EmptyState, Segmented, Stat } from '../ui';
 import { formatNumber } from '../../utils/formatters';
 import { StatsCard } from './StatsCard';
+import { GLOSSARY } from '../../utils/glossary';
 
 const ROWS = [
     { key: 'anaerobic', label: 'Anaeróbico', zones: 'Z6–Z7', color: 'bg-purple-500' },
@@ -39,8 +40,8 @@ export const TrainingBalanceCard = ({ balance, balanceDays, setBalanceDays }) =>
     return (
         <StatsCard
             id="balance"
-            title="Distribución de carga"
-            info="Reparte la carga de cada sesión según el tiempo en cada zona. Cuentan carrera, bici, natación y otros deportes; no fuerza, yoga ni caminata."
+            title={GLOSSARY.loadBalance.name}
+            info={GLOSSARY.loadBalance.description}
             actions={
                 <Segmented
                     variant="card"

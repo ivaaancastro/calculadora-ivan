@@ -15,7 +15,7 @@ describe('buildMonthSummary', () => {
         const s = buildMonthSummary({ ...base, plannedWorkouts: [act('2026-06-20T10:00:00')] });
         expect(s.empty).toBe(false);
         expect(s.pending).toBe(1);
-        expect(s.sentence).toMatch(/1 planificada\./);
+        expect(s.sentence).toBe('Aún no has registrado sesiones este mes.');
     });
     it('suma carga/tiempo y compara el tiempo con el mes anterior', () => {
         const s = buildMonthSummary({
@@ -28,15 +28,19 @@ describe('buildMonthSummary', () => {
         expect(s.deltaPct).toBe(20);
         expect(s.minutes).toBe(120);
         expect(s.minutesPrev).toBe(100);
-        expect(s.sentence).toMatch(/^Llevas 2 sesiones y 2h este mes/);
-        expect(s.sentence).toMatch(/20 % más que en los mismos días del mes anterior/);
+        expect(s.sentence).toBe('Un 20 % más tiempo que en los mismos días del mes anterior.');
     });
-    it('BUG-2: «sesiones» bien escrito y «sesión» en singular', () => {
-        const dos = buildMonthSummary({ ...base, activities: [act('2026-06-02T10:00:00'), act('2026-06-03T10:00:00')] });
-        expect(dos.sentence).toMatch(/Llevas 2 sesiones /);
-        expect(dos.sentence).not.toMatch(/sesiónes/);
-        const una = buildMonthSummary({ ...base, activities: [act('2026-06-02T10:00:00')] });
-        expect(una.sentence).toMatch(/Llevas 1 sesión /);
+    it('R4 / D6: la frase no repite sesiones, tiempo, plan ni cumplimiento', () => {
+        const s = buildMonthSummary({
+            ...base,
+            activities: [act('2026-06-02T10:00:00'), act('2026-05-10T10:00:00', { duration: 120 })],
+            plannedWorkouts: [act('2026-06-02T07:00:00'), act('2026-06-20T07:00:00')],
+        });
+        expect(s.sentence).toBe('Un 50 % menos tiempo que en los mismos días del mes anterior.');
+    });
+    it('con una diferencia menor del 2 % dice que el tiempo es parecido', () => {
+        const s = buildMonthSummary({ ...base, activities: [act('2026-06-02T10:00:00'), act('2026-05-10T10:00:00')] });
+        expect(s.sentence).toBe('Un tiempo parecido al de los mismos días del mes anterior.');
     });
     it('BUG-2 / D2: el mes en curso se compara con los mismos días del mes anterior', () => {
         // Hoy 15 de junio: cuenta el 10 de mayo, no el 20 de mayo.
@@ -56,7 +60,7 @@ describe('buildMonthSummary', () => {
         expect(s.tssPrev).toBe(100);
         expect(s.deltaPct).toBe(100);
         expect(s.comparedDays).toBeNull();
-        expect(s.sentence).toMatch(/100 % más que el mes anterior/);
+        expect(s.sentence).toBe('Un 100 % más tiempo que el mes anterior.');
     });
     it('mes en curso el 31 frente a un mes anterior de 30 días: compara el mes completo', () => {
         const s = buildMonthSummary({
@@ -77,7 +81,7 @@ describe('buildMonthSummary', () => {
     it('delta nulo sin mes anterior', () => {
         const s = buildMonthSummary({ ...base, activities: [act('2026-06-02T10:00:00')] });
         expect(s.deltaPct).toBeNull();
-        expect(s.sentence).not.toMatch(/anterior/);
+        expect(s.sentence).toBe('');
     });
     it('cumplimiento: plan cumplido el mismo día y deporte', () => {
         const s = buildMonthSummary({
@@ -88,6 +92,5 @@ describe('buildMonthSummary', () => {
         expect(s.planned).toBe(2);
         expect(s.done).toBe(1);
         expect(s.compliance).toBe(50);
-        expect(s.sentence).toMatch(/50 %/);
     });
 });

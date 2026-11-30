@@ -54,7 +54,12 @@ function Charts({ streams, sport, isPaceBased, blocks }) {
     const full = useMemo(() => buildSeries(streams, sport), [streams, sport]);
     const data = useMemo(() => (segment ? buildSeries(streams, sport, segment) : full), [streams, sport, segment, full]);
     const stats = useMemo(() => segmentStats(streams, segment, sport), [streams, segment, sport]);
-    const peaks = useMemo(() => peakPoints(streams, sport), [streams, sport]);
+    // Con la tarjeta «Picos de potencia» (bici), el pico de vatios solo se dice allí (B6, R7).
+    const powerCard = Boolean(blocks?.detail?.powerPeaks) && (streams.watts?.data?.length ?? 0) > 30;
+    const peaks = useMemo(() => {
+        const found = peakPoints(streams, sport);
+        return powerCard ? { ...found, watts: null } : found;
+    }, [streams, sport, powerCard]);
     const xDomain = useMemo(() => [xs[from], xs[to]], [xs, from, to]);
 
     const plotRef = useRef(null);

@@ -21,6 +21,13 @@ export const GLOSSARY = Object.freeze({
     ftp: entry('FTP', 'Potencia que puedes sostener alrededor de una hora.', { unit: UNITS.power }),
     ftpEstimated: entry('FTP estimado', 'FTP calculado a partir de tus mejores esfuerzos.', { unit: UNITS.power }),
 
+    // Tarjetas de Rendimiento.
+    thresholds: entry('Umbrales actuales', 'Tus valores de referencia, configurados en tu perfil.'),
+    loadBalance: entry('Distribución de carga', 'Reparte la carga de cada sesión según el tiempo en cada zona. Cuentan carrera, bici, natación y otros deportes; no fuerza, yoga ni caminata.'),
+    powerProfile: entry('Perfil de potencia', 'Tu potencia máxima comparada con categorías típicas (Coggan).'),
+    racePrediction: entry('Pronóstico de carrera', 'Predicción teórica basada en tu VO₂max de carrera (estimado de ritmo y FC).'),
+    weeklyVolume: entry('Volumen semanal', 'Horas y carga de entrenamiento de cada semana. Las barras (eje izquierdo) son las horas y la línea (eje derecho), la carga.'),
+
     // Cifras del detalle de actividad.
     kcal: entry('Calorías', 'Las kilocalorías son una estimación de la energía que has gastado en la actividad. Es un dato aproximado: en bici procede del trabajo mecánico (kJ), que equivale casi 1:1 a kcal.'),
     if: entry('IF', 'El Factor de Intensidad (IF) relaciona la intensidad media de la actividad con tu intensidad máxima sostenible (umbral). Un IF de 1,00 equivale a esforzarte al límite durante una hora. Valores más altos indican una sesión más exigente.'),

@@ -18,17 +18,17 @@ describe('buildFormSummary', () => {
     expect(r.state).toBe('insufficient');
     expect(r.sentence).toMatch(/Aún no hay carga/);
   });
-  it('incluye tendencia al alza con coma decimal', () => {
+  it('la frase no repite la variación a 28 días (R1)', () => {
     const r = buildFormSummary({ ctl: 60, tsb: -3, loadTrend: 4.25 });
-    expect(r.sentence).toContain('sube un 4,3 % en 28 días');
+    expect(r.sentence).not.toMatch(/28 días|%/);
+    expect(r.sentence.endsWith('.')).toBe(true);
     expect(r.tone).toBe('productive');
   });
-  it('tendencia estable dentro de ±2 %', () => {
-    expect(buildFormSummary({ ctl: 60, tsb: 8, loadTrend: 1 }).sentence).toContain('se mantiene estable');
-  });
-  it('avisa de ACWR alto y bajo, y de rampa alta', () => {
+  it('avisa de ratio alto y de rampa alta', () => {
     expect(buildFormSummary({ ctl: 60, tsb: -3, acwr: 1.7 }).sentence).toMatch(/Ojo/);
-    expect(buildFormSummary({ ctl: 60, tsb: -3, acwr: 0.5 }).sentence).toMatch(/baja respecto/);
     expect(buildFormSummary({ ctl: 60, tsb: -3, acwr: 1, rampRate: 9 }).sentence).toMatch(/rampa/);
+  });
+  it('el ratio bajo solo lo dice su tarjeta (R2)', () => {
+    expect(buildFormSummary({ ctl: 60, tsb: -3, acwr: 0.5 }).sentence).not.toMatch(/baja respecto|carga reciente/);
   });
 });

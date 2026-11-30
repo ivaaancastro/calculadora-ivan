@@ -9,6 +9,7 @@ import { useChartTheme } from '../charts/useChartTheme';
 import { useChartMotion } from '../charts/useChartMotion';
 import { Button, chartTooltipStyle, Segmented } from '../ui';
 import { StatsCard } from './StatsCard';
+import { GLOSSARY } from '../../utils/glossary';
 import { formatNumber } from '../../utils/formatters';
 import { chartFigureProps, summarizeCategories } from '../charts/chartA11y';
 import { axisProps } from '../charts/axisProps.js';
@@ -32,8 +33,8 @@ export const PowerProfileCard = ({
     return (
         <StatsCard
             id="power-profile"
-            title="Perfil de potencia"
-            info="Tu potencia máxima comparada con categorías típicas (Coggan)."
+            title={GLOSSARY.powerProfile.name}
+            info={GLOSSARY.powerProfile.description}
             actions={
                 <Button variant="secondary" aria-expanded={showPowerConfig} onClick={() => setShowPowerConfig(!showPowerConfig)} className="flex items-center gap-2">
                     <Settings size={14} aria-hidden="true" /> {showPowerConfig ? 'Cerrar' : 'Configurar'}

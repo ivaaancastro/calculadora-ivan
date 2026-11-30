@@ -238,10 +238,10 @@ export const FitnessStatsPage = ({
         <div data-stats="page" className="animate-in fade-in duration-500 w-full max-w-content mx-auto px-4 sm:px-8 pt-4 md:pt-8 pb-8 md:pb-16 flex flex-col gap-section md:gap-section-lg max-sm:[&_button[aria-pressed]]:min-h-[44px]">
             <header data-stats="header">
                 <h2 className="text-[26px] md:text-3xl font-bold text-ink tracking-tight">Rendimiento</h2>
-                <p className="text-sm font-medium text-ink-3 mt-1.5">Perfil fisiológico y recuperación</p>
+                <p className="text-sm font-medium text-ink-3 mt-1.5">Perfil fisiológico y de entrenamiento</p>
             </header>
 
-            <StatsHero metrics={currentMetrics} hrv={stats.hrv} />
+            <StatsHero metrics={currentMetrics} />
 
             <div className="flex flex-col gap-4 md:gap-6">
                 <Segmented

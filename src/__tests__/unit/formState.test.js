@@ -24,6 +24,5 @@ describe('formState: fuente única de umbrales de TSB (BUG-6, D3)', () => {
         expect(dashboard.label).toBe(FORM_STATES.peak.label);
         expect(stats.chip.label).toBe(dashboard.label);
         expect(stats.chip.tone).toBe(dashboard.tone);
-        expect(stats.text).toContain(FORM_STATES.peak.lead);
     });
 });

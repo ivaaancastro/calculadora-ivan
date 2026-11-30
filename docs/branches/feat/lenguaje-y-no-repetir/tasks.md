@@ -35,9 +35,24 @@ tratan como 0–10; se retiró el rótulo «De 0 a 10» hasta arreglarlo. Tambi�
 de la cabecera del detalle y los títulos de las tarjetas de Inicio se cortan.
 
 ## PR 3 · No repetir y explicar (RF-4, RF-5, RF-6)
-- [ ] R1–R7
-- [ ] VFC solo en Salud, sin «Estrés» calculado
-- [ ] Popovers desde el glosario
+- [x] R1–R7
+- [x] VFC solo en Salud, sin «Estrés» calculado
+- [x] Popovers desde el glosario
+
+Cambios visibles derivados: Calendario pierde la flecha de % junto a «Tiempo» (lo dice la frase); el subtítulo de
+Rendimiento es «Perfil fisiológico y de entrenamiento»; «Umbrales actuales» ya no lista referencias en su
+explicación; las etiquetas de Fatiga y Forma ocupan dos líneas a 390 px y el chip del ratio baja de línea.
+D5-A: sin datos de dispositivo ya no se muestra la VFC que se leía de las actividades. El cálculo y la escala
+del esfuerzo no se tocan (`fix/esfuerzo-escala`).
+
+Popovers (D7): el detalle no muestra CTL, ATL, TSB, ratio ni VFC; en Calendario los explica la leyenda semanal
+(escritorio). R5: «Sin plan» solo sale si alguna semana del mes tiene carga planificada. Sin prueba unitaria
+propia para R5 y R7.
+
+Verificado: `npm run verify`; E2E completo local contra la build (222 pasan, 25 omitidos, 1 solape que se
+corrigió) y, tras los dos ajustes de tarjetas, `layout`, `mobile`, `popovers` y `metrics` (124 pasan, 11
+omitidos). Sin casos E2E nuevos. Capturas antes/después a 1440 y 390 px, claro y oscuro (puntero fino; las
+cifras animadas pueden salir a medias).
 
 ## PR 4 · Gráfica de la Forma (RF-7)
 - [ ] Panel propio con eje visible, línea 0 y banda óptima

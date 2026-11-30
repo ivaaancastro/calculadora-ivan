@@ -7,6 +7,7 @@ import { getZoneColor } from './calendarHelpers';
 import { SportIcon } from '../common/SportIcon';
 import { SportSplit } from '../common/SportSplit';
 import { InfoPopover } from '../ui';
+import { GLOSSARY, titled } from '../../utils/glossary';
 import { formatMinutes, formatNumber } from '../../utils/formatters';
 import { toDateKey, formatWeekdayShort } from '../../utils/dates';
 import { getSessionState, planProgress } from '../../utils/calendarLoad';
@@ -58,11 +59,14 @@ const WeekFigure = ({ label, value, tone = 'text-ink-2-soft' }) => (
 /** Qué son las tres cifras de la semana (antes, un `title` por cifra). */
 const WeekLegend = ({ projected }) => (
     <>
-        <ul className="m-0 p-0 list-none">
-            <li>Fitness (CTL)</li>
-            <li>Fatiga (ATL)</li>
-            <li>Forma (TSB)</li>
-        </ul>
+        <dl className="m-0 space-y-1.5">
+            {['ctl', 'atl', 'tsb'].map((id) => (
+                <div key={id}>
+                    <dt className="font-semibold">{titled(id)}</dt>
+                    <dd className="m-0">{GLOSSARY[id].description}</dd>
+                </div>
+            ))}
+        </dl>
         {projected && <p className="mt-1.5">Valores proyectados</p>}
     </>
 );
@@ -80,7 +84,10 @@ export const CalendarMonthView = ({
     handleOpenPlanModal,
     onSelectActivity,
     setViewingPlan,
-}) => (
+}) => {
+                // «Sin plan» solo tiene sentido si alguna semana del mes sí lo tiene (B6, R5).
+                const monthHasPlan = calendarGrid.some((week) => computeWeekStats(week, activitiesByDate).weekPlannedTSS > 0);
+                return (
                 <>
                     <div className="w-full relative">
 
@@ -110,7 +117,7 @@ export const CalendarMonthView = ({
                                             <span>
                                                 {trained
                                                     ? <><span className="font-semibold text-ink-3">{formatMinutes(weekDuration, { compact: true })}</span>{(weekRealizedTSS > 0 || progress.hasPlan) && <> · Carga {progress.hasPlan ? `${progress.realized}/${progress.planned}` : progress.realized}</>}</>
-                                                    : progress.hasPlan ? `Carga planificada ${progress.planned}` : 'Sin plan'}
+                                                    : progress.hasPlan ? `Carga planificada ${progress.planned}` : monthHasPlan && 'Sin plan'}
                                             </span>
                                         </div>
 
@@ -162,7 +169,7 @@ export const CalendarMonthView = ({
                                                             <div className={`h-full rounded-full transition-paint ${PLAN_BAR[progress.level]}`} style={{ width: `${progress.pct}%` }} />
                                                         </div>
                                                     </>
-                                                ) : (
+                                                ) : monthHasPlan && (
                                                     <span data-cal="plan-progress" className="text-[11px] text-ink-4">Sin plan</span>
                                                 )}
                                             </div>
@@ -372,4 +379,5 @@ export const CalendarMonthView = ({
                         </div>
                     </div>
                 </>
-);
+                );
+};

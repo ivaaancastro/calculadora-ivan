@@ -53,4 +53,10 @@ describe('AnalysisSidebar · Comentarios del entrenador', () => {
         expect(screen.getByText('Comentarios del entrenador')).toBeTruthy();
         expect(screen.getByText('Hola coach')).toBeTruthy();
     });
+
+    it('R6: el beneficio solo lo nombra el chip, no los medidores', () => {
+        render(<AnalysisSidebar {...base} trainingEffect={{ ...te, aerobicLabel: 'Mantenimiento', anaerobicLabel: 'Ligero' }} fitnessAnalysis={{ insights: [] }} />);
+        expect(screen.getAllByText('Mantenimiento')).toHaveLength(1);
+        expect(screen.getByText('Ligero')).toBeTruthy();
+    });
 });
