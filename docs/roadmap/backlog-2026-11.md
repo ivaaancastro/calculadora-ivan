@@ -17,7 +17,7 @@ Base auditada: `develop` @ `cb595b8` (igual que `main` salvo el merge de la rele
 | B2 Detalle de actividad | 2 | B1, B5 (y B3 por el mapa) | En `develop`; falta probar en iPhone | `feat/detalle-graficas` (última) | #182, #191 | `b2-detalle` |
 | B4 Calendario | 2 | B1, B5 | En `develop`; falta probar en iPhone | `feat/calendario-heatmap` | #183 | `b4-calendario` |
 | B7 Modo por deporte | 3 | B1 + brainstorming | En `develop` (3 de 3); falta probar en iPhone | `feat/modo-por-deporte-resumenes` (última) | #195, #197, #199 | `b7-deporte` |
-| B6 Lenguaje y no repetir | 3 | B1, B2, B7 | PR 1 y 2 de 4 en `develop`; PR 3 por empezar | `feat/b6-glosario` | #202, #205 | `b6-lenguaje` |
+| B6 Lenguaje y no repetir | 3 | B1, B2, B7 | PR 1–3 de 4 en `develop`; queda el PR 4 (gráfica de la Forma) | `feat/b6-no-repetir` (última) | #202, #205, #208 | `b6-lenguaje` |
 | B8b Sincronización Strava | 4 | B8a | Pendiente | — | — | — |
 | B9 Integraciones de salud (investigación) | 4 | — | Pendiente | — | — | — |
 | B10 Marca, iOS y marketing | 5 | B9 (iOS) | Bloqueado | — | — | — |
@@ -73,7 +73,7 @@ Hecho en dos PR. #182: gráficas antes de Impacto y Coach, sin pestaña Detalle 
 ### B6 Lenguaje y no repetir
 - **Existe:** `activityMetricDescriptions.js` (solo detalle) y `e2e/metrics.spec.js` (una vez por pantalla).
 - **Falta:** glosario único (CTL, ATL, TSB, VFC…), inventario entre pantallas; «Forma» y «Carga» significan varias cosas. El visor de una sesión planificada sin nombre titula «Entrenamiento de Ride» (tipo sin traducir).
-- **Fix aparte, escala del esfuerzo:** Salud calcula el esfuerzo en 0–100 y la pantalla lo lee en 0–10. Spec y plan en `fix/esfuerzo-escala` (sesión `fix-escala-del-esfuerzo`); según la sesión, aprobados con escala 0–100 y sin código todavía; falta decidir si espera al PR 3 de B6.
+- **Fix aparte, escala del esfuerzo:** Salud calcula el esfuerzo en 0–100 y la pantalla lo lee en 0–10. Spec y plan en `fix/esfuerzo-escala` (sesión `fix-escala-del-esfuerzo`); según la sesión, aprobados con escala 0–100 y sin código todavía; ya cumplida la espera a los PR 2 y 3 de B6, por reanudar.
 
 ### B8b Sincronización Strava
 - **Existe:** sync manual con botón en cabecera; canje de token en Edge Function.
