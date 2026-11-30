@@ -99,6 +99,9 @@ test('bici sin potenciómetro: sin Potencia; récords y VO₂max al final de Car
   const panel = page.getByRole('tabpanel', { name: 'Carga' });
   for (const id of ['balance', 'thresholds', 'vo2', 'mmp']) await expect(panel.locator(`[data-card="${id}"]`)).toBeVisible();
   await expect(panel.locator('[data-card="mmp"]').getByRole('button', { name: 'Potencia', exact: true })).toHaveCount(0);
+  // La eficiencia sale de la velocidad: los vatios estimados no aparecen.
+  await expect(panel.getByText('Velocidad / FC')).toBeVisible();
+  await expect(panel.getByText('Potencia / FC')).toHaveCount(0);
   // Como mucho una consulta, y solo pide un id.
   expect(powerMeterRequests.length).toBeLessThanOrEqual(1);
   for (const url of powerMeterRequests) expect(new URL(url).search).toContain('select=id&');

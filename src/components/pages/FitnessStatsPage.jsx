@@ -94,6 +94,7 @@ export const FitnessStatsPage = ({
         currentVo2,
         vo2Level,
         analytics,
+        ef,
         currentCurve,
         isPace,
         curveColor,
@@ -130,7 +131,7 @@ export const FitnessStatsPage = ({
             vo2Level={vo2Level}
             hasVo2={hasVo2}
             fromPower={fromPower}
-            action={sport === 'bike' && !fromPower ? goProfile : undefined}
+            action={goProfile}
         />
     );
     const recordsCard = (sport, deepSync = handleDeepSync) => (
@@ -148,6 +149,7 @@ export const FitnessStatsPage = ({
             curveUnit={curveUnit}
             isPace={isPace}
             analytics={analytics}
+            ef={ef}
             peaksViewMode={peaksViewMode}
             setPeaksViewMode={setPeaksViewMode}
             telemetryStats={telemetryStats}

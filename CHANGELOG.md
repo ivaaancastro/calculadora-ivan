@@ -13,6 +13,8 @@ Spec, plan y tareas en `docs/branches/feat/modo-por-deporte/`.
 - `feat(rendimiento):` cada pestaña muestra sus propios VO₂máx y récords, sin selector de deporte; sin potenciómetro, los de bici pasan a Carga, sin potencia, y los umbrales ocultan FTP o ritmo según los deportes.
 - `feat(calendario):` el visor de entrenos muestra el IF solo en bici y con potenciómetro.
 - `fix(actividades):` un único clasificador de deporte: «Weight Training» es fuerza y «footing», carrera.
+- `fix(rendimiento):` sin potenciómetro la eficiencia de bici sale de la velocidad, nunca de vatios estimados; sin datos no se pinta la gráfica.
+- `fix(rendimiento):` un «sin potenciómetro» confirmado se mantiene al llegar salidas nuevas; la curva no salta sola a Potencia y el VO₂máx vacío vuelve a ofrecer «Configurar umbrales».
 
 ### Changed — Modo por deporte (B7, PR 1, `feat/modo-por-deporte`)
 Spec, plan y tareas en `docs/branches/feat/modo-por-deporte/`.

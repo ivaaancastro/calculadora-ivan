@@ -3,7 +3,7 @@
  * futuro se aplicaría sobre el objeto devuelto.
  */
 import { useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { supabase } from '../supabase';
 import { requireUserId } from './queries/useActivitiesQuery';
 import { powerMeterState, readSportPresence } from '../utils/sportPresence';
@@ -38,6 +38,9 @@ export const useSportPresence = (activities) => {
         queryFn: () => fetchMeasuredPower(found.powerCandidates),
         enabled: found.powerCandidates.length > 0 && !found.cachedPower,
         staleTime: 1000 * 60 * 30,
+        // Si cambian las candidatas, vale la última respuesta hasta que llegue la nueva: un «no»
+        // confirmado no vuelve a «pendiente» (la pestaña Potencia reaparecería un momento).
+        placeholderData: keepPreviousData,
     });
     const powerMeter = powerMeterState(found, data);
     return useMemo(() => ({ run: found.run, bike: found.bike, powerMeter }), [found.run, found.bike, powerMeter]);

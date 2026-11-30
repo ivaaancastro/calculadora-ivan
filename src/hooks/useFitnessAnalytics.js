@@ -10,6 +10,7 @@ import { activityDayKey, addDays, parseDateKey, todayKey } from '../utils/dates'
 import { weeklyLoads } from '../utils/load';
 import { loadDistribution } from '../utils/loadDistribution';
 import { bestAverages } from '../utils/streamTime';
+import { formatNumber } from '../utils/formatters';
 import { HR_ZONE_LABELS, hrSettingsFor, hrZoneMins, secondsInZones } from '../utils/zones';
 
 export const formatInterval = (secs) => {
@@ -120,7 +121,7 @@ export const useFitnessAnalytics = (activities, settings, options = {}) => {
                 zonesChart: [], weeklyChart: [],
                 curves: { all: { spd: [], hr: [], pwr: [] }, bike: { spd: [], hr: [], pwr: [] }, run: { spd: [], hr: [], pwr: [] } },
                 allTimeCurves: { all: { spd: [], hr: [], pwr: [] }, bike: { spd: [], hr: [], pwr: [] }, run: { spd: [], hr: [], pwr: [] } },
-                efData: { bike: [], run: [] },
+                efData: { bike: [], bikeSpeed: [], run: [] },
                 periodPeaks: { all: { hr: {}, spd: {}, pwr: {} }, bike: { hr: {}, spd: {}, pwr: {} }, run: { hr: {}, spd: {}, pwr: {} } },
                 allTimePeaks: { all: { hr: {}, spd: {}, pwr: {} }, bike: { hr: {}, spd: {}, pwr: {} }, run: { hr: {}, spd: {}, pwr: {} } },
                 peaksRecord: { all: { hr: {}, spd: {}, pwr: {} }, bike: { hr: {}, spd: {}, pwr: {} }, run: { hr: {}, spd: {}, pwr: {} } }
@@ -166,7 +167,8 @@ export const useFitnessAnalytics = (activities, settings, options = {}) => {
             run: { hr: initPeaks(), spd: initPeaks(), pwr: initPeaks() }
         };
 
-        const efData = { bike: [], run: [] };
+        // Bici: por vatios (`bike`) y por velocidad (`bikeSpeed`), para quien no tiene potenciómetro.
+        const efData = { bike: [], bikeSpeed: [], run: [] };
 
         const updatePeak = (targetPeaks, sport, metric, window, value, act) => {
             if (value > targetPeaks[sport][metric][window].value) {
@@ -192,6 +194,17 @@ export const useFitnessAnalytics = (activities, settings, options = {}) => {
                         id: act.id,
                         hr: Math.round(act.hr_avg),
                         watts: Math.round(act.watts_avg)
+                    });
+                }
+                if (isBike && speedMs > 2) {
+                    efData.bikeSpeed.push({
+                        date: act.date,
+                        dateLabel: baseDateLabel,
+                        ef: Number(((speedMs * 60) / act.hr_avg).toFixed(2)),
+                        name: act.name,
+                        id: act.id,
+                        hr: Math.round(act.hr_avg),
+                        speed: formatNumber(speedMs * 3.6, 1)
                     });
                 }
                 if (isRun && speedMs > 2) {
@@ -349,13 +362,21 @@ export const useFitnessAnalytics = (activities, settings, options = {}) => {
         };
     }, [activities, settings, mmpTimeframe, intensityTimeframe, peaksViewMode]);
 
+    // Sin potenciómetro los vatios medios de Strava son estimados: la EF de bici sale de la velocidad.
+    const efKind = sport === 'run' ? 'pace' : (hasPowerMeter ? 'power' : 'speed');
+    const ef = {
+        kind: efKind,
+        data: analytics.efData[{ pace: 'run', power: 'bike', speed: 'bikeSpeed' }[efKind]]
+    };
+
     // La curva de potencia solo se ofrece con datos (o, en bici, con potenciómetro).
     const offersPowerCurve = (sport === 'bike' && hasPowerMeter) ||
         Object.values(analytics.allTimePeaks?.[sport]?.pwr || {}).some((peak) => peak.value > 0);
     const curveTypes = offersPowerCurve ? ['power', 'speed', 'hr'] : ['speed', 'hr'];
     const curveType = curveTypes.includes(curveChoice)
         ? curveChoice
-        : (sport === 'bike' && offersPowerCurve ? 'power' : 'speed');
+        // Sin potenciómetro no se salta sola a Potencia cuando cargan streams antiguos con vatios.
+        : (sport === 'bike' && hasPowerMeter ? 'power' : 'speed');
 
     const currentCurve = useMemo(() => {
         if (!analytics?.curves) return [];
@@ -447,6 +468,7 @@ export const useFitnessAnalytics = (activities, settings, options = {}) => {
         currentVo2,
         vo2Level,
         analytics,
+        ef,
         currentCurve,
         isPace,
         curveColor,
