@@ -9,6 +9,7 @@ pantalla necesita una de estas cifras, la lee de aquí: no la recalcula ni la vu
 | Carga por periodo, ACWR, rampa, tendencia, monotonía | `src/utils/load.js` |
 | Distribución de carga | `src/utils/loadDistribution.js` |
 | Zonas de FC, potencia y ritmo | `src/utils/zones.js` |
+| Picos, media por tiempo y potencia normalizada | `src/utils/streamTime.js` (NP: `calculateNPAndDuration` en `tssEngine.ts`) |
 | Días y semanas | `src/utils/dates.js` |
 | Estado de forma | `src/utils/formState.js` |
 
@@ -20,9 +21,8 @@ pantalla necesita una de estas cifras, la lee de aquí: no la recalcula ni la vu
 
 ## 2. TSS de una sesión (`calculateActivityTSS`)
 Se usa la primera fuente disponible:
-1. **Potencia (bici).** Potencia normalizada (media móvil de 30 s, a la cuarta potencia; los
-   huecos de más de 10 s se acortan a 10 s): `TSS = s × NP² / (FTP² × 36)`. Sin streams, la misma
-   fórmula con los vatios medios.
+1. **Potencia (bici).** Potencia normalizada (§7): `TSS = s × NP² / (FTP² × 36)`, con `s` los
+   segundos de la serie activa. Sin streams, la misma fórmula con los vatios medios.
 2. **FC en streams (hrTSS).** TRIMP de Banister, `Σ min × d × y × e^(b·d)`, con
    `d = (FC − reposo) / (máx − reposo)`; `y, b` = 0,64 y 1,92 (hombre) o 0,86 y 1,67 (mujer).
    `TSS = 100 × TRIMP / TRIMP de 1 h al LTHR`. Los huecos de más de 5 min no cuentan.
@@ -84,3 +84,26 @@ Reparte el TSS de cada sesión en tres categorías:
 del EPOC estimado latido a latido (Firstbeat, propietario) y usa objetivos personales; aquí los
 objetivos son fijos, la FC responde tarde en intervalos cortos (infravalora lo anaeróbico sin
 potenciómetro) y las sesiones estimadas no distinguen intervalos. Las cifras no coinciden.
+
+## 7. Potencia y picos (`streamTime`)
+Los streams no tienen siempre una muestra por segundo: todo se mide en **segundos reales**.
+
+- Cada muestra cubre el intervalo que termina en ella; la primera cuenta 1 s. Los tiempos
+  repetidos se ignoran.
+- **Pausa:** un hueco mayor que `max(10 s, 2 × mediana de los intervalos)`. Uno menor se rellena
+  con la muestra; tras una pausa, la muestra cuenta solo el segundo en que se reanuda.
+- **Picos de potencia y velocidad:** mejor media de N segundos seguidos; la pausa y las muestras
+  sin dato valen 0. Una sesión de menos de N segundos no tiene pico.
+- **Picos de FC:** la ventana promedia solo los segundos con pulso y exige que sean al menos el
+  90 % de ella: admite paradas cortas, no una pausa que baje de ese porcentaje. La duración tiene
+  que ser completa. La misma regla vale para el pulso que acompaña a un pico de potencia o ritmo
+  en el VO2máx.
+- Un pico más corto que el intervalo de grabación muestra el valor grabado.
+- **NP:** serie a 1 Hz con cada pausa acortada al umbral (rellena con la muestra que reanuda),
+  media móvil de 30 s, a la cuarta potencia, media y raíz cuarta. La del detalle es la del TSS.
+- **Potencia media** (y `VI = NP / media`) y **trabajo:** ponderados por tiempo, sin pausas.
+- Los usan: detalle, récords, eFTP y su historial, perfil de potencia, VO2máx por picos y el
+  escáner de LTHR del Perfil.
+
+**Aún por muestras** (pendiente): VO2máx de estado estable, desacople y EF, efecto anaeróbico,
+pendiente de subidas, y medias de vuelta y de cadencia.

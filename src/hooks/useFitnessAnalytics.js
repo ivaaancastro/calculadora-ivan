@@ -9,6 +9,7 @@ import { sportOf } from '../utils/sport';
 import { activityDayKey, addDays, parseDateKey, todayKey } from '../utils/dates';
 import { weeklyLoads } from '../utils/load';
 import { loadDistribution } from '../utils/loadDistribution';
+import { bestAverages } from '../utils/streamTime';
 import { HR_ZONE_LABELS, hrSettingsFor, hrZoneMins, secondsInZones } from '../utils/zones';
 
 export const formatInterval = (secs) => {
@@ -142,28 +143,6 @@ export const useFitnessAnalytics = (activities, settings, options = {}) => {
         const zonesData = [0, 0, 0, 0, 0, 0, 0];
         const sortedActivities = [...activities].sort((a, b) => new Date(a.date) - new Date(b.date));
 
-        const getPeakByTime = (data, timeData, windowSecs) => {
-            if (!data || !timeData || data.length === 0) return 0;
-            let maxAvg = 0;
-            let startIdx = 0;
-            let currentSum = 0;
-            let currentCount = 0;
-            for (let endIdx = 0; endIdx < timeData.length; endIdx++) {
-                currentSum += data[endIdx];
-                currentCount++;
-                while (timeData[endIdx] - timeData[startIdx] > windowSecs) {
-                    currentSum -= data[startIdx];
-                    currentCount--;
-                    startIdx++;
-                }
-                if (timeData[endIdx] - timeData[startIdx] >= windowSecs * 0.95) {
-                    const avg = currentSum / currentCount;
-                    if (avg > maxAvg) maxAvg = avg;
-                }
-            }
-            return maxAvg;
-        };
-
         const initPeaks = () => {
             const p = {};
             TIME_INTERVALS.forEach(i => {
@@ -239,8 +218,8 @@ export const useFitnessAnalytics = (activities, settings, options = {}) => {
                         }
                     }
 
-                    TIME_INTERVALS.forEach(w => {
-                        const peak = getPeakByTime(hrData, timeData, w);
+                    bestAverages(hrData, timeData, TIME_INTERVALS, { hr: true }).forEach((peak, idx) => {
+                        const w = TIME_INTERVALS[idx];
                         if (peak > 0) {
                             // Récords absolutos (histórico de siempre)
                             updatePeak(allTimePeaks, 'all', 'hr', w, peak, act);
@@ -259,8 +238,8 @@ export const useFitnessAnalytics = (activities, settings, options = {}) => {
 
                 if (act.streams_data.velocity_smooth) {
                     const spdData = act.streams_data.velocity_smooth.data;
-                    TIME_INTERVALS.forEach(w => {
-                        const peak = getPeakByTime(spdData, timeData, w);
+                    bestAverages(spdData, timeData, TIME_INTERVALS).forEach((peak, idx) => {
+                        const w = TIME_INTERVALS[idx];
                         if (peak > 0) {
                             // Récords absolutos
                             updatePeak(allTimePeaks, 'all', 'spd', w, peak, act);
@@ -279,8 +258,8 @@ export const useFitnessAnalytics = (activities, settings, options = {}) => {
 
                 if (act.streams_data.watts) {
                     const pwrData = act.streams_data.watts.data;
-                    TIME_INTERVALS.forEach(w => {
-                        const peak = getPeakByTime(pwrData, timeData, w);
+                    bestAverages(pwrData, timeData, TIME_INTERVALS).forEach((peak, idx) => {
+                        const w = TIME_INTERVALS[idx];
                         if (peak > 0) {
                             // Récords absolutos
                             updatePeak(allTimePeaks, 'all', 'pwr', w, peak, act);
