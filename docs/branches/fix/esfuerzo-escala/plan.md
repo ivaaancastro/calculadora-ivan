@@ -4,17 +4,18 @@
 Los PR 2 (#205, abierto) y 3 de B6 editan `useWellnessAnalytics.js` y `HealthPage.jsx`. El código empieza
 cuando ambos estén en `develop`; entonces se actualiza la rama y se revisan las líneas citadas.
 
-## Pasos (opción A)
+## Pasos (D1 = 0–100)
 1. Actualizar `fix/esfuerzo-escala` sobre `origin/develop` y confirmar que el test de reproducción sigue
-   fallando (el PR 2 cambia textos, no la escala).
-2. En el hook, `effortScore = Math.round(100 · (1 − e^(−carga/110))) / 10` (0–10, un decimal).
-3. Retirar `effortLabel`, `effortColor` y sus cortes de 0–100; `effort` queda como `{ score, tss }`.
-4. Añadir al test los extremos: carga 0 → 0 y carga muy alta → máximo 10.
-5. `npm run verify`.
-6. Navegador integrado con `mockApp.js`: capturas antes y después a 390 y 1440 px, claro y oscuro.
-7. CHANGELOG y MEMORY; commit `fix(salud): una sola escala para el esfuerzo del día`; PR a `develop` sin merge.
-
-Con la opción B, los pasos 2–4 pasan a `HealthPage.jsx`, `ReadinessRings.jsx` y `utils/glossary.js`.
+   fallando.
+2. `HealthPage.jsx`: cortes de `strainInfo` a 90/70/50/30/10 y gasto del banco `score / 100 * 80`.
+3. `ReadinessRings.jsx`: anillo sin `max={10}` ni `digits={1}`; subtítulo «De 0 a 100».
+4. `glossary.js`: «Cuánto te ha exigido el día, de 0 a 100.»
+5. Hook: retirar `effortLabel`, `effortColor` y sus cortes; `effort` queda como `{ score, tss }`. La fórmula
+   no cambia.
+6. Pruebas: extremos (carga 0 y muy alta) y `effort.score` de la prueba de humo en la escala nueva.
+7. `npm run verify`.
+8. Navegador integrado con `mockApp.js`: capturas antes y después a 390 y 1440 px, claro y oscuro.
+9. CHANGELOG y MEMORY; commit `fix(salud): una sola escala para el esfuerzo del día`; PR a `develop` sin merge.
 
 ## Riesgos
 - Conflictos con B6: se evitan esperando a sus PR 2 y 3.

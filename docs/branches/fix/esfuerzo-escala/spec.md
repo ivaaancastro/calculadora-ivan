@@ -5,7 +5,7 @@
 - **Título:** El «Esfuerzo del día» usa una sola escala
 - **Autor:** Claude Code
 - **Fecha:** 2026-11-30
-- **Estado:** pendiente de aprobación (D1)
+- **Estado:** aprobada (2026-11-30), D1 = B (0–100)
 
 ## 2. Objetivo
 Que el hook que calcula el esfuerzo del día y la pantalla de Salud usen la misma escala.
@@ -17,9 +17,9 @@ banco de energía (`HealthPage.jsx`, gasto = puntuación / 10 × 80).
 
 Reproducido con `src/__tests__/integration/healthEffortScale.test.jsx` (carga 50, recuperación 80):
 
-| | Hoy | Correcto (opción A) |
+| | Hoy | Correcto |
 |---|---|---|
-| Anillo | «37 de 10», lleno | «3,7 de 10» |
+| Anillo | «37 de 10», lleno | «37 de 100» |
 | Estado | Extremo | Moderado |
 | Banco de energía | 0 | 50 |
 
@@ -28,41 +28,40 @@ el estado es «Extremo».
 
 ## 4. Decisión del usuario
 
-### D1 · Escala del esfuerzo
-- **A (recomendada): 0–10 con un decimal.** Solo cambia el hook. El anillo, los estados, el banco de energía
-  y el glosario de B6 (aprobado: «Esfuerzo del día, de 0 a 10») ya están en esta escala.
-- **B: 0–100.** Cambian el anillo, los cortes de estado, el banco de energía, el subtítulo y el glosario, y
-  contradice lo aprobado en B6. Se parece más a «Recuperación» y «Sueño», que van de 0 a 100.
-
-Con A, la carga necesaria para cada estado:
+### D1 · Escala del esfuerzo: **B, 0–100** (elegida el 2026-11-30)
+Misma escala que «Recuperación» y «Sueño». Se descartó 0–10. Sustituye a la línea «Esfuerzo del día, 0–10»
+del glosario aprobado en B6.
 
 | Estado | Esfuerzo | Carga (ayer + hoy), aprox. |
 |---|---|---|
-| Sin esfuerzo / Muy ligero | < 1 | < 12 |
-| Ligero | 1 – 2,9 | 12 – 39 |
-| Moderado | 3 – 4,9 | 40 – 76 |
-| Duro | 5 – 6,9 | 77 – 132 |
-| Muy duro | 7 – 8,9 | 133 – 253 |
-| Extremo | ≥ 9 | ≥ 254 |
+| Sin esfuerzo | < 10 | < 12 |
+| Ligero | 10 – 29 | 12 – 39 |
+| Moderado | 30 – 49 | 40 – 76 |
+| Duro | 50 – 69 | 77 – 132 |
+| Muy duro | 70 – 89 | 133 – 253 |
+| Extremo | ≥ 90 | ≥ 254 |
 
 ## 5. Requisitos funcionales
-- [ ] RF-1: `effort.score` está en la escala de D1; carga 0 → 0; nunca pasa del máximo.
-- [ ] RF-2: anillo, estado y banco de energía concuerdan con esa cifra.
+- [ ] RF-1: `effort.score` es un entero de 0 a 100; carga 0 → 0.
+- [ ] RF-2: el anillo tiene máximo 100 y sin decimales; los cortes de estado son 10/30/50/70/90; el banco de
+  energía gasta `puntuación / 100 × 80`.
+- [ ] RF-4: el subtítulo y el glosario dicen «de 0 a 100».
 - [ ] RF-3: un solo juego de cortes de estado (se retiran `effort.label` y `effort.color` del hook, que nadie
   lee y repiten otros cortes).
 
 ## 6. Criterios de aceptación
-- [ ] El test de reproducción pasa (con A: «3,7 de 10», «Moderado», banco 50).
+- [ ] El test de reproducción pasa («37 de 100», «Moderado», banco 50).
 - [ ] `npm run verify` en verde.
 - [ ] Comprobado en el navegador con `e2e/support/mockApp.js` a 390 y 1440 px, claro y oscuro.
 
 ## 7. Fuera de alcance (visto, sin tocar)
 - El «esfuerzo del día» suma la carga de ayer y la de hoy.
-- La fórmula (constante 110), los cortes de estado y el 80 % del banco de energía no se recalibran.
+- La fórmula (constante 110) y el 80 % del banco de energía no se recalibran; los cortes solo se multiplican por 10.
 
 ## 8. Diseño técnico
 - **Hooks:** `src/hooks/useWellnessAnalytics.js`.
-- **Componentes:** ninguno con A.
+- **Componentes:** `pages/HealthPage.jsx`, `health/ReadinessRings.jsx`.
+- **Utilidades:** `utils/glossary.js` (llega con el PR 2 de B6).
 - **Datos:** la puntuación se calcula al vuelo; sin migraciones.
 
 ## 9. Pruebas
@@ -70,4 +69,4 @@ Con A, la carga necesaria para cada estado:
 - **E2E:** sin casos nuevos.
 
 ---
-Versión: 0.1.0 — 2026-11-30
+Versión: 0.2.0 — 2026-11-30
