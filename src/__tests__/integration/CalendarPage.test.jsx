@@ -1,10 +1,16 @@
 /** @vitest-environment jsdom */
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render as rtlRender, screen, fireEvent, cleanup } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { CalendarPage } from '../../components/pages/CalendarPage';
+import { WorkoutViewerModal } from '../../components/calendar/WorkoutViewerModal';
 
 vi.mock('react-hot-toast', () => ({ default: { error: vi.fn(), success: vi.fn() } }));
+// Sin salidas en bici con vatios, la detección de potenciómetro no consulta nada.
+vi.mock('../../supabase', () => ({ supabase: {} }));
+
+const render = (ui) => rtlRender(ui, { wrapper: ({ children }) => <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider> });
 
 const base = {
     activities: [{ id: 'a1', name: 'Rodaje', type: 'Run', date: new Date(2026, 5, 15, 8).toISOString(), tss: 50, duration: 40, distance: 8000 }],
@@ -77,5 +83,14 @@ describe('CalendarPage (vista de mes)', () => {
         expect(live()).toBe('');
         fireEvent.keyDown(map, { key: 'End' });
         expect(live()).not.toBe('');
+    });
+});
+
+describe('visor de entrenos: IF solo en bici con potenciómetro (spec-b7, D5)', () => {
+    const plan = (type) => ({ type, date: new Date(2026, 5, 16, 8).toISOString(), duration: 50, tss: 70, descriptionObj: { blocks: [] } });
+    it.each([['bike', true, true], ['bike', false, false], ['run', true, false]])('%s, potenciómetro %s', (type, hasPowerMeter, shown) => {
+        rtlRender(<WorkoutViewerModal workout={plan(type)} hasPowerMeter={hasPowerMeter} onClose={vi.fn()} />);
+        expect(screen.queryByText('IF') !== null).toBe(shown);
+        cleanup();
     });
 });

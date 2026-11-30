@@ -7,6 +7,13 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Changed — Modo por deporte (B7, PR 2, `feat/modo-por-deporte-rendimiento`)
+Spec, plan y tareas en `docs/branches/feat/modo-por-deporte/`.
+- `feat(rendimiento):` Potencia aparece solo con potenciómetro y bici, y Carrera solo si corres (últimos 90 días); un enlace a una pestaña oculta abre Carga.
+- `feat(rendimiento):` cada pestaña muestra sus propios VO₂máx y récords, sin selector de deporte; sin potenciómetro, los de bici pasan a Carga, sin potencia, y los umbrales ocultan FTP o ritmo según los deportes.
+- `feat(calendario):` el visor de entrenos muestra el IF solo en bici y con potenciómetro.
+- `fix(actividades):` un único clasificador de deporte: «Weight Training» es fuerza y «footing», carrera.
+
 ### Changed — Modo por deporte (B7, PR 1, `feat/modo-por-deporte`)
 Spec, plan y tareas en `docs/branches/feat/modo-por-deporte/`.
 - `feat(carga):` la cifra se llama «Carga», sin unidad, en toda la app; «TSS» solo se explica en los popovers del detalle y del mapa de carga. El cálculo no cambia.

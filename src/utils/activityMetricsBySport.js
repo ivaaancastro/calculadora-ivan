@@ -7,6 +7,7 @@
  */
 
 import { formatMinutes, formatNumber } from './formatters';
+import { sportOf } from './sport';
 
 /** Deportes reconocidos. La caminata se agrupa con el senderismo (`hike`). */
 export const SPORTS = ['bike', 'run', 'hike', 'strength', 'generic'];
@@ -14,19 +15,20 @@ export const SPORTS = ['bike', 'run', 'hike', 'strength', 'generic'];
 const normalize = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const hasAny = (t, words) => words.some((w) => t.includes(w));
 
+/** `sportOf` → diseño del detalle; lo que no aparece aquí es genérico. */
+const DETAIL_BY_SPORT = { bike: 'bike', run: 'run', strength: 'strength', walk: 'hike' };
+
 /**
- * Detecta el deporte a partir de `activity.type` (texto libre: español de la
- * app o inglés de Strava sin traducir). Orden fijo: fuerza → bici → carrera →
- * senderismo/caminata → genérico.
+ * Diseño de detalle para `activity.type`. La clasificación es la de toda la app (`sportOf`, spec-b7
+ * RF-1) con dos excepciones solo de diseño: `Workout` es genérico (no se sabe si es de fuerza) y
+ * «montaña» / «hiking» se ven como senderismo.
  */
 export function detectSportType(activityType) {
     const t = normalize(activityType);
-    if (!t) return 'generic';
-    if (hasAny(t, ['fuerza', 'gym', 'weighttraining', 'crossfit'])) return 'strength';
-    if (hasAny(t, ['bici', 'bike', 'ciclismo', 'ride'])) return 'bike';
-    if (hasAny(t, ['carrera', 'run', 'correr'])) return 'run';
-    if (hasAny(t, ['senderismo', 'montana', 'trekking', 'hike', 'hiking', 'caminata', 'walk', 'andar'])) return 'hike';
-    return 'generic';
+    if (!t || t === 'workout') return 'generic';
+    const sport = sportOf(activityType);
+    if (sport === 'other' && hasAny(t, ['montana', 'hiking'])) return 'hike';
+    return DETAIL_BY_SPORT[sport] || 'generic';
 }
 
 /** ¿El deporte se muestra con ritmo (min/km) en vez de velocidad? */

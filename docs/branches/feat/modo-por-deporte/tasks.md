@@ -10,12 +10,14 @@
 - [x] Pruebas actualizadas, `npm run verify`, capturas antes/después
 - [x] CHANGELOG, MEMORY y PR a `develop`
 
-## PR 2 · Detección y Rendimiento (tras mergear el PR 1)
-- [ ] Clasificador único (RF-1)
-- [ ] `sportPresence` y `useSportPresence` (RF-2); validar la consulta en Supabase
-- [ ] Pestañas, enlace oculto, tarjetas y umbrales (RF-3)
-- [ ] IF del visor solo con potenciómetro (D5)
-- [ ] Perfiles simulados y E2E
+## PR 2 · Detección y Rendimiento (`feat/modo-por-deporte-rendimiento`)
+- [x] Clasificador único (RF-1)
+- [x] `sportPresence` y `useSportPresence` (RF-2)
+- [ ] Validar la consulta de RF-2 en Supabase real (la hace la PM; texto en el PR)
+- [x] Pestañas, enlace oculto, tarjetas y umbrales (RF-3)
+- [x] IF del visor solo con potenciómetro (D5)
+- [x] Perfiles simulados y E2E
+- [x] `npm run verify`, capturas antes/después, CHANGELOG, MEMORY y PR a `develop`
 
 ## PR 3 · Resúmenes (tras mergear el PR 2)
 - [ ] `summarizeBySport` y desglose compartido

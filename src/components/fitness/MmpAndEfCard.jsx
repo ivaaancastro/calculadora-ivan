@@ -24,7 +24,7 @@ export const MmpAndEfCard = ({
     activities,
     onSelectActivity,
     curveSport,
-    setCurveSport,
+    curveTypes = ['power', 'speed', 'hr'],
     mmpTimeframe,
     setMmpTimeframe,
     curveType,
@@ -107,20 +107,9 @@ export const MmpAndEfCard = ({
         <StatsCard
             id="mmp"
             title="Potencial y récords"
-            info="Análisis de eficiencia aeróbica y curvas de potencia/ritmo/FC máxima segundo a segundo"
+            info={`Análisis de eficiencia aeróbica y curvas de ${curveTypes.includes('power') ? 'potencia/' : ''}${curveSport === 'run' ? 'ritmo' : 'velocidad'}/FC máxima segundo a segundo`}
             actions={
                 <>
-                    <Segmented
-                        variant="card"
-                        aria-label="Deporte de las curvas"
-                        optionClassName="px-4 py-1.5"
-                        value={curveSport}
-                        onChange={setCurveSport}
-                        options={[
-                            { value: 'bike', label: 'Bici', tone: 'action' },
-                            { value: 'run', label: 'Carrera', tone: 'run' },
-                        ]}
-                    />
                     <Segmented
                         variant="card"
                         size="sm"
@@ -137,7 +126,7 @@ export const MmpAndEfCard = ({
                         optionClassName="px-3 py-1.5"
                         value={curveType}
                         onChange={setCurveType}
-                        options={['power', 'speed', 'hr'].map((t) => ({ value: t, label: t === 'power' ? 'Potencia' : t === 'speed' ? (curveSport === 'run' ? 'Ritmo' : 'Veloc.') : 'Pulso' }))}
+                        options={curveTypes.map((t) => ({ value: t, label: t === 'power' ? 'Potencia' : t === 'speed' ? (curveSport === 'run' ? 'Ritmo' : 'Veloc.') : 'Pulso' }))}
                     />
                 </>
             }
@@ -208,7 +197,7 @@ export const MmpAndEfCard = ({
                     <div className="flex flex-col lg:col-span-1 lg:border-x border-line lg:px-6">
                         <div className="flex items-center gap-2 mb-4">
                             <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-3">Curva MMP</span>
-                            <InfoPopover label="Más información sobre la curva MMP" content="Tu mejor potencia/ritmo para cada duración. Refleja tu perfil de capacidades y récords históricos." />
+                            <InfoPopover label="Más información sobre la curva MMP" content={`Tu mejor ${curveTypes.includes('power') ? 'potencia' : 'velocidad'}${curveSport === 'run' ? ' o ritmo' : ''} y pulso para cada duración. Refleja tu perfil de capacidades y récords históricos.`} />
                         </div>
                         <div className="h-[220px] w-full" {...chartFigureProps(curveType === 'power' ? 'Curva de potencia máxima' : curveType === 'speed' ? 'Curva de velocidad máxima' : 'Curva de FC máxima', summarizeCategories(currentCurve, 'name', 'value'))}>
                             <ResponsiveContainer width="100%" height="100%">

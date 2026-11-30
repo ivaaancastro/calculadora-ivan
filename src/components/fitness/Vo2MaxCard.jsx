@@ -1,6 +1,6 @@
 import React from 'react';
 import { HeartPulse } from 'lucide-react';
-import { Button, EmptyState, Segmented } from '../ui';
+import { EmptyState } from '../ui';
 import { VO2_SOURCES } from '../../utils/vo2Source';
 import { formatNumber } from '../../utils/formatters';
 import { StatsCard } from './StatsCard';
@@ -17,31 +17,23 @@ const levelPosition = (v) => {
     return Math.min(98, Math.max(2, p));
 };
 
+const emptyText = (sport, fromPower) => {
+    if (sport === 'run') return 'Se estima con carreras con pulsómetro.';
+    if (fromPower) return 'Se estima con salidas con potenciómetro y pulsómetro.';
+    return 'Se estima con tu pulso en reposo y máximo: configúralos en tu perfil.';
+};
+
 /**
- * VO₂max del deporte elegido: una sola cifra con su origen (COP-2) y su nivel. El selector de
- * deporte va en la cabecera de la tarjeta (RF-D3); no hay subtarjetas que repitan la cifra (RF-D1).
+ * VO₂max del deporte de la pestaña: una sola cifra con su origen (COP-2) y su nivel; no hay
+ * subtarjetas que repitan la cifra (RF-D1). `fromPower`: en bici, hay potenciómetro.
  */
-export const Vo2MaxCard = ({ vo2Sport, setVo2Sport, currentVo2, vo2Level, hasVo2 }) => {
-    const source = VO2_SOURCES[vo2Sport];
+export const Vo2MaxCard = ({ sport, currentVo2, vo2Level, hasVo2, fromPower = true, action }) => {
+    // Sin potenciómetro el valor de bici sale del pulso: no se dice «estimado de potencia».
+    const source = sport === 'bike' && !fromPower
+        ? { ...VO2_SOURCES.bike, source: 'estimado del pulso en reposo y máximo' }
+        : VO2_SOURCES[sport];
     return (
-        <StatsCard
-            id="vo2"
-            title="VO₂max"
-            actions={
-                <Segmented
-                    variant="card"
-                    size="md-wide"
-                    aria-label="Deporte del VO₂max"
-                    optionClassName="px-4 py-1.5"
-                    value={vo2Sport}
-                    onChange={setVo2Sport}
-                    options={[
-                        { value: 'run', label: 'Carrera' },
-                        { value: 'bike', label: 'Bici' },
-                    ]}
-                />
-            }
-        >
+        <StatsCard id="vo2" title={sport === 'bike' ? 'VO₂max ciclismo' : 'VO₂max carrera'}>
             {hasVo2 ? (
                 <>
                     <div className="flex flex-wrap items-end gap-x-4 gap-y-1">
@@ -70,9 +62,9 @@ export const Vo2MaxCard = ({ vo2Sport, setVo2Sport, currentVo2, vo2Level, hasVo2
             ) : (
                 <EmptyState
                     icon={HeartPulse}
-                    title={`Sin VO₂max de ${vo2Sport === 'bike' ? 'bici' : 'carrera'}`}
-                    description={vo2Sport === 'bike' ? 'Se estima con salidas con potenciómetro y pulsómetro.' : 'Se estima con carreras con pulsómetro.'}
-                    action={setVo2Sport && <Button variant="secondary" onClick={() => setVo2Sport(vo2Sport === 'bike' ? 'run' : 'bike')}>Ver {vo2Sport === 'bike' ? 'carrera' : 'bici'}</Button>}
+                    title={`Sin VO₂max de ${sport === 'bike' ? 'bici' : 'carrera'}`}
+                    description={emptyText(sport, fromPower)}
+                    action={action}
                 />
             )}
         </StatsCard>

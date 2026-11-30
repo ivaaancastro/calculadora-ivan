@@ -32,17 +32,20 @@ export const useFitnessAnalytics = (activities, settings, options = {}) => {
     const {
         loadHistoricalStreams,
         isLoadingHistoricalStreams = false,
-        hasLoadedHistoricalStreams = false
+        hasLoadedHistoricalStreams = false,
+        // Deporte de las curvas, récords y VO₂max: lo decide la pestaña (spec-b7, RF-3).
+        sport = 'bike',
+        // Con potenciómetro la curva de potencia se ofrece aunque aún no haya telemetría.
+        hasPowerMeter = false
     } = options;
 
-    const [vo2Sport, setVo2Sport] = useState('run');
     const [powerUnit, setPowerUnit] = useState('w'); // 'w' or 'wkg'
     const [selectedDurs, setSelectedDurs] = useState(new Set([5, 15, 30, 60, 300, 'eftp']));
     const [showPowerConfig, setShowPowerConfig] = useState(false);
     const [balanceDays, setBalanceDays] = useState(28);
 
-    const [curveType, setCurveType] = useState('power');
-    const [curveSport, setCurveSport] = useState('bike');
+    // null = sin elegir: manda el valor por defecto del deporte.
+    const [curveChoice, setCurveType] = useState(null);
     const [mmpTimeframe, setMmpTimeframe] = useState('90d');
     const [intensityTimeframe, setIntensityTimeframe] = useState('28d');
     const [powerProfileTimeframe, setPowerProfileTimeframe] = useState('90d');
@@ -101,7 +104,7 @@ export const useFitnessAnalytics = (activities, settings, options = {}) => {
         };
     }, [activities, settings, balanceDays, wellnessMetrics, powerProfileTimeframe]);
 
-    const currentVo2Obj = vo2Sport === 'run' ? stats.vo2.run : stats.vo2.bike;
+    const currentVo2Obj = sport === 'run' ? stats.vo2.run : stats.vo2.bike;
     const currentVo2 = currentVo2Obj.vo2max;
     const vo2Level = currentVo2 <= 0 ? { l: '--', c: '#94a3b8' } :
         currentVo2 < 35 ? { l: 'Pobre', c: '#ef4444' } :
@@ -346,14 +349,22 @@ export const useFitnessAnalytics = (activities, settings, options = {}) => {
         };
     }, [activities, settings, mmpTimeframe, intensityTimeframe, peaksViewMode]);
 
+    // La curva de potencia solo se ofrece con datos (o, en bici, con potenciómetro).
+    const offersPowerCurve = (sport === 'bike' && hasPowerMeter) ||
+        Object.values(analytics.allTimePeaks?.[sport]?.pwr || {}).some((peak) => peak.value > 0);
+    const curveTypes = offersPowerCurve ? ['power', 'speed', 'hr'] : ['speed', 'hr'];
+    const curveType = curveTypes.includes(curveChoice)
+        ? curveChoice
+        : (sport === 'bike' && offersPowerCurve ? 'power' : 'speed');
+
     const currentCurve = useMemo(() => {
         if (!analytics?.curves) return [];
-        if (curveType === 'power') return analytics.curves[curveSport]?.pwr || [];
-        if (curveType === 'speed') return analytics.curves[curveSport]?.spd || [];
-        return analytics.curves[curveSport]?.hr || [];
-    }, [analytics, curveSport, curveType]);
+        if (curveType === 'power') return analytics.curves[sport]?.pwr || [];
+        if (curveType === 'speed') return analytics.curves[sport]?.spd || [];
+        return analytics.curves[sport]?.hr || [];
+    }, [analytics, sport, curveType]);
 
-    const isPace = curveSport === 'run' && curveType === 'speed';
+    const isPace = sport === 'run' && curveType === 'speed';
     const curveColor = curveType === 'hr' ? '#ef4444' : (curveType === 'power' ? '#fbbf24' : (isPace ? '#ea580c' : '#2563eb'));
     const curveUnit = curveType === 'power' ? 'w' : (isPace ? '/km' : (curveType === 'speed' ? 'km/h' : 'ppm'));
 
@@ -415,13 +426,12 @@ export const useFitnessAnalytics = (activities, settings, options = {}) => {
 
     return {
         // UI states & setters
-        vo2Sport, setVo2Sport,
         powerUnit, setPowerUnit,
         selectedDurs, toggleDur,
         showPowerConfig, setShowPowerConfig,
         balanceDays, setBalanceDays,
         curveType, setCurveType,
-        curveSport, setCurveSport,
+        curveTypes,
         mmpTimeframe, setMmpTimeframe,
         intensityTimeframe, setIntensityTimeframe,
         powerProfileTimeframe, setPowerProfileTimeframe,

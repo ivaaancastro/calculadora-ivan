@@ -7,7 +7,7 @@ import { formatNumber } from '../../utils/formatters';
 import { sportOf } from '../../utils/sport';
 
 // ── Workout Viewer Modal Component ──────────────────────────────────────────
-export const WorkoutViewerModal = ({ workout, onClose, onDelete, onEdit }) => {
+export const WorkoutViewerModal = ({ workout, hasPowerMeter = false, onClose, onDelete, onEdit }) => {
 
     // Build zone timeline data from blocks
     const blocks = workout.descriptionObj?.blocks || [];
@@ -46,8 +46,8 @@ export const WorkoutViewerModal = ({ workout, onClose, onDelete, onEdit }) => {
         ? segments.reduce((acc, s) => acc + (zoneIntensity[s.zone] || 0.6) * s.min, 0) / totalMin
         : 0;
 
-    // El IF solo tiene sentido en bici (spec-b7, D5).
-    const showIF = sportOf(workout.type) === 'bike';
+    // El IF solo tiene sentido en bici con potenciómetro (spec-b7, D5).
+    const showIF = hasPowerMeter && sportOf(workout.type) === 'bike';
 
     // Sport styling
     const sportConfig = {

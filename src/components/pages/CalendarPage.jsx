@@ -14,8 +14,10 @@ import { MonthHero } from '../calendar/MonthHero';
 import { buildMonthSummary } from '../../utils/monthSummary';
 import { monthTitle } from '../../utils/monthTitle';
 import { buildDayLoadLevels } from '../../utils/calendarLoad';
+import { useSportPresence } from '../../hooks/useSportPresence';
 
 export const CalendarPage = ({ activities, plannedWorkouts = [], addPlannedWorkout, deletePlannedWorkout, updatePlannedWorkout, settings, pmcSeries = [], onSelectActivity }) => {
+    const presence = useSportPresence(activities);
     const { year, month, prevMonth, nextMonth, goToday } = useCalendarDate();
 
     const {
@@ -124,6 +126,7 @@ export const CalendarPage = ({ activities, plannedWorkouts = [], addPlannedWorko
                 <Modal open={!!viewingPlan} onClose={() => setViewingPlan(null)} variant="viewer" labelledBy="plan-viewer-title" closeOnBackdrop>
                     <WorkoutViewerModal
                         workout={viewingPlan}
+                        hasPowerMeter={presence.powerMeter !== 'no'}
                         onClose={() => setViewingPlan(null)}
                         onDelete={(e) => handleDeletePlan(e, viewingPlan.id)}
                         onEdit={() => handleEditPlan(viewingPlan)}
