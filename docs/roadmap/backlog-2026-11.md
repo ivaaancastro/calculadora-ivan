@@ -1,6 +1,6 @@
 # Backlog 2026-11 — Tablero de seguimiento
 
-Lo mantiene la sesión PM. Última actualización: 2026-11-28.
+Lo mantiene la sesión PM. Última actualización: 2026-11-30.
 Base auditada: `develop` @ `cb595b8` (igual que `main` salvo el merge de la release #165). Auditoría por lectura de código, sin ejecutar la app.
 
 **Estados:** Pendiente · Brainstorming · Spec (en redacción) · Por aprobar · Implementando · En revisión (PR) · En `develop` · Bloqueado.
@@ -14,7 +14,7 @@ Base auditada: `develop` @ `cb595b8` (igual que `main` salvo el merge de la rele
 | B3 Tema | 1 | — | En `develop` | `feat/tema-sistema` | #169 | `b3-tema` (archivada) |
 | B5 Popovers de información | 1 | código: tras B1 | En `develop`; falta probar en iPhone | `feat/popovers-info` | #178 | `b5-popovers` |
 | B8a Auditoría de datos | 1 | — | En `develop`, calibrada con datos reales; recortes por decidir | `docs/auditoria-datos-calibrada` (última) | #172, #177 | `b8a-datos` |
-| B2 Detalle de actividad | 2 | B1, B5 (y B3 por el mapa) | PR 1 de 2 en `develop`; PR 2 en marcha | `feat/detalle-actividad` | #182 | `b2-detalle` |
+| B2 Detalle de actividad | 2 | B1, B5 (y B3 por el mapa) | En `develop`; falta probar en iPhone | `feat/detalle-graficas` (última) | #182, #191 | `b2-detalle` |
 | B4 Calendario | 2 | B1, B5 | En `develop`; falta probar en iPhone | `feat/calendario-heatmap` | #183 | `b4-calendario` |
 | B7 Modo por deporte | 3 | B1 + brainstorming | Bloqueado | — | — | — |
 | B6 Lenguaje y no repetir | 3 | B1, B2, B7 | Bloqueado | — | — | — |
@@ -58,8 +58,8 @@ Sospechas iniciales, ya confirmadas (el corte a 1.000 filas, solo en el código 
 **Observación (revisión de #171, anterior a B1):** en la gráfica del Dashboard la Forma se dibuja sobre un eje oculto y su trazo no se lee contra la escala visible. Valorar en B6.
 
 ### B2 Detalle de actividad
-- **Existe:** cursor sincronizado entre gráficas y de gráfica a mapa; zonas en la pestaña Detalle (`DataTab.jsx`).
-- **Falta:** gráficas antes de Impacto y Coach, quitar la pestaña, zoom arrastrando y pellizco (hoy `ZoomRange`), sincronía de mapa a gráfica, día abreviado.
+Hecho en dos PR. #182: gráficas antes de Impacto y Coach, sin pestaña Detalle y día abreviado. #191: cursor único entre gráficas y mapa en los dos sentidos, zoom por arrastre, pellizco y teclado, «Restablecer», eje en distancia o tiempo y tooltip único (cambia también Rendimiento). Probado con datos simulados en Chromium, a 1440 y 390 px y en horizontal. **Falta probar en un móvil real** el pellizco y el arrastre sobre el mapa (sobre todo iOS Safari). El tooltip de Salud no se ha comprobado en navegador.
+- **Pendiente (D4 del fix de potencia):** desacople, EF, efecto anaeróbico, pendiente de subidas, medias de vuelta y cadencia siguen contando muestras.
 
 ### B4 Calendario
 - **Existe:** heatmap con título y leyenda Menos/Más.
@@ -117,7 +117,7 @@ El 2026-11-28 se aprobaron las tres specs con las opciones recomendadas:
 
 **Hallazgo de B4:** en móvil, el visor y el planificador del Calendario se abren fuera de pantalla (ya en `develop`).
 
-**Hallazgo de B2 (resuelto):** picos de potencia, NP y VI contaban muestras como segundos. En `develop` desde el 2026-11-30 (#189); los picos de FC admiten paradas cortas (90 % de la ventana con pulso). Sin probar con datos reales. Pendiente (D4): el resto de heurísticas por muestras, en un fix aparte tras el PR 2 de B2.
+**Hallazgo de B2 (resuelto):** picos de potencia, NP y VI contaban muestras como segundos. En `develop` desde el 2026-11-30 (#189); los picos de FC admiten paradas cortas (90 % de la ventana con pulso). Sin probar con datos reales. Pendiente (D4): el resto de heurísticas por muestras, en un fix aparte (el PR 2 de B2 ya está en `develop`; sin lanzar).
 
 ## Decisiones
 
