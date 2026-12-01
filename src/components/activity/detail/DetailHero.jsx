@@ -84,15 +84,18 @@ export const DetailHero = memo(function DetailHero({ activity, dateStr, metrics,
                 {hero.length > 0 && (
                     <div data-detail="figures" style={{ gridTemplateColumns: `repeat(${hero.length}, minmax(0, 1fr))` }} className="grid [&>*+*]:border-l [&>*+*]:border-line">
                         {hero.map((m) => (
-                            <MetricInfo key={m.id} metric={m}>
-                                <div data-detail="figure" className="min-w-0 h-full flex flex-col justify-between px-3 first:pl-0 last:pr-0 sm:px-5 lg:px-4 motion-safe:animate-rise motion-safe:[animation-delay:0.12s]">
-                                    <div className="text-2xs font-semibold uppercase tracking-[0.08em] leading-tight text-ink-4">{m.label}</div>
-                                    <div className="mt-1.5 flex items-baseline gap-1 min-w-0">
-                                        <span className={`text-[28px] sm:text-[40px] lg:text-[44px] leading-none font-semibold tracking-[-0.04em] tabular-nums truncate ${m.accent || 'text-ink'}`}>{m.value}</span>
-                                        {m.unit && <span className="text-[12px] font-medium text-ink-4 shrink-0">{m.unit}</span>}
+                            // Separador y márgenes van aquí: el disparador de la explicación es redondeado e hijo único.
+                            <div key={m.id} data-detail="figure" className="grid grid-cols-1 min-w-0 px-2 first:pl-0 last:pr-0 sm:px-5 lg:px-4 motion-safe:animate-rise motion-safe:[animation-delay:0.12s]">
+                                <MetricInfo metric={m}>
+                                    <div className="min-w-0 h-full flex flex-col justify-between">
+                                        <div className="text-2xs font-semibold uppercase tracking-[0.08em] leading-tight text-ink-4">{m.label}</div>
+                                        <div className="mt-1.5 flex items-baseline gap-1 min-w-0">
+                                            <span className={`text-[length:clamp(22px,6.1vw,28px)] sm:text-[40px] lg:text-[44px] leading-none font-semibold tracking-[-0.04em] tabular-nums truncate ${m.accent || 'text-ink'}`}>{m.value}</span>
+                                            {m.unit && <span className="text-[12px] font-medium text-ink-4 shrink-0">{m.unit}</span>}
+                                        </div>
                                     </div>
-                                </div>
-                            </MetricInfo>
+                                </MetricInfo>
+                            </div>
                         ))}
                     </div>
                 )}

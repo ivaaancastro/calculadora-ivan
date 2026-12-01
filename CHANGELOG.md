@@ -7,6 +7,9 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Fixed — Cifras del detalle de actividad (`fix/cifras-detalle`)
+- `fix(detalle):` las cifras principales recuperan el margen y el separador recto; en móvil su tamaño es fluido (22–28 px) para que se lean enteras.
+
 ### Fixed — Barra de estado de iOS (`fix/barra-estado-ios`)
 - `fix(pwa):` la app instalada usa la barra de estado normal y la cabecera de la portada es opaca; iOS deja de difuminar la zona superior. Hay que borrar el icono y añadirlo de nuevo.
 

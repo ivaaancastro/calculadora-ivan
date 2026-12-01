@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { setupApp, DETAIL_ACTIVITY_ID } from './support/mockApp.js';
+import { setupApp, DETAIL_ACTIVITY_ID, MOCK_ACTIVITIES } from './support/mockApp.js';
 import { gotoReady, horizontalOverflow } from './support/ui.js';
 
 // spec-detalle-actividad: gráficas antes de la valoración y mapa fijo mientras se recorren (D1, D2).
@@ -56,3 +56,35 @@ test.describe('Detalle: disposición (móvil en horizontal)', () => {
     expect(await horizontalOverflow(page)).toBe(0);
   });
 });
+
+// Las cifras del héroe: separador recto, margen a cada lado y valores enteros.
+for (const [name, width, height, gap] of [['escritorio', 1440, 900, 16], ['móvil', 390, 844, 8], ['móvil estrecho', 360, 780, 8]]) {
+  test.describe(`Detalle: cifras principales (${name})`, () => {
+    test.use({ viewport: { width, height } });
+
+    test('separador recto, con margen y sin valores cortados', async ({ page }) => {
+      const activities = MOCK_ACTIVITIES.map((a) => (a.id === DETAIL_ACTIVITY_ID ? { ...a, duration: 765 } : a));
+      await setupApp(page, { authenticated: true, state: { activities } });
+      await open(page);
+      await expect(page.locator('[data-detail="figure"]').filter({ hasText: '12h 45m' })).toBeVisible();
+      const figures = await page.locator('[data-detail="figures"]').evaluate((grid) =>
+        [...grid.children].map((cell) => {
+          const style = getComputedStyle(cell);
+          const value = cell.querySelector('.tabular-nums');
+          return {
+            radius: parseFloat(style.borderTopLeftRadius),
+            border: parseFloat(style.borderLeftWidth),
+            left: parseFloat(style.paddingLeft),
+            cut: value.scrollWidth > value.clientWidth,
+          };
+        }));
+      expect(figures).toHaveLength(3);
+      for (const [i, f] of figures.entries()) {
+        expect(f.radius).toBe(0);
+        expect(f.border).toBe(i === 0 ? 0 : 1);
+        expect(f.left).toBe(i === 0 ? 0 : gap);
+        expect(f.cut).toBe(false);
+      }
+    });
+  });
+}
