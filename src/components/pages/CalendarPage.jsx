@@ -1,15 +1,12 @@
-/* eslint-disable no-unused-vars */
-import React, { useState, useMemo } from 'react';
-import { ChevronLeft, ChevronRight, Activity } from 'lucide-react';
+import { useMemo } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
-import { useChartTheme } from '../charts/useChartTheme';
 import { IconButton, Modal } from '../ui';
 import { useCalendarDate } from '../../hooks/useCalendarDate';
 import { useCalendarData } from '../../hooks/useCalendarData';
 import { usePlanEditor } from '../../hooks/usePlanEditor';
 import { useWorkoutDragDrop } from '../../hooks/useWorkoutDragDrop';
 import { ActivityHeatmap } from '../charts/ActivityHeatmap';
-import { PmcFloatingChart } from '../calendar/PmcFloatingChart';
 import { WorkoutViewerModal } from '../calendar/WorkoutViewerModal';
 import { CalendarMonthView } from '../calendar/CalendarMonthView';
 import { PlannerModal } from '../calendar/PlannerModal';
@@ -17,13 +14,11 @@ import { MonthHero } from '../calendar/MonthHero';
 import { buildMonthSummary } from '../../utils/monthSummary';
 import { monthTitle } from '../../utils/monthTitle';
 import { buildDayLoadLevels } from '../../utils/calendarLoad';
+import { useSportPresence } from '../../hooks/useSportPresence';
 
-export const CalendarPage = ({ activities, plannedWorkouts = [], addPlannedWorkout, deletePlannedWorkout, updatePlannedWorkout, currentMetrics, settings, chartData = [], onDelete, onSelectActivity }) => {
+export const CalendarPage = ({ activities, plannedWorkouts = [], addPlannedWorkout, deletePlannedWorkout, updatePlannedWorkout, settings, pmcSeries = [], onSelectActivity }) => {
+    const presence = useSportPresence(activities);
     const { year, month, prevMonth, nextMonth, goToday } = useCalendarDate();
-
-    const [showPmcChart, setShowPmcChart] = useState(false);
-    const [pmcPos, setPmcPos] = useState({ x: window.innerWidth - 380, y: 120 });
-    const pmcDragRef = React.useRef(null);
 
     const {
         isModalOpen, setIsModalOpen, isPastingString, setIsPastingString, pasteText, setPasteText,
@@ -39,7 +34,7 @@ export const CalendarPage = ({ activities, plannedWorkouts = [], addPlannedWorko
     } = useWorkoutDragDrop(updatePlannedWorkout);
 
     const { activitiesByDate, fullPmcByDate, calendarGrid } = useCalendarData({
-        activities, plannedWorkouts, chartData, year, month,
+        activities, plannedWorkouts, pmcSeries, year, month,
     });
 
     const loadLevels = useMemo(() => buildDayLoadLevels(activitiesByDate, calendarGrid), [activitiesByDate, calendarGrid]);
@@ -62,11 +57,6 @@ export const CalendarPage = ({ activities, plannedWorkouts = [], addPlannedWorko
                         <button onClick={goToday} data-cal="today-btn" className="min-h-[44px] min-w-[44px] text-[12px] font-medium text-ink-3 hover:text-danger-ink-2 active:scale-press transition-paint ml-1 sm:ml-2 bg-sunken shadow-inset-line px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full">Hoy</button>
                     </div>
                     <div className="flex items-center gap-1.5 sm:gap-2">
-                        {/* PMC CHART TOGGLE */}
-                        <button onClick={() => setShowPmcChart(p => !p)} data-cal="pmc-toggle" className={`hidden sm:flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 border rounded-lg text-2xs font-bold uppercase tracking-[0.08em] transition-colors shadow-none ${showPmcChart ? 'bg-violet-50 dark:bg-violet-900/20 text-violet-600 dark:text-violet-400 border-violet-200 dark:border-violet-800/50' : 'bg-surface text-ink-3 border-slate-200 dark:border-zinc-700 hover:border-slate-400'}`}>
-                            <Activity size={12} /> Forma
-                        </button>
-
                         <div data-cal="month-nav" className="flex items-center border border-line rounded-lg overflow-hidden ml-1 sm:ml-2">
                             <IconButton variant="ghost" onClick={prevMonth} className="w-11 h-11" title="Mes anterior" label="Mes anterior" icon={ChevronLeft} iconSize={18} />
                             <div className="w-px h-5 bg-fill-7"></div>
@@ -136,24 +126,13 @@ export const CalendarPage = ({ activities, plannedWorkouts = [], addPlannedWorko
                 <Modal open={!!viewingPlan} onClose={() => setViewingPlan(null)} variant="viewer" labelledBy="plan-viewer-title" closeOnBackdrop>
                     <WorkoutViewerModal
                         workout={viewingPlan}
+                        hasPowerMeter={presence.powerMeter !== 'no'}
                         onClose={() => setViewingPlan(null)}
                         onDelete={(e) => handleDeletePlan(e, viewingPlan.id)}
                         onEdit={() => handleEditPlan(viewingPlan)}
                     />
                 </Modal>
             )}
-
-            {/* FLOATING DRAGGABLE PMC CHART */}
-            {
-                showPmcChart && (
-                    <PmcFloatingChart
-                        pmcByDate={fullPmcByDate}
-                        onClose={() => setShowPmcChart(false)}
-                        initPos={pmcPos}
-                    />
-                )
-            }
-
         </>
     );
 };

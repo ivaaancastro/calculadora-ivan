@@ -2,8 +2,12 @@ import { useMemo } from 'react';
 import { formatPace, formatDuration, formatNumber } from '../utils/formatters';
 import { calculateTrainingEffect } from '../utils/fitnessStatsEngine';
 import { buildCoachInsights } from '../utils/coachInsights';
-import { detectSportType, isPaceSport } from '../utils/activityMetricsBySport';
-import { PACE_ZONES, paceToSec } from '../components/pages/profile/zonesCalc';
+import { cadenceFactor, detectSportType, isPaceSport } from '../utils/activityMetricsBySport';
+import { calculateNPAndDuration } from '../utils/tssEngine';
+import { bestAverages, timeWeighted } from '../utils/streamTime';
+import {
+    PACE_ZONES, POWER_ZONES, paceToSec, hrSettingsFor, hrZoneMins, powerZoneMins, paceZoneMins, secondsInZones,
+} from '../utils/zones';
 
 export const useActivityMetrics = (activity, streams, settings) => {
     const sport = useMemo(() => detectSportType(activity?.type), [activity]);
@@ -11,17 +15,9 @@ export const useActivityMetrics = (activity, streams, settings) => {
 
     const exactZoneAnalysis = useMemo(() => {
         if (!streams || !streams.heartrate || !streams.time) return null;
-        const type = activity.type.toLowerCase();
-        const isBike = type.includes('bici') || type.includes('ciclismo');
-        const userZones = isBike ? settings.bike.zones : settings.run.zones;
-        const hrData = streams.heartrate.data; const timeData = streams.time.data;
-        let zoneSeconds = [0, 0, 0, 0, 0, 0, 0];
-
-        for (let i = 1; i < hrData.length; i++) {
-            const hr = hrData[i]; const dt = timeData[i] - timeData[i - 1];
-            const zIndex = userZones.findIndex(z => hr >= z.min && hr <= z.max);
-            if (zIndex !== -1) zoneSeconds[zIndex] += dt; else if (hr > userZones[userZones.length - 1].max) zoneSeconds[userZones.length - 1] += dt;
-        }
+        const userZones = hrSettingsFor(activity.type, settings)?.zones;
+        if (!userZones?.length) return null;
+        const zoneSeconds = secondsInZones(streams.heartrate.data, streams.time.data, hrZoneMins(userZones), { ignore: (hr) => !(hr > 0) });
         const totalSeconds = zoneSeconds.reduce((a, b) => a + b, 0);
         return zoneSeconds.map((sec, i) => {
             const zMin = userZones[i]?.min || 0;
@@ -43,20 +39,10 @@ export const useActivityMetrics = (activity, streams, settings) => {
         if (sport === 'run' && streams.velocity_smooth) {
             const velData = streams.velocity_smooth.data;
             // Misma fuente que Perfil: PACE_ZONES (% de la velocidad umbral) y thresholdPace.
-            const tpSecs = paceToSec(settings?.run?.thresholdPace || '4:30');
-            const tpSpeedMs = 1000 / tpSecs;
+            const thresholdPace = settings?.run?.thresholdPace;
+            const tpSpeedMs = 1000 / paceToSec(thresholdPace);
             const pzMs = PACE_ZONES;
-
-            let zoneSeconds = [0, 0, 0, 0, 0, 0, 0];
-            for (let i = 1; i < velData.length; i++) {
-                const vel = velData[i]; const dt = timeData[i] - timeData[i - 1];
-                if (vel < 0.2) continue;
-                const pct = vel / tpSpeedMs;
-                const zIndex = pzMs.findIndex(z => pct >= z.sMin && pct <= z.sMax);
-                if (zIndex !== -1) zoneSeconds[zIndex] += dt;
-                else if (pct > pzMs[6].sMax) zoneSeconds[6] += dt;
-                else if (pct < pzMs[0].sMin) zoneSeconds[0] += dt;
-            }
+            const zoneSeconds = secondsInZones(velData, timeData, paceZoneMins(thresholdPace), { ignore: (vel) => !(vel >= 0.2) });
             const totalSeconds = zoneSeconds.reduce((a, b) => a + b, 0);
             if (totalSeconds === 0) return null;
 
@@ -99,26 +85,10 @@ export const useActivityMetrics = (activity, streams, settings) => {
         if (sport === 'bike' && streams.watts) {
             const powerData = streams.watts.data;
             const ftp = settings.bike?.ftp || 200;
-            const pz = [
-                { pMin: 0, pMax: 0.55 },
-                { pMin: 0.56, pMax: 0.75 },
-                { pMin: 0.76, pMax: 0.90 },
-                { pMin: 0.91, pMax: 1.05 },
-                { pMin: 1.06, pMax: 1.20 },
-                { pMin: 1.21, pMax: 1.50 },
-                { pMin: 1.51, pMax: 2.00 },
-            ];
-            let zoneSeconds = [0, 0, 0, 0, 0, 0, 0];
-            for (let i = 1; i < powerData.length; i++) {
-                const w = powerData[i]; const dt = timeData[i] - timeData[i - 1];
-                const pct = w / ftp;
-                const zIndex = pz.findIndex(z => pct >= z.pMin && pct <= z.pMax);
-                if (zIndex !== -1) zoneSeconds[zIndex] += dt;
-                else if (pct > pz[6].pMax) zoneSeconds[6] += dt;
-            }
+            const pz = POWER_ZONES;
+            const zoneSeconds = secondsInZones(powerData, timeData, powerZoneMins(ftp), { ignore: (w) => !(w >= 0) });
             const totalSeconds = zoneSeconds.reduce((a, b) => a + b, 0);
             if (totalSeconds === 0) return null;
-            const labels = ['Z1 Recovery', 'Z2 Endurance', 'Z3 Tempo', 'Z4 Threshold', 'Z5 VO2 Max', 'Z6 Anaerobic', 'Z7 Neuromusc'];
             return zoneSeconds.map((sec, i) => {
                 const zMin = Math.round(pz[i].pMin * ftp);
                 const zMax = Math.round(pz[i].pMax * ftp);
@@ -127,7 +97,7 @@ export const useActivityMetrics = (activity, streams, settings) => {
                 if (i === 0) rangeStr = `< ${zMax}w`;
                 return {
                     zone: i + 1,
-                    label: labels[i],
+                    label: `Z${i + 1} ${pz[i].label}`,
                     minutes: Math.round(sec / 60),
                     pct: (sec / totalSeconds) * 100,
                     range: rangeStr
@@ -150,25 +120,9 @@ export const useActivityMetrics = (activity, streams, settings) => {
             const wData = streams.watts.data;
             const validWatts = wData.filter(w => w >= 0);
             if (validWatts.length > 0) {
-                avgWatts = Math.round(validWatts.reduce((a, b) => a + b, 0) / validWatts.length);
+                avgWatts = Math.round(timeWeighted(wData, streams.time.data).avg);
                 maxWatts = Math.max(...validWatts);
-
-                if (wData.length > 30) {
-                    let rollingSum = 0;
-                    const rollingAvg4th = [];
-                    for (let i = 0; i < wData.length; i++) {
-                        rollingSum += wData[i];
-                        if (i >= 30) {
-                            rollingSum -= wData[i - 30];
-                            const avg = rollingSum / 30;
-                            rollingAvg4th.push(Math.pow(avg, 4));
-                        }
-                    }
-                    if (rollingAvg4th.length > 0) {
-                        const avg4th = rollingAvg4th.reduce((a, b) => a + b, 0) / rollingAvg4th.length;
-                        npWatts = Math.round(Math.pow(avg4th, 0.25));
-                    }
-                }
+                npWatts = Math.round(calculateNPAndDuration(wData, streams.time.data).np);
             }
         }
 
@@ -176,8 +130,7 @@ export const useActivityMetrics = (activity, streams, settings) => {
             const validCadences = streams.cadence.data.filter(c => c > 0);
             if (validCadences.length > 0) {
                 const sum = validCadences.reduce((a, b) => a + b, 0);
-                cadenceAvg = Math.round(sum / validCadences.length);
-                if (isPaceBased) cadenceAvg *= 2;
+                cadenceAvg = Math.round((sum / validCadences.length) * cadenceFactor(sport));
             }
         }
 
@@ -219,7 +172,7 @@ export const useActivityMetrics = (activity, streams, settings) => {
                     if (countTotal > 300) {
                         const efTotal = (workTotal / countTotal) / (hrTotal / countTotal);
                         const efVal = isPowerBased ? efTotal : (efTotal * 60);
-                        efObj = { value: formatNumber(efVal, 2), unit: isPowerBased ? 'w/bpm' : 'm/bpm' };
+                        efObj = { value: formatNumber(efVal, 2), unit: isPowerBased ? 'W/lpm' : 'm/lpm' };
 
                         if (count1 > 150 && count2 > 150) {
                             const ef1 = (work1 / count1) / (hr1 / count1);
@@ -252,7 +205,7 @@ export const useActivityMetrics = (activity, streams, settings) => {
                     rawSpeed: avgSpdMs,
                     hrAvg: Math.round(lap.average_heartrate) || 0,
                     pwrAvg: lap.average_watts ? Math.round(lap.average_watts) : null,
-                    cadAvg: lap.average_cadence ? Math.round(lap.average_cadence) : null,
+                    cadAvg: lap.average_cadence ? Math.round(lap.average_cadence * cadenceFactor(sport)) : null,
                     elev: Math.round(lap.total_elevation_gain) || 0,
                     distanceKm: formatNumber(lapDistKm, 2)
                 });
@@ -295,7 +248,7 @@ export const useActivityMetrics = (activity, streams, settings) => {
                                 rawSpeed: avgSpdMs,
                                 hrAvg: Math.round(hrSum / count),
                                 pwrAvg: wattData ? Math.round(pwrSum / count) : null,
-                                cadAvg: cadData ? Math.round(cadSum / count) : null,
+                                cadAvg: cadData ? Math.round((cadSum / count) * cadenceFactor(sport)) : null,
                                 elev: Math.round(elevGain),
                                 distanceKm: formatNumber(lapDistMeters / 1000, 2)
                             });
@@ -327,33 +280,11 @@ export const useActivityMetrics = (activity, streams, settings) => {
             
             if (avgWatts > 0) vi = Number((npWatts / avgWatts).toFixed(2));
             ifFactor = Number((npWatts / thresholdPower).toFixed(2));
-            const durationSecs = streams.time.data[streams.time.data.length - 1];
-            workKj = Math.round((avgWatts * durationSecs) / 1000);
+            workKj = Math.round(timeWeighted(wData, streams.time.data).total / 1000);
 
-            const getBestPower = (seconds) => {
-                if (wData.length < seconds) return 0;
-                let maxAvg = 0;
-                let currentSum = 0;
-                for (let i = 0; i < wData.length; i++) {
-                    currentSum += wData[i];
-                    if (i >= seconds) {
-                        currentSum -= wData[i - seconds];
-                        const avg = currentSum / seconds;
-                        if (avg > maxAvg) maxAvg = avg;
-                    }
-                }
-                return Math.round(maxAvg);
-            };
-
-            powerCurve = [
-                { label: '1s', value: getBestPower(1) },
-                { label: '5s', value: getBestPower(5) },
-                { label: '30s', value: getBestPower(30) },
-                { label: '1m', value: getBestPower(60) },
-                { label: '5m', value: getBestPower(300) },
-                { label: '10m', value: getBestPower(600) },
-                { label: '20m', value: getBestPower(1200) }
-            ];
+            const peaks = [['1s', 1], ['5s', 5], ['30s', 30], ['1m', 60], ['5m', 300], ['10m', 600], ['20m', 1200]];
+            const best = bestAverages(wData, streams.time.data, peaks.map(([, seconds]) => seconds));
+            powerCurve = peaks.map(([label], i) => ({ label, value: Math.round(best[i]) }));
         }
 
         const climbPro = [];
@@ -405,7 +336,7 @@ export const useActivityMetrics = (activity, streams, settings) => {
         }
 
         return { cadenceAvg, maxSpeedObj, decouplingObj, efObj, autoLaps, avgWatts, maxWatts, npWatts, vi, ifFactor, workKj, powerCurve, climbPro };
-    }, [streams, isPaceBased, settings]);
+    }, [streams, sport, isPaceBased, settings]);
 
     const trainingEffect = useMemo(() => {
         if (!activity || !settings || !streams) return null;
@@ -425,54 +356,6 @@ export const useActivityMetrics = (activity, streams, settings) => {
         };
     }, [streams, activity, settings]);
 
-    const chartData = useMemo(() => {
-        if (!streams || !streams.time) return [];
-        const timeData = streams.time.data; 
-        const distData = streams.distance?.data;
-        const altData = streams.altitude?.data;
-        const latlngStream = streams.latlng?.data;
-        const step = Math.max(1, Math.floor(timeData.length / 600));
-        const data = [];
-
-        for (let i = 0; i < timeData.length; i += step) {
-            const ms = streams.velocity_smooth ? streams.velocity_smooth.data[i] : null;
-            let speed = null; let pace = null;
-            if (ms !== null) {
-                speed = Number((ms * 3.6).toFixed(1));
-                if (ms > 0.1) { pace = Number((16.666666666667 / ms).toFixed(2)); if (pace > 20) pace = 20; }
-                else { pace = 20; }
-            }
-
-            let slope = 0;
-            if (i > 0 && distData && altData) {
-                const prevIdx = Math.max(0, i - step);
-                const dAlt = altData[i] - altData[prevIdx];
-                const dDist = distData[i] - distData[prevIdx];
-                if (dDist > 1) {
-                    slope = (dAlt / dDist) * 100;
-                    if (slope > 30) slope = 30;
-                    if (slope < -30) slope = -30;
-                }
-            }
-
-            data.push({
-                time: Math.floor(timeData[i] / 60),
-                rawTime: timeData[i],
-                distanceKm: distData ? formatNumber(distData[i] / 1000, 2) : null,
-                grade: slope,
-                hr: streams.heartrate ? streams.heartrate.data[i] : null,
-                speed: speed,
-                pace: pace,
-                alt: altData ? Math.round(altData[i]) : null,
-                watts: streams.watts ? streams.watts.data[i] : null,
-                cadence: streams.cadence ? streams.cadence.data[i] : null,
-                temp: streams.temp ? streams.temp.data[i] : null,
-                latlng: latlngStream ? latlngStream[i] : null
-            });
-        }
-        return data;
-    }, [streams]);
-
     const maxHr = useMemo(() => streams?.heartrate?.data?.length > 0 ? Math.max(...streams.heartrate.data) : null, [streams]);
 
     const fitnessAnalysis = useMemo(() => {
@@ -489,7 +372,7 @@ export const useActivityMetrics = (activity, streams, settings) => {
 
         const tss = activity.tss || 0;
         if (tss > 100) {
-            nextStep = "Tras esta carga de +100 TSS, mañana es obligatorio un rodaje muy suave (Z1) o descanso total para no entrar en fatiga crónica.";
+            nextStep = "Tras una carga de más de 100, mañana es obligatorio un rodaje muy suave (Z1) o descanso total para no acumular demasiada fatiga.";
         } else if (tss > 50) {
             nextStep = "Carga moderada. Mañana puedes realizar un entrenamiento similar o de intensidad baja para seguir sumando.";
         } else {
@@ -518,7 +401,6 @@ export const useActivityMetrics = (activity, streams, settings) => {
         paceThresholdIsDefault,
         proMetrics,
         trainingEffect,
-        chartData,
         maxHr,
         fitnessAnalysis
     };

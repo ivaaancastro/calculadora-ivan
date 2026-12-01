@@ -8,15 +8,15 @@ import { Button, Card, EmptyState, Input, Select } from '../ui';
 import { useConfirmDeleteActivity } from '../../hooks/useConfirmDeleteActivity';
 import { ConfirmDeleteActivityModal } from '../activity/ConfirmDeleteActivityModal';
 import { ActivitiesSummary } from './history/ActivitiesSummary';
-import { summarizeActivities, weeklyTss, groupByWeek, breakdownBySport } from '../../utils/activityGroups';
+import { summarizeActivities, weeklyHours, groupByWeek, summarizeBySport } from '../../utils/activityGroups';
 import { SportChips } from './history/SportChips';
 import { SportBreakdown } from './history/SportBreakdown';
 import { WeekHeader } from './history/WeekHeader';
 import { RowMenu } from './history/RowMenu';
 
-// Rejilla con panel lateral.
-const Layout = ({ children }) => (
-    <div data-history="layout" className="h-full xl:grid xl:grid-cols-[minmax(0,1fr)_300px] xl:gap-8 max-w-[1440px] mx-auto">{children}</div>
+// Rejilla con panel lateral; sin varios deportes no hay panel y la lista queda centrada.
+const Layout = ({ aside, children }) => (
+    <div data-history="layout" className={`h-full max-w-[1440px] mx-auto ${aside ? 'xl:grid xl:grid-cols-[minmax(0,1fr)_300px] xl:gap-8' : ''}`}>{children}</div>
 );
 
 const ROW_H = 64;
@@ -49,6 +49,11 @@ export const HistoryList = React.memo(({ activities, onDelete, onSelectActivity 
     const [searchTerm, setSearchTerm] = useState('');
     const [sportFilter, setSportFilter] = useState('all');
     const [dateFilter, setDateFilter] = useState('all');
+    const presentSports = useMemo(() => new Set((activities || []).map((a) => sportOf(a.type))), [activities]);
+    // Si se borra la última actividad del deporte filtrado, su chip desaparece: se vuelve a «Todo».
+    if (sportFilter !== 'all' && !presentSports.has(sportFilter)) setSportFilter('all');
+    // La rejilla sale del historial completo: filtrar o buscar no cambia el ancho.
+    const withAside = presentSports.size > 1;
 
     // MOTOR DE FILTRADO
     const filteredActivities = useMemo(() => {
@@ -85,11 +90,11 @@ export const HistoryList = React.memo(({ activities, onDelete, onSelectActivity 
     }, [activities, searchTerm, sportFilter, dateFilter]);
 
     const summary = useMemo(
-        () => ({ totals: summarizeActivities(filteredActivities), weekly: weeklyTss(filteredActivities) }),
+        () => ({ totals: summarizeActivities(filteredActivities), weekly: weeklyHours(filteredActivities) }),
         [filteredActivities],
     );
 
-    const breakdown = useMemo(() => breakdownBySport(filteredActivities), [filteredActivities]);
+    const sports = useMemo(() => summarizeBySport(filteredActivities), [filteredActivities]);
     const hasFilters = searchTerm !== '' || sportFilter !== 'all' || dateFilter !== 'all';
     const clearFilters = () => { setSearchTerm(''); setSportFilter('all'); setDateFilter('all'); };
 
@@ -130,10 +135,10 @@ export const HistoryList = React.memo(({ activities, onDelete, onSelectActivity 
 
     return (
         <>
-        <Layout>
-        <Card data-history="root" className="flex flex-col h-full overflow-hidden max-w-[1100px] mx-auto xl:max-w-none xl:mx-0">
+        <Layout aside={withAside}>
+        <Card data-history="root" className={`flex flex-col h-full overflow-hidden max-w-[1100px] mx-auto ${withAside ? 'xl:max-w-none xl:mx-0' : ''}`}>
 
-            <ActivitiesSummary totals={summary.totals} weekly={summary.weekly} />
+            <ActivitiesSummary totals={summary.totals} sports={sports} weekly={summary.weekly} aside={withAside} />
 
             {/* BARRA DE FILTROS ESTILO APPLE */}
             <div data-history="filters" className="p-3 sm:p-4 border-b border-line bg-sunken flex flex-col flex-wrap sm:flex-row gap-2.5 sm:gap-3 max-sm:grid max-sm:grid-cols-2 max-sm:gap-2 max-sm:[&_input]:min-h-[44px] max-sm:[&_select]:min-h-[44px]">
@@ -151,7 +156,7 @@ export const HistoryList = React.memo(({ activities, onDelete, onSelectActivity 
                     />
                 </div>
 
-                <div data-history="chips-row" className="col-span-full min-w-0 sm:order-last sm:basis-full"><SportChips value={sportFilter} onChange={setSportFilter} /></div>
+                <div data-history="chips-row" className="col-span-full min-w-0 sm:order-last sm:basis-full"><SportChips value={sportFilter} onChange={setSportFilter} sports={presentSports} /></div>
 
                 {/* Selector de Fecha */}
                 <div className="max-sm:col-span-full sm:w-44 relative">
@@ -235,19 +240,19 @@ export const HistoryList = React.memo(({ activities, onDelete, onSelectActivity 
 
                                     {/* Compact Mobile Metrics (< md) */}
                                     <div className="flex md:hidden flex-col items-end shrink-0 text-right">
-                                        <span className="text-[14px] font-semibold text-ink tabular-nums">
+                                        <span className="text-[14px] font-semibold text-ink tabular-nums whitespace-nowrap">
                                             {formatMinutes(act.duration)}
                                         </span>
                                         <span className="text-[12px] text-ink-4 tabular-nums">
                                             {act.distance > 0 
                                                 ? `${formatNumber(act.distance / 1000, 1)} km` 
-                                                : (act.tss > 0 ? `${Math.round(act.tss)} TSS` : '')}
+                                                : (act.tss > 0 ? `Carga ${Math.round(act.tss)}` : '')}
                                         </span>
                                     </div>
 
                                     {/* Cifras (>= md): columnas de ancho fijo, alineadas a la derecha y tabulares. */}
-                                    <div data-history="figures" className="hidden md:grid grid-cols-[72px_80px_88px_64px] items-center gap-x-4 mr-3 text-right tabular-nums">
-                                        <span className="text-[14px] font-semibold text-ink">{formatMinutes(act.duration)}</span>
+                                    <div data-history="figures" className="hidden md:grid grid-cols-[72px_80px_88px_72px] items-center gap-x-4 mr-3 text-right tabular-nums">
+                                        <span className="text-[14px] font-semibold text-ink whitespace-nowrap">{formatMinutes(act.duration)}</span>
                                         <span className="text-[14px] font-medium text-ink-2-soft">
                                             {act.distance > 0 && <>{formatNumber(act.distance / 1000, 1)}<span className="ml-0.5 text-[12px] font-normal text-ink-4">km</span></>}
                                         </span>
@@ -257,7 +262,7 @@ export const HistoryList = React.memo(({ activities, onDelete, onSelectActivity 
                                         <span className="flex flex-col items-end">
                                             {act.tss > 0 && (
                                                 <>
-                                                    <span className="text-[14px] font-semibold text-ink">{Math.round(act.tss)}<span className="ml-0.5 text-[12px] font-normal text-ink-4">TSS</span></span>
+                                                    <span className="text-[14px] font-semibold text-ink whitespace-nowrap"><span className="mr-1 text-[12px] font-normal text-ink-4">Carga</span>{Math.round(act.tss)}</span>
                                                     <span data-history="tss-bar" aria-hidden="true" className="mt-1 h-[3px] w-12 rounded-full bg-fill-3 overflow-hidden">
                                                         <span className="block h-full rounded-full bg-warning" style={{ width: `${Math.max(6, Math.round((act.tss / maxTss) * 100))}%` }} />
                                                     </span>
@@ -282,7 +287,7 @@ export const HistoryList = React.memo(({ activities, onDelete, onSelectActivity 
                 )}
             </div>
         </Card>
-        <SportBreakdown rows={breakdown} />
+        {withAside && <SportBreakdown rows={sports} />}
         </Layout>
         <ConfirmDeleteActivityModal activity={del.pending} busy={del.busy} onConfirm={del.confirm} onCancel={del.cancel} />
         </>

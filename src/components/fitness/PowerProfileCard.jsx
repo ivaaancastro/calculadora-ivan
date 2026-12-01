@@ -9,6 +9,7 @@ import { useChartTheme } from '../charts/useChartTheme';
 import { useChartMotion } from '../charts/useChartMotion';
 import { Button, chartTooltipStyle, Segmented } from '../ui';
 import { StatsCard } from './StatsCard';
+import { GLOSSARY } from '../../utils/glossary';
 import { formatNumber } from '../../utils/formatters';
 import { chartFigureProps, summarizeCategories } from '../charts/chartA11y';
 import { axisProps } from '../charts/axisProps.js';
@@ -32,8 +33,8 @@ export const PowerProfileCard = ({
     return (
         <StatsCard
             id="power-profile"
-            title="Perfil de potencia"
-            info="Tu potencia máxima comparada con categorías típicas (Coggan)."
+            title={GLOSSARY.powerProfile.name}
+            info={GLOSSARY.powerProfile.description}
             actions={
                 <Button variant="secondary" aria-expanded={showPowerConfig} onClick={() => setShowPowerConfig(!showPowerConfig)} className="flex items-center gap-2">
                     <Settings size={14} aria-hidden="true" /> {showPowerConfig ? 'Cerrar' : 'Configurar'}
@@ -100,7 +101,7 @@ export const PowerProfileCard = ({
                                     <CartesianGrid strokeDasharray="3 3" stroke={ct.anatomy.grid2} opacity={0.3} vertical={false} />
                                     <XAxis dataKey="name" {...axisProps(ct, { fill: ct.anatomy.tick, fontWeight: 700 })} />
                                     <YAxis {...axisProps(ct, { fill: ct.anatomy.tick, fontWeight: 700 })} />
-                                    <RechartsTooltip contentStyle={chartTooltipStyle(ct)} formatter={(v, name) => [`${v} ${powerUnit === 'w' ? 'W' : 'W/kg'}`, name]} isAnimationActive={false} />
+                                    <RechartsTooltip contentStyle={chartTooltipStyle(ct)} itemStyle={{ color: ct.tooltip.ink }} formatter={(v, name) => [`${v} ${powerUnit === 'w' ? 'W' : 'W/kg'}`, name]} isAnimationActive={false} />
                                     {['World Class', 'Cat 1 / Elite', 'Cat 2', 'Cat 3', 'Cat 4', 'Cat 5', 'Untrained'].map((cat, idx) => (
                                         <Line key={cat} type="monotone" dataKey={cat} stroke={idx === 0 ? ct.series.profileTop : ct.series.profileOther} strokeWidth={1} dot={false} opacity={0.08} isAnimationActive={false} {...enter} />
                                     ))}

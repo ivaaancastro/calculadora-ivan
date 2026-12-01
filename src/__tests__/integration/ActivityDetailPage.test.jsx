@@ -14,8 +14,8 @@ vi.mock('recharts', () => {
     const Box = ({ children }) => <div>{children}</div>;
     const Nada = () => null;
     return {
-        ResponsiveContainer: Box, AreaChart: Box, BarChart: Box, Bar: Box,
-        Area: Nada, Cell: Nada, XAxis: Nada, YAxis: Nada, CartesianGrid: Nada, Tooltip: Nada,
+        ResponsiveContainer: Box, AreaChart: Box, 
+        Area: Nada, ReferenceLine: Nada, XAxis: Nada, YAxis: Nada, CartesianGrid: Nada, Tooltip: Nada,
     };
 });
 
@@ -35,7 +35,7 @@ const activity = {
 };
 
 describe('ActivityDetailPage (humo)', () => {
-    it('renderiza cabecera y recorre las cuatro pestañas', async () => {
+    it('renderiza cabecera y recorre las tres pestañas', async () => {
         const user = userEvent.setup();
         const onBack = vi.fn();
         const onDelete = vi.fn().mockResolvedValue(true);
@@ -48,10 +48,8 @@ describe('ActivityDetailPage (humo)', () => {
         expect(screen.getByText('Ruta Detallada')).toBeTruthy();
 
         await user.click(screen.getAllByRole('button', { name: 'Intervalos' })[0]);
-        expect(screen.getByText('Análisis Técnico por Intervalos')).toBeTruthy();
-
-        await user.click(screen.getAllByRole('button', { name: 'Detalle' })[0]);
-        expect(screen.getByText('Hitos de la Sesión')).toBeTruthy();
+        expect(screen.getByRole('heading', { name: 'Intervalos' })).toBeTruthy();
+        expect(screen.queryByRole('button', { name: 'Detalle' })).toBeNull();
 
         await user.click(screen.getAllByTitle('Eliminar actividad')[0]);
         expect(onDelete).not.toHaveBeenCalled();
@@ -60,6 +58,42 @@ describe('ActivityDetailPage (humo)', () => {
         expect(onBack).toHaveBeenCalledTimes(1);
         await user.click(screen.getAllByTitle('Volver')[0]);
         expect(onBack).toHaveBeenCalledTimes(2);
+    });
+
+    it('la fecha lleva el día abreviado', () => {
+        render(<ActivityDetailPage activity={activity} settings={{}} fetchStreams={vi.fn()} onBack={vi.fn()} />);
+        expect(screen.getByText('Sáb 1 mar 2025')).toBeTruthy();
+    });
+
+    it('con telemetría: gráficas, zonas, picos y valoración en ese orden, sin repetidos ni ceros', () => {
+        const n = 400;
+        const seq = (f) => ({ data: Array.from({ length: n }, (_, i) => f(i)) });
+        const streams_data = {
+            time: seq((i) => i), heartrate: seq((i) => 130 + (i % 30)), watts: seq(() => 200),
+            distance: seq((i) => i * 8), altitude: seq((i) => (i < 200 ? i * 0.5 : 100 - (i - 200) * 0.5)),
+            velocity_smooth: seq(() => 8), cadence: seq(() => 85),
+        };
+        const zones = [{ min: 0, max: 135 }, { min: 136, max: 150 }, { min: 151, max: 190 }];
+        const { container } = render(<ActivityDetailPage activity={{ ...activity, type: 'Ciclismo', streams_data }} settings={{ bike: { zones, ftp: 250 } }} fetchStreams={vi.fn()} onBack={vi.fn()} />);
+
+        const blocks = [...container.querySelectorAll('[data-detail]')]
+            .map((el) => el.getAttribute('data-detail'))
+            .filter((d) => ['hero', 'map', 'charts', 'zones', 'power-peaks', 'climbs', 'sidebar'].includes(d));
+        expect(blocks).toEqual(['hero', 'map', 'charts', 'zones', 'power-peaks', 'climbs', 'sidebar']);
+        expect(screen.getAllByText('VI')).toHaveLength(1);
+        // 400 s de grabación: no hay picos de 10 ni de 20 minutos.
+        expect(screen.getByText('5m')).toBeTruthy();
+        expect(screen.queryByText('10m')).toBeNull();
+        for (const gone of ['Métricas de Eficiencia', 'Perfil Metabólico Estimado', 'FC Máxima']) expect(screen.queryByText(gone)).toBeNull();
+    });
+
+    it('una zona sin tiempo no se ofrece y la tarjeta muestra las que sí tienen', () => {
+        const seq = (v) => ({ data: Array.from({ length: 100 }, (_, i) => (typeof v === 'function' ? v(i) : v)) });
+        const streams_data = { time: seq((i) => i), heartrate: seq(0), watts: seq(200) };
+        const zones = [{ min: 0, max: 135 }, { min: 136, max: 190 }];
+        const { container } = render(<ActivityDetailPage activity={{ ...activity, type: 'Ciclismo', streams_data }} settings={{ bike: { zones, ftp: 250 } }} fetchStreams={vi.fn()} onBack={vi.fn()} />);
+        expect(container.querySelector('[data-detail="zones"]').textContent).toContain('Z2 Resistencia');
+        expect(screen.queryByRole('button', { name: 'FC' })).toBeNull();
     });
 
     it('no renderiza nada sin actividad', () => {

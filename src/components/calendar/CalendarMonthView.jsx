@@ -2,13 +2,16 @@
 import { Activity, Target, Plus } from 'lucide-react';
 import React from 'react';
 import { getSportCategory } from '../../utils/tssEngine';
-import { getComplianceForDay, computeWeekStats, findWeekPmc, findPrevWeekPmc, getWeekNumber } from '../../utils/calendarEngine';
-import { WEEKDAYS, getZoneColor } from './calendarHelpers';
+import { getComplianceForDay, computeWeekStats, findWeekPmc, getWeekNumber } from '../../utils/calendarEngine';
+import { getZoneColor } from './calendarHelpers';
 import { SportIcon } from '../common/SportIcon';
+import { SportSplit } from '../common/SportSplit';
+import { InfoPopover } from '../ui';
+import { GLOSSARY, titled } from '../../utils/glossary';
 import { formatMinutes, formatNumber } from '../../utils/formatters';
-import { toDateKey } from '../../utils/dates';
+import { toDateKey, formatWeekdayShort } from '../../utils/dates';
 import { getSessionState, planProgress } from '../../utils/calendarLoad';
-import { activityTypeLabel } from '../../utils/sport';
+import { activityTypeLabel, planName, planTypeLabel } from '../../utils/sport';
 
 // Acento y punto de cada deporte en las fichas del mes (categoría de `getSportCategory`).
 const PLAN_BAR = { high: 'bg-form-peak', mid: 'bg-action', low: 'bg-warning' };
@@ -46,11 +49,26 @@ const ACT_STATE = {
 };
 
 /** Cifra del resumen semanal: etiqueta pequeña encima, valor tabular debajo. */
-const WeekFigure = ({ label, title, value, tone = 'text-ink-2-soft' }) => (
-    <div className="min-w-0" title={title}>
+const WeekFigure = ({ label, value, tone = 'text-ink-2-soft' }) => (
+    <div className="min-w-0">
         <div className="text-[11px] leading-4 text-ink-4">{label}</div>
         <div className={`text-[12px] leading-4 font-semibold tabular-nums ${tone}`}>{value}</div>
     </div>
+);
+
+/** Qué son las tres cifras de la semana (antes, un `title` por cifra). */
+const WeekLegend = ({ projected }) => (
+    <>
+        <dl className="m-0 space-y-1.5">
+            {['ctl', 'atl', 'tsb'].map((id) => (
+                <div key={id}>
+                    <dt className="font-semibold">{titled(id)}</dt>
+                    <dd className="m-0">{GLOSSARY[id].description}</dd>
+                </div>
+            ))}
+        </dl>
+        {projected && <p className="mt-1.5">Valores proyectados</p>}
+    </>
 );
 
 export const CalendarMonthView = ({
@@ -66,30 +84,23 @@ export const CalendarMonthView = ({
     handleOpenPlanModal,
     onSelectActivity,
     setViewingPlan,
-}) => (
+}) => {
+                // «Sin plan» solo tiene sentido si alguna semana del mes sí lo tiene (B6, R5).
+                const monthHasPlan = calendarGrid.some((week) => computeWeekStats(week, activitiesByDate).weekPlannedTSS > 0);
+                return (
                 <>
                     <div className="w-full relative">
-
-                        {/* CABECERA DÍAS DE LA SEMANA */}
-                        <div data-cal="weekdays" className="hidden lg:grid lg:grid-cols-[148px_repeat(7,minmax(0,1fr))] bg-surface-9 backdrop-blur-md border-b border-line-faint sticky top-0 z-20">
-                            <div className="py-2.5 border-r border-line-faint"></div>
-                            {WEEKDAYS.map((day, i) => (
-                                <div key={day} className={`py-2 text-center text-2xs font-medium tracking-[0.08em] uppercase border-r border-line-faint last:border-r-0
-                                    ${i >= 5 ? 'text-slate-400/80 dark:text-zinc-600' : 'text-ink-3-flat'}`}>{day}</div>
-                            ))}
-                        </div>
 
                         {/* CUERPO DEL CALENDARIO */}
                         <div className="pb-2">
                             {calendarGrid.map((week, wIdx) => {
-                                const { weekRealizedTSS, weekPlannedTSS, weekDuration, weekDist } = computeWeekStats(week, activitiesByDate);
+                                const { weekRealizedTSS, weekPlannedTSS, weekDuration, weekSports } = computeWeekStats(week, activitiesByDate);
+                                const trained = weekSports.length > 0;
                                 const weekKey = toDateKey(week[0].date);
 
-                                // Get PMC values — actual or projected
-                                const lastDayKey = toDateKey(week[6].date);
+                                // Estado de forma al cierre de la semana (real o proyectado).
                                 const weekPmc = findWeekPmc(week, fullPmcByDate);
-                                const prevWeekPmc = findPrevWeekPmc(week, fullPmcByDate);
-                                const ramp = weekPmc.ctl && prevWeekPmc.ctl ? (weekPmc.ctl - prevWeekPmc.ctl).toFixed(1) : null;
+                                const ramp = weekPmc.ramp ?? null;
                                 const isProjected = weekPmc.projected;
                                 const progress = planProgress(weekRealizedTSS, weekPlannedTSS);
 
@@ -104,9 +115,9 @@ export const CalendarMonthView = ({
                                         <div data-cal="week-chip" className="lg:hidden flex items-center justify-between gap-3 sticky top-[var(--nav-h)] z-[5] min-h-8 px-4 bg-sunken border-b border-line-faint text-[11px] font-medium text-ink-4 tabular-nums">
                                             <span className="font-semibold text-ink-3">Semana {weekNum}</span>
                                             <span>
-                                                {weekRealizedTSS > 0
-                                                    ? <>{progress.hasPlan ? `${progress.realized}/${progress.planned}` : progress.realized} TSS · {formatMinutes(weekDuration, { compact: true })}</>
-                                                    : progress.hasPlan ? `${progress.planned} TSS planificados` : 'Sin plan'}
+                                                {trained
+                                                    ? <><span className="font-semibold text-ink-3">{formatMinutes(weekDuration, { compact: true })}</span>{(weekRealizedTSS > 0 || progress.hasPlan) && <> · Carga {progress.hasPlan ? `${progress.realized}/${progress.planned}` : progress.realized}</>}</>
+                                                    : progress.hasPlan ? `Carga planificada ${progress.planned}` : monthHasPlan && 'Sin plan'}
                                             </span>
                                         </div>
 
@@ -114,31 +125,35 @@ export const CalendarMonthView = ({
                                         <div data-cal="week-panel" className="hidden lg:flex flex-col gap-3 px-3 py-3 border-r border-line-faint select-none">
                                             <div className="flex items-center justify-between gap-2">
                                                 <span className="text-[12px] font-medium text-ink-4">Semana {weekNum}</span>
-                                                {isProjected && <span className="text-[11px] font-semibold text-action" title="Valores proyectados">Proy.</span>}
+                                                {isProjected && <span className="text-[11px] font-semibold text-action">Proy.</span>}
                                             </div>
 
-                                            {/* Lo realizado: carga y tiempo, con la distancia como contexto. Sin sesiones no se pinta un «0». */}
-                                            {(weekRealizedTSS > 0) && <div>
-                                                <div className="text-[15px] leading-5 font-semibold tracking-[-0.01em] text-ink tabular-nums">
-                                                    {Math.round(weekRealizedTSS)} <span className="text-[11px] font-medium text-ink-4">TSS</span>
-                                                </div>
-                                                <div className="mt-0.5 text-[12px] text-ink-3 tabular-nums">
+                                            {/* Lo realizado: tiempo, distancia por deporte y, en pequeño, la carga. Sin sesiones no se pinta un «0». */}
+                                            {trained && <div data-cal="week-done">
+                                                <div className="text-[17px] leading-6 font-semibold tracking-[-0.01em] text-ink tabular-nums">
                                                     {formatMinutes(weekDuration, { compact: true })}
-                                                    {weekDist > 0 && <> · {formatNumber(weekDist / 1000, 1)} km</>}
                                                 </div>
+                                                <SportSplit rows={weekSports} showTime={false} layout="stack" className="mt-0.5 text-[11px] leading-4 text-ink-3" />
+                                                {weekRealizedTSS > 0 && <div className="mt-1 text-[11px] text-ink-4 tabular-nums whitespace-nowrap">Carga {Math.round(weekRealizedTSS)}</div>}
                                             </div>}
 
                                             {/* Estado de carga al cierre de la semana (Intervals.icu). */}
                                             {weekPmc.ctl != null && (
-                                                <div className="grid grid-cols-3 gap-1.5">
-                                                    <WeekFigure label="Fitness" title="Fitness (CTL)" value={Math.round(weekPmc.ctl)} tone="text-metric-ctl-ink" />
-                                                    <WeekFigure label="Fatiga" title="Fatiga (ATL)" value={weekPmc.atl != null ? Math.round(weekPmc.atl) : ''} tone="text-metric-atl-ink" />
-                                                    <WeekFigure label="Forma" title="Forma (TSB)" value={weekPmc.tcb != null ? Math.round(weekPmc.tcb) : ''} tone="text-metric-tsb-ink" />
-                                                </div>
+                                                <InfoPopover
+                                                    title={`Semana ${weekNum}`}
+                                                    content={<WeekLegend projected={isProjected} />}
+                                                    label={`Fitness ${weekPmc.ctl}, Fatiga ${weekPmc.atl}, Forma ${weekPmc.tsb}${isProjected ? ', proyectado' : ''}. Más información`}
+                                                >
+                                                    <div className="grid grid-cols-3 gap-1.5">
+                                                        <WeekFigure label="Fitness" value={weekPmc.ctl} tone="text-metric-ctl-ink" />
+                                                        <WeekFigure label="Fatiga" value={weekPmc.atl} tone="text-metric-atl-ink" />
+                                                        <WeekFigure label="Forma" value={weekPmc.tsb} tone="text-metric-tsb-ink" />
+                                                    </div>
+                                                </InfoPopover>
                                             )}
                                             {ramp != null && (
                                                 <div className="text-[11px] text-ink-4 tabular-nums">
-                                                    Rampa <span className="font-semibold text-ink-3">{Number(ramp) > 0 ? '+' : ''}{formatNumber(Number(ramp), 1)}</span>
+                                                    Rampa <span className="font-semibold text-ink-3">{ramp > 0 ? '+' : ''}{formatNumber(ramp, 1)}</span>
                                                 </div>
                                             )}
 
@@ -154,18 +169,17 @@ export const CalendarMonthView = ({
                                                             <div className={`h-full rounded-full transition-paint ${PLAN_BAR[progress.level]}`} style={{ width: `${progress.pct}%` }} />
                                                         </div>
                                                     </>
-                                                ) : (
+                                                ) : monthHasPlan && (
                                                     <span data-cal="plan-progress" className="text-[11px] text-ink-4">Sin plan</span>
                                                 )}
                                             </div>
                                         </div>
 
                                         {/* ====== 7 DÍAS ====== */}
-                                        {week.map((day, dIdx) => {
+                                        {week.map((day) => {
                                             const dateKey = toDateKey(day.date);
                                             const acts = activitiesByDate[dateKey] || [];
                                             const isToday = toDateKey(new Date()) === dateKey;
-                                            const isWeekend = dIdx >= 5;
 
                                             const compliance = getComplianceForDay(dateKey, acts);
 
@@ -183,13 +197,13 @@ export const CalendarMonthView = ({
                                                     `}>
                                                     {/* Day number + add button */}
                                                     <div className="flex justify-between items-start mb-1 shrink-0">
-                                                        <div className="flex items-center gap-1.5 -ml-1 -mt-1">
+                                                        <div data-cal="date" className="flex items-center gap-1.5 -ml-1 -mt-1 min-h-7">
+                                                            <span className="pl-1 text-[12px] font-medium text-ink-4">
+                                                                {formatWeekdayShort(day.date)}
+                                                            </span>
                                                             <span className={`text-[13px] font-semibold leading-none flex items-center justify-center
                                                                 ${isToday ? 'text-white bg-action w-7 h-7 rounded-full shadow-none' : !day.isCurrentMonth ? 'text-faint' : 'text-ink-2-soft'}`}>
                                                                 {day.date.getDate()}
-                                                            </span>
-                                                            <span className="lg:hidden text-[12px] font-medium text-ink-4 uppercase tracking-wide">
-                                                                {WEEKDAYS[dIdx]}
                                                             </span>
                                                         </div>
                                                         <button type="button" aria-label="Planificar sesión" onClick={(e) => handleOpenPlanModal(e, day.date)} data-cal="add" className="opacity-90 lg:opacity-0 group-hover/daycell:opacity-100 focus-visible:opacity-100 text-ink-4 hover:text-action w-11 h-11 -mt-2 -mr-2 flex items-center justify-center rounded-full active:scale-press transition-paint touch-manipulation" title="Planificar sesión">
@@ -255,7 +269,7 @@ export const CalendarMonthView = ({
                                                                 if (act.distance > 0) extraInfo.push(`${formatNumber(act.distance / 1000, 1)} km`);
                                                                 if (act.np > 0) extraInfo.push(`${Math.round(act.np)} W NP`);
                                                                 else if (act.averagePower > 0) extraInfo.push(`${Math.round(act.averagePower)} W`);
-                                                                if (extraInfo.length < 3 && act.averageHeartRate > 0) extraInfo.push(`${Math.round(act.averageHeartRate)} ppm`);
+                                                                if (extraInfo.length < 3 && act.averageHeartRate > 0) extraInfo.push(`${Math.round(act.averageHeartRate)} lpm`);
                                                             } else {
                                                                 let planDist = 0;
                                                                 blocks.forEach(b => {
@@ -290,14 +304,14 @@ export const CalendarMonthView = ({
                                                                 >
                                                                     {act.isPlanned ? (
                                                                         <>
-                                                                            <div className="flex items-center gap-1.5">
+                                                                            <div className="flex flex-wrap items-center gap-1.5">
                                                                                 <span className={`shrink-0 ${sportColors.accent}`}><SportIcon type={act.type} size={13} /></span>
                                                                                 <span className="text-[12px] font-semibold leading-none text-body tabular-nums">{formatMinutes(act.duration, { compact: true })}</span>
-                                                                                {act.tss > 0 && <span className="ml-auto text-[11px] font-medium text-ink-4 tabular-nums">{Math.round(act.tss)} TSS</span>}
+                                                                                {act.tss > 0 && <span className="ml-auto whitespace-nowrap text-[11px] font-medium text-ink-4 tabular-nums">Carga {Math.round(act.tss)}</span>}
                                                                             </div>
                                                                             <div className="flex flex-col gap-0.5">
                                                                                 <span className="text-[12px] font-medium leading-tight truncate text-body-soft">
-                                                                                    {act.name || activityTypeLabel(act.type)}
+                                                                                    {planName(act) || planTypeLabel(act.type)}
                                                                                 </span>
                                                                                 {extraInfo.length > 0 && (
                                                                                     <span className="font-mono text-[11px] text-ink-4 truncate">{extraInfo.join(' · ')}</span>
@@ -330,11 +344,16 @@ export const CalendarMonthView = ({
                                                                         </>
                                                                     ) : (
                                                                         <>
-                                                                            <div className="flex items-center gap-1.5">
+                                                                            <div className="flex flex-wrap items-center gap-1.5">
                                                                                 <span className={`shrink-0 ${sportColors.accent}`}><SportIcon type={act.type} size={13} /></span>
                                                                                 <span className="text-[12px] font-semibold leading-none text-ink-2-soft tabular-nums">{formatMinutes(act.duration, { compact: true })}</span>
-                                                                                {act.tss > 0 && <span className="ml-auto text-[11px] font-semibold text-ink-3 tabular-nums">{Math.round(act.tss)} TSS</span>}
-                                                                                {isFulfilled && <span data-cal="check" className="text-[11px] font-bold text-form-peak bg-form-peak/[0.14] rounded-full px-1.5 py-px" title="Plan completado">✓</span>}
+                                                                                {/* Carga y ✓ bajan juntos y sin partirse si la ficha es estrecha. */}
+                                                                                {(act.tss > 0 || isFulfilled) && (
+                                                                                    <span className="ml-auto flex items-center gap-1.5 whitespace-nowrap">
+                                                                                        {act.tss > 0 && <span className="text-[11px] font-semibold text-ink-3 tabular-nums">Carga {Math.round(act.tss)}</span>}
+                                                                                        {isFulfilled && <span data-cal="check" className="text-[11px] font-bold text-form-peak bg-form-peak/[0.14] rounded-full px-1.5 py-px"><span aria-hidden="true">✓</span><span className="sr-only">Plan completado</span></span>}
+                                                                                    </span>
+                                                                                )}
                                                                             </div>
                                                                             <div className="flex flex-col gap-0.5">
                                                                                 <span className="text-[12px] font-medium leading-tight truncate text-body">
@@ -360,4 +379,5 @@ export const CalendarMonthView = ({
                         </div>
                     </div>
                 </>
-);
+                );
+};

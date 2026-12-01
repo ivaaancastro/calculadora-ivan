@@ -14,7 +14,7 @@ const SIGNALS = [
 
 export const Hero = ({ onOpenAuth, onFeatures }) => (
   <>
-    <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-16 pt-[calc(var(--nav-h)+2.5rem)] sm:px-6 lg:grid-cols-2 lg:gap-14 lg:pb-24 lg:pt-[calc(var(--nav-h)+4rem)]">
+    <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-16 pt-[calc(var(--nav-h-total)+2.5rem)] sm:px-6 lg:grid-cols-2 lg:gap-14 lg:pb-24 lg:pt-[calc(var(--nav-h-total)+4rem)]">
       <div>
         <h1 className="text-4xl font-bold leading-[1.1] tracking-tight text-ink sm:text-5xl lg:text-6xl">
           Tu rendimiento deportivo, en un panel

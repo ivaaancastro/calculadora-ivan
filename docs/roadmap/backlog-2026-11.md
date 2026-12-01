@@ -1,0 +1,140 @@
+# Backlog 2026-11 — Tablero de seguimiento
+
+Lo mantiene la sesión PM. Última actualización: 2026-11-30.
+Base auditada: `develop` @ `cb595b8` (igual que `main` salvo el merge de la release #165). Auditoría por lectura de código, sin ejecutar la app.
+
+**Estados:** Pendiente · Brainstorming · Spec (en redacción) · Por aprobar · Implementando · En revisión (PR) · En `develop` · Bloqueado.
+
+## Tablero
+
+| Bloque | Oleada | Depende de | Estado | Rama | PR | Sesión |
+|--------|--------|-----------|--------|------|----|--------|
+| **Fix auto-sync de Intervals (urgente, afecta a `main`)** | 1 | — | En producción y en `develop` | `fix/intervals-auto-sync` | #181, #184 | `fix-urgente-bucle-de-aut` |
+| B1 Cálculos centralizados | 1 | — | En `develop` | `feat/calculos-distribucion` (última) | #168, #171, #175 | `b1-calculos` |
+| B3 Tema | 1 | — | En `develop` | `feat/tema-sistema` | #169 | `b3-tema` (archivada) |
+| B5 Popovers de información | 1 | código: tras B1 | En `develop`; falta probar en iPhone | `feat/popovers-info` | #178 | `b5-popovers` |
+| B8a Auditoría de datos | 1 | — | En `develop`, calibrada con datos reales; recortes por decidir | `docs/auditoria-datos-calibrada` (última) | #172, #177 | `b8a-datos` |
+| B2 Detalle de actividad | 2 | B1, B5 (y B3 por el mapa) | En `develop`; falta probar en iPhone | `feat/detalle-graficas` (última) | #182, #191 | `b2-detalle` |
+| B4 Calendario | 2 | B1, B5 | En `develop`; falta probar en iPhone | `feat/calendario-heatmap` | #183 | `b4-calendario` |
+| B7 Modo por deporte | 3 | B1 + brainstorming | En `develop` (3 de 3); falta probar en iPhone | `feat/modo-por-deporte-resumenes` (última) | #195, #197, #199 | `b7-deporte` |
+| B6 Lenguaje y no repetir | 3 | B1, B2, B7 | En `develop` (4 de 4); falta probar en iPhone | `feat/b6-grafica-forma` (última) | #202, #205, #208, #211 | `b6-lenguaje` |
+| B8b Sincronización Strava | 4 | B8a | Pendiente | — | — | — |
+| B9 Integraciones de salud (investigación) | 4 | — | Pendiente | — | — | — |
+| B10 Marca, iOS y marketing | 5 | B9 (iOS) | Bloqueado | — | — | — |
+
+## Estado actual por bloque
+
+### B1 Cálculos centralizados
+Los 3 PR (fechas y zonas; PMC y carga; distribución de carga) están en `develop`; fórmulas en `docs/architecture/metricas.md`. Lo siguiente es la auditoría previa.
+
+- **Existe:** `calculatePMC` y `calculateActivityTSS` (`src/utils/tssEngine.ts`), tabla de estados `formState.js`, tarjetas `TrainingBalanceCard` (3 categorías tipo Garmin) y `WeeklyVolumeAndFocusCard`.
+- **Discrepancias:**
+  - Segundo «TSB» en Rendimiento (`fitnessStatsEngine.ts` `getTrainingStatus`, medias de 28 y 7 días).
+  - CTL, ATL y TSB se redondean por separado: pueden no cuadrar en pantalla.
+  - Salud toma el último punto de la serie (hoy + 7), no hoy (`useWellnessInfo.js`).
+  - El Calendario usa la serie filtrada por el rango del Dashboard y otra fórmula de proyección (`calendarEngine.js` `projectPmc`).
+  - Fechas UTC en el PMC y locales en el Calendario.
+  - El TSS cambia cuando llegan los streams o el histórico.
+  - Tres rampas, cargas semanales con criterios distintos, zonas copiadas en varios sitios y con huecos.
+  - El balance aeróbico asigna todo el TSS de una sesión a una sola categoría.
+- **Falta:** módulo único de zonas y carga, convención hoy/ayer documentada, tests de ATL/TSB, redondeo, TSS por stream, hrTSS y tiempo en zonas.
+
+### B3 Tema
+Hecho (#169): opción «Sistema» en Ajustes, mapa según el tema y `theme-color` por tema.
+
+### B5 Popovers de información
+Hecho (#178): un solo `ui/InfoPopover` sustituye a `InfoTooltip`, `MetricTooltip` y los `title=` informativos del Calendario. Revisado a 1440 y 390 px, claro y oscuro, con datos simulados. **Falta probarlo en un iPhone real.** Fuera: tooltips de gráfica (B2) y heatmap (B4).
+
+### B8a Auditoría de datos
+Informe y recortes priorizados: `docs/branches/docs/auditoria-datos/informe.md`. Tamaños reales (SQL de solo lectura, 2026-11-28) y peticiones simuladas: un arranque descarga 8,5 MB (≈ 2,6 MB con gzip, estimado), 90 % streams; 533 actividades.
+
+Sospechas iniciales, ya confirmadas (el corte a 1.000 filas, solo en el código y hoy sin efecto):
+1. **Confirmado con datos simulados (2026-11-27):** el auto-sync de Intervals lanza ~53 sincronizaciones a la vez y la app cae en la pantalla de error (`useIntervalsAutoSync.js`). El código es igual en `main`.
+2. Streams de 95 días descargados al arrancar; un refetch borra los históricos.
+3. `wellness_data select('*')` de 180 días repetido y sin caché.
+4. `activities` sin paginar (posible corte a 1.000 filas) y `profiles select('*')` con tokens.
+5. Deep sync secuencial tras cada sync de Strava, sin parar con 429.
+
+**Observación (revisión de #171, anterior a B1):** en la gráfica del Dashboard la Forma se dibujaba sobre un eje oculto. Resuelto en B6 (#211).
+
+### B2 Detalle de actividad
+Hecho en dos PR. #182: gráficas antes de Impacto y Coach, sin pestaña Detalle y día abreviado. #191: cursor único entre gráficas y mapa en los dos sentidos, zoom por arrastre, pellizco y teclado, «Restablecer», eje en distancia o tiempo y tooltip único (cambia también Rendimiento). Probado con datos simulados en Chromium, a 1440 y 390 px y en horizontal. **Falta probar en un móvil real** el pellizco y el arrastre sobre el mapa (sobre todo iOS Safari). El tooltip de Salud no se ha comprobado en navegador.
+- **Pendiente (D4 del fix de potencia):** desacople, EF, efecto anaeróbico, pendiente de subidas, medias de vuelta y cadencia siguen contando muestras.
+
+### B4 Calendario
+- **Existe:** heatmap con título y leyenda Menos/Más.
+- **Falta:** quitar el botón Forma (`CalendarPage.jsx`) y `PmcFloatingChart`; unidad, escala, meses y tooltip del heatmap; utilidad de fecha corta en `utils/dates.js`.
+
+### B7 Modo por deporte
+- **Existe:** piezas de detección de deporte (`utils/sport.js`, reparto por deporte).
+- **Hecho:** «Carga» y «Más métricas», detección automática por datos, pestañas de Rendimiento y resúmenes por deporte.
+- **CI (resuelto, #204):** el E2E corre contra el build de producción en 2 shards; ~2 min 20 s (antes hasta 5 min 40 s). `E2E_PREVIEW=1` lo reproduce en local.
+
+### B6 Lenguaje y no repetir
+- **Hecho:** fallos de lenguaje (#202), glosario único (#205), sin repeticiones (#208) y la Forma en panel propio con eje, línea 0 y banda óptima (#211). Revisado en navegador con datos simulados.
+- **Pendiente menor (visto al revisar):** zonas de ritmo en inglés («Zone 1…»); `coachInsights` compara beneficios que el motor no genera; a 320 px se cortan las cifras principales del detalle y la pestaña «Volumen» queda recortada (desplazable); hueco en el encabezado de Rendimiento en escritorio.
+- **Escala del esfuerzo (resuelto, #210):** anillo, estado, banco de energía y glosario leen 0–100, la escala en la que se calcula.
+
+### B8b Sincronización Strava
+- **Existe:** sync manual con botón en cabecera; canje de token en Edge Function.
+- **Falta:** webhooks, sync en servidor, «Última sincronización», deslizar para recargar, cabeceras de límite y backoff.
+- **A confirmar:** `MEMORY.md` anota que Strava se replantea por sus límites de API.
+
+### B9 Integraciones de salud
+- **Existe:** sueño, VFC, FC en reposo, peso, VO2max, pasos y SpO2 vía intervals.icu a `wellness_data`. Sin integración directa. `intervals-proxy` desplegable pero sin llamadas desde `src`.
+- **Aviso:** sin datos reales, Salud muestra datos simulados (`useWellnessData.js`).
+
+### B10 Marca, iOS y marketing
+- **Existe:** PWA instalable, iconos y favicon.
+- **Falta:** identidad única (favicon y icono PWA no coinciden), logo en cabecera, `og:image`, `robots.txt`, Capacitor o iOS.
+
+## Plan de la Oleada 1 (aprobado y lanzado el 2026-11-27)
+
+Cada sesión usa su worktree desde `origin/develop` y redacta `spec.md` y `plan.md`. Sin aprobación no hay `tasks.md` ni código.
+
+| Sesión | Escribe | No toca | Puerto dev / E2E |
+|--------|---------|---------|------------------|
+| B1 | `src/utils/{tssEngine,fitnessStatsEngine,calendarEngine,calendarLoad,pmcPoints,formState,formSummary,statsNarrative,kpiTrend,monthSummary,activityGroups,dates,calendarTemplates}`, nuevos `zones`/`load`; hooks de métricas y queries; `store`; `components/fitness/*`; consumidores en `dashboard/`, `calendar/`, `pages/`, `health/`; sus tests; `e2e/stats`, `e2e/metrics`, `mockApp` | tema, tooltips, `tokens.css` | 5181 / 5281 |
+| B3 | `useTheme.js`, `index.html`, `vite.config.js`, `Navbar.jsx`, `activity/{ActivityMap.jsx,mapTiles.js}`, ajuste en Perfil si se aprueba; `e2e/layout`, `e2e/detail-map` | `src/utils` de métricas, tarjetas | 5182 / 5282 |
+| B8a | `docs/branches/docs/auditoria-datos/` (solo documentos; scripts de medida en scratchpad) | `src/` | 5184 / — |
+| B5 | `components/ui/*Tooltip*` y componente nuevo, llamadas en `fitness/*`, `detail/DetailHero`, `title=` informativos, `tokens.css`, sus tests, `e2e/mobile` | motores de cálculo | 5183 / 5283 |
+
+**B1 propone 3 PR:** fechas y zonas; PMC, TSS y carga; distribución de carga. B5 implementa tras el tercero.
+
+**Orden de código:** B1, B3 y B8a en paralelo. B5 redacta su spec a la vez e implementa cuando B1 esté en `develop` (comparten las tarjetas de Rendimiento y `CalendarMonthView`).
+**Merges:** de uno en uno. Antes de cada PR, la sesión actualiza su rama con `develop` y solo entonces añade su entrada en `CHANGELOG.md` y `MEMORY.md`. La sesión PM revisa diff, CI y navegador antes de mergear. Nunca a `main`.
+
+## Plan de la Oleada 2 y fix urgente (lanzado el 2026-11-28)
+
+| Sesión | Escribe | Puerto dev / E2E |
+|--------|---------|------------------|
+| Fix auto-sync | `useIntervalsAutoSync.js`, `useIntervalsSync.js` y sus tests | 5185 / 5285 |
+| B2 | `components/activity/**`, `ActivityDetailPage.jsx`, `components/charts/**` (salvo `ActivityHeatmap`), `ui/ChartTooltip`, `e2e/detail-*` | 5186 / 5286 |
+| B4 | `components/calendar/**`, `CalendarPage.jsx`, `charts/ActivityHeatmap.jsx`, E2E del Calendario | 5187 / 5287 |
+
+El 2026-11-28 se aprobaron las tres specs con las opciones recomendadas:
+- **Fix auto-sync:** hotfix a `main` solo con este fix (el merge a `main` se autoriza aparte) y un reintento por apertura.
+- **B2:** D1–D7 = A (mapa fijo, gráficas primero, sin «Perfil metabólico», eje en distancia, tooltip único).
+- **B4:** TSS con cortes fijos, 16 semanas, tooltip, tinte con la misma escala y día abreviado en cada celda.
+
+**Hallazgo de B4:** en móvil, el visor y el planificador del Calendario se abren fuera de pantalla (ya en `develop`).
+
+**Hallazgo de B2 (resuelto):** picos de potencia, NP y VI contaban muestras como segundos. En `develop` desde el 2026-11-30 (#189); los picos de FC admiten paradas cortas (90 % de la ventana con pulso). Sin probar con datos reales. Pendiente (D4): el resto de heurísticas por muestras, en un fix aparte (el PR 2 de B2 ya está en `develop`; sin lanzar).
+
+**Oleada 3 (2026-11-30):** B6 (D1–D8 = A), CI (D1–D3 = A) y B7 en `develop`. En el fix del esfuerzo se eligió la escala 0–100.
+
+## Decisiones
+
+| # | Decisión | Recomendación | Estado |
+|---|----------|---------------|--------|
+| D1 | TSB «hoy» o «ayer» | Hoy; redondear CTL y ATL y restar los enteros | Aprobada (2026-11-27) |
+| D2 | ¿Los tooltips de gráfica entran en B5? | No: van en B2 | Aprobada (2026-11-27) |
+| D3 | Posible bucle de auto-sync de Intervals | Que B8a lo mida primero y, si se confirma, `fix` propio | Aprobada (2026-11-27) |
+
+**B7 (2026-11-30):** enfoque automático por datos, sin ajuste de deporte principal; la cifra se llama «Carga» sin unidad; en bici, IF, VI, EF y trabajo van en «Más métricas»; un deporte o potenciómetro cuenta si hay actividad en los últimos 90 días. Spec aprobada con la opción A en D1–D5. Paso 0 de D3 verificado con recuentos en Supabase (solo lectura, con permiso): las salidas anteriores al potenciómetro no traen serie `watts`.
+
+El 2026-11-27 se aprobaron las cuatro specs de la Oleada 1 con las opciones recomendadas. El detalle está en el `spec.md` de cada rama:
+- **B1:** TSB «hoy»; streams solo 95 días para el TSS; totales con todos los deportes; foco solo en horas; sin VFC inventada.
+- **B3:** opción «Sistema» en Ajustes; el botón vuelve a ella; el mapa sigue el tema; se respetan preferencias; manifest oscuro.
+- **B5:** sin dependencias; popover anclado también en móvil; apertura al pasar el ratón solo en «?»; un popover por semana en Calendario.
+- **B8a:** datos simulados y consultas de solo lectura que ejecuta el usuario.

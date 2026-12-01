@@ -3,7 +3,7 @@ import { healthHeadline } from './healthHeadline';
 import { EnergyBank } from './EnergyBank';
 import { useCountUp } from '../../hooks/useCountUp';
 
-const TONE = { 'Óptima': 'positive', 'Adaptándose': 'warning', 'Fatiga Alta': 'danger' };
+const TONE = { 'Óptima': 'positive', 'Adaptándose': 'warning', 'Baja': 'danger' };
 
 /**
  * Hero de Salud (spec Capa 6, RF-D1): la recuperación es la cifra protagonista y solo aparece

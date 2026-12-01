@@ -46,7 +46,7 @@ export const computeDayReadiness = (day, baselineRhr = 50) => {
     }
     return {
         score,
-        label: 'Fatiga Alta',
+        label: 'Baja',
         color: 'text-rose-500',
         dot: 'bg-rose-500',
         badge: 'bg-rose-50 text-hr-ink dark:bg-rose-950/40 border border-rose-200/50 dark:border-rose-800/40'

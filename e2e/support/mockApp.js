@@ -225,7 +225,7 @@ export const MOCK_PLANNED = [
     user_id: MOCK_USER.id,
     date: isoDay(-2),
     type: 'Run',
-    title: 'Series 5x1000',
+    name: 'Series 5x1000',
     description: '15m calentamiento\n5x 1km Z4 / 2m rec\n10m vuelta a la calma',
     duration: 60,
   },
@@ -234,7 +234,7 @@ export const MOCK_PLANNED = [
     user_id: MOCK_USER.id,
     date: isoDay(-4),
     type: 'Ride',
-    title: 'Fondo con tempo',
+    name: 'Fondo con tempo',
     description: '2h Z2 con 3x15m Z3',
     duration: 120,
   },
@@ -262,11 +262,18 @@ function respondRows(route, rows) {
  *
  * `state.activities` permite a las pruebas de escritura añadir filas; los `DELETE` las quitan
  * y con `state.failDelete = true` responden 500. `state.profile` sobrescribe campos del perfil
- * (p. ej. un token de Strava para simular una cuenta conectada).
+ * (p. ej. un token de Strava para simular una cuenta conectada). Con `state.noPowerMeter` ninguna
+ * telemetría trae la serie `watts` (salidas con vatios estimados). Las consultas de detección de
+ * potenciómetro se anotan en `state.powerMeterRequests` si existe.
  */
 export async function mockNetwork(page, state = {}) {
   const activities = state.activities || [...MOCK_ACTIVITIES];
   const profile = { ...MOCK_PROFILE, ...state.profile };
+  const streamsOf = (id) => {
+    const streams = STREAMS_BY_ID[id];
+    if (!streams || !state.noPowerMeter) return streams;
+    return Object.fromEntries(Object.entries(streams).filter(([key]) => key !== 'watts'));
+  };
 
   await page.route('**/*', (route) => {
     const url = route.request().url();
@@ -350,15 +357,24 @@ export async function mockNetwork(page, state = {}) {
       // Solo la fase de segundo plano (`date=gte.<corte>`); la histórica queda vacía.
       const since = (url.searchParams.get('date') || '').replace(/^gte\./, '');
       if (!since || since.startsWith('lt.')) return json(route, []);
-      const rows = Object.entries(STREAMS_BY_ID)
-        .filter(([id]) => activities.find((a) => a.id === id)?.date >= since)
-        .map(([id, streams_data]) => ({ id, streams_data }));
+      const rows = Object.keys(STREAMS_BY_ID)
+        .filter((id) => activities.find((a) => a.id === id)?.date >= since)
+        .map((id) => ({ id, streams_data: streamsOf(id) }));
       return json(route, rows);
     }
     if (select === 'streams_data') {
       // Streams de una sola actividad (`fetchActivityStreams`, detalle por URL directa).
       const id = (url.searchParams.get('id') || '').replace(/^eq\./, '');
-      return respondRows(route, [{ streams_data: STREAMS_BY_ID[id] ?? null }]);
+      return respondRows(route, [{ streams_data: streamsOf(id) ?? null }]);
+    }
+    if (select === 'id' && url.searchParams.has('or')) {
+      // Detección de potenciómetro (spec-b7, RF-2): candidata con `watts` o aún sin streams.
+      state.powerMeterRequests?.push(req.url());
+      const ids = (url.searchParams.get('id') || '').replace(/^in\.\(|\)$/g, '').replace(/"/g, '').split(',');
+      const found = state.noPowerMeter
+        ? undefined
+        : ids.find((id) => !streamsOf(id) || streamsOf(id).watts);
+      return json(route, found ? [{ id: found }] : []);
     }
     return respondRows(route, activities);
   });
@@ -401,7 +417,7 @@ export async function setupApp(page, { authenticated = false, theme = 'light', s
         // borrado de cuenta, una recarga no debe volver a iniciar sesión.
         if (!sessionStorage.getItem('e2e-seeded')) {
           sessionStorage.setItem('e2e-seeded', '1');
-          localStorage.setItem('theme', th);
+          if (th) localStorage.setItem('theme', th); // null: sin preferencia (Sistema)
           if (auth) localStorage.setItem(key, JSON.stringify(session));
         }
       } catch {

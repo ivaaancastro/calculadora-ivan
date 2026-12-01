@@ -6,6 +6,8 @@ import { Button, Input, Modal, Segmented, Select } from '../ui';
 import { WORKOUT_TEMPLATES } from '../../utils/calendarTemplates';
 import { DurationInput } from './DurationInput';
 import { zoneColors } from './calendarHelpers';
+import { formatDayShort } from '../../utils/dates';
+import { POWER_ZONES, POWER_RAMPS, HR_ZONE_SHORT } from '../../utils/zones';
 
 export const PlannerModal = ({
     addBlock,
@@ -43,7 +45,7 @@ export const PlannerModal = ({
                                 {editingPlanId ? 'Editar Entrenamiento' : 'Planificar Entrenamiento'}
                             </h3>
                             <p className="text-[13px] text-ink-4 mt-0.5">
-                                {selectedDateForPlan?.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}
+                                {formatDayShort(selectedDateForPlan, { capital: true })}
                             </p>
                         </div>
                         <button type="button" aria-label="Cerrar" onClick={() => setIsModalOpen(false)} data-cal="modal-close" className="shrink-0 ml-4 w-11 h-11 flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 hover:bg-surface-2 rounded-lg transition-colors"><X size={15} /></button>
@@ -97,7 +99,7 @@ export const PlannerModal = ({
                                 </div>
                                 <div className="flex gap-4 shrink-0 pb-1">
                                     <div className="text-center">
-                                        <span className="text-2xs font-medium text-ink-4 uppercase tracking-[0.05em] block mb-0.5">TSS</span>
+                                        <span className="text-2xs font-medium text-ink-4 uppercase tracking-[0.05em] block mb-0.5">Carga</span>
                                         <span className="text-lg font-semibold text-ink-2-soft font-mono">{newPlan.tss}</span>
                                     </div>
                                     <div className="text-center">
@@ -159,39 +161,31 @@ export const PlannerModal = ({
                                         const isStr = newPlan.type === 'WeightTraining';
                                         const canUsePower = newPlan.type === 'Ride';
                                         const ftp = settings?.bike?.ftp || 200;
-                                        const POWER_ZONES_DEF = [
-                                            { label: 'Rec', pMin: 0, pMax: 0.55 },
-                                            { label: 'Endur', pMin: 0.56, pMax: 0.75 },
-                                            { label: 'Tempo', pMin: 0.76, pMax: 0.90 },
-                                            { label: 'Umbral', pMin: 0.91, pMax: 1.05 },
-                                            { label: 'VO2', pMin: 1.06, pMax: 1.20 },
-                                            { label: 'AnC', pMin: 1.21, pMax: 1.50 },
-                                            { label: 'Neu', pMin: 1.51, pMax: 2.00 },
-                                        ];
                                         // Sport-specific zone labels
                                         const sportKey = newPlan.type === 'Ride' ? 'bike' : newPlan.type === 'Swim' ? 'swim' : 'run';
                                         const sportZones = settings?.[sportKey]?.zones || settings?.run?.zones || [];
-                                        const zoneLabels = ['Rec', 'Base', 'Tempo', 'Umbr', 'VO2', 'AnC', 'Neu'];
                                         const currentZoneMode = block.zoneMode || 'hr';
                                         const zones = isStr
                                             ? [{ v: 'Z1', l: 'Ligero' }, { v: 'Z2', l: 'Mod.' }, { v: 'Z3', l: 'Duro' }, { v: 'Z4', l: 'Máx.' }]
                                             : currentZoneMode === 'power' && canUsePower
                                                 ? [
-                                                    ...POWER_ZONES_DEF.map((pz, i) => ({
+                                                    ...POWER_ZONES.map((pz, i) => ({
                                                         v: `Z${i + 1}`,
-                                                        l: `Z${i + 1} ${pz.label} ${Math.round(ftp * pz.pMin)}-${Math.round(ftp * pz.pMax)}w`,
+                                                        l: `Z${i + 1} ${pz.short} ${Math.round(ftp * pz.pMin)}-${Math.round(ftp * pz.pMax)}w`,
                                                     })),
-                                                    { v: 'R23', l: `Rampa Z2→Z3 ${Math.round(ftp * 0.65)}-${Math.round(ftp * 0.90)}w` },
-                                                    { v: 'R34', l: `Rampa Z3→Z4 ${Math.round(ftp * 0.83)}-${Math.round(ftp * 1.05)}w` },
+                                                    ...Object.entries(POWER_RAMPS).map(([v, r]) => ({
+                                                        v,
+                                                        l: `${r.label} ${Math.round(ftp * r.pMin)}-${Math.round(ftp * r.pMax)}w`,
+                                                    })),
                                                 ]
                                                 : [
                                                     ...(sportZones || []).map((z, i) => ({
                                                         v: `Z${i + 1}`,
-                                                        l: `Z${i + 1} ${zoneLabels[i] || ''} ${z.min}-${z.max}bpm`,
+                                                        l: `Z${i + 1} ${HR_ZONE_SHORT[i] || ''} ${z.min}-${z.max} lpm`,
                                                     })),
                                                     ...(sportZones.length >= 2 ? [
-                                                        { v: 'R12', l: `Rampa Z1→Z2` },
-                                                        { v: 'R23', l: `Rampa Z2→Z3` },
+                                                        { v: 'R12', l: `Progresivo Z1→Z2` },
+                                                        { v: 'R23', l: `Progresivo Z2→Z3` },
                                                     ] : []),
                                                 ];
                                         // Helper: toggle zone mode & auto-set target type
@@ -208,10 +202,8 @@ export const PlannerModal = ({
                                         };
                                         // Helper: get midpoint watts for a zone or ramp
                                         const getWattsForZone = (zone) => {
-                                            if (zone === 'R23') return Math.round(ftp * (0.65 + 0.90) / 2);
-                                            if (zone === 'R34') return Math.round(ftp * (0.83 + 1.05) / 2);
                                             const zIdx = parseInt(zone.replace('Z', '')) - 1;
-                                            const pz = POWER_ZONES_DEF[zIdx] || POWER_ZONES_DEF[1];
+                                            const pz = POWER_RAMPS[zone] || POWER_ZONES[zIdx] || POWER_ZONES[1];
                                             return Math.round(ftp * (pz.pMin + pz.pMax) / 2);
                                         };
                                         // Helper: when zone changes in power mode, auto-update target watts

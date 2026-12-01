@@ -12,6 +12,20 @@
 ## 1. Estado actual
 - **Capa 6 hecha** (#140–#163, `docs/branches/feat/capa6-v2-premium/`): v2 única (sin v1), CI de < 3 min sin capturas, secreto de Strava en la Edge Function `strava-token`, tema aplanado (`skin.css` mínimo, texto ≥ 11 px), paleta «Neón profundo» con una sola fuente de color, guía `docs/design/forma.md` y pantallas premium sin métricas repetidas. Pantallas aprobadas por el usuario (2026-11-26). **Pendiente:** decidir el merge a `main` (cambia producción). Siguiente capa: 7 (iOS).
 - **Hecho antes (resumen en `CHANGELOG.md`, detalle en el historial de git):** Capas 0–5 del rediseño y Fase Premium A–D (PR #50–#139). Cada rama conserva su carpeta en `docs/branches/` (D12: se quedan en el repositorio, visibles en GitHub).
+- **Tema (B3, `feat/tema-sistema`):** preferencia Sistema (sin clave `theme`) / `light` / `dark` en `useTheme.js`; `index.html` repite la lectura y los colores de `--canvas` (lo vigila `indexTheme.test.jsx`). Para la Capa 7: en la PWA de iOS en claro la barra de estado queda con texto blanco (`black-translucent`).
+- **Cálculos (B1, `feat/calculos-centralizados`):** una sola implementación por cifra (`tssEngine`, `load.js`, `loadDistribution.js`, `zones.js`, `dates.js`); leer `docs/architecture/metricas.md` antes de tocar métricas. Fechas cortas: `formatDayShort` (no crear otra; Historial y detalle aún no la usan).
+- **Datos (B8a, `docs/auditoria-datos`):** informe y recortes en `docs/branches/docs/auditoria-datos/informe.md`. Urgente: el auto-sync de Intervals rompe la app (S1, `fix` aparte; también en `main`). Recalibrado con datos reales (2026-11-28): 533 actividades, 8,5 MB por arranque, 90 % streams.
+- **Auto-sync de Intervals (`fix/intervals-auto-sync`):** corregido el bucle S1 (guarda en memoria: un intento por carga, día y credenciales). El E2E usa credenciales falsas vía `state.profile`. **Pendiente:** hotfix a `main` (`plan.md` de la rama).
+- **Potencia (`fix/potencia-por-segundos`):** picos, medias y NP en segundos reales (`utils/streamTime.js`, `metricas.md` §7); no contar muestras como segundos. Pendiente: lo que sigue por muestras (§7). B2 PR 2 parte de este cambio.
+- **Modo por deporte (B7, `feat/modo-por-deporte`):** la cifra se llama «Carga» (lo vigilan `cargaNaming.test.js` y `e2e/carga.spec.js`). Qué se practica y si hay potenciómetro (90 días) sale solo de `useSportPresence`; la serie de vatios se consulta en servidor. Resúmenes (PR 3): `summarizeBySport` + `common/SportSplit`, tiempo antes que carga y solo lo realizado.
+- **Popovers (B5, `feat/popovers-info`):** toda explicación usa `ui/InfoPopover` (API y cuándo no usarlo en `docs/design/forma.md`); `--z-popover: 500`. Los tooltips de gráfica siguen con `ChartTooltip` (B2); segmentos del visor, sin tocar.
+- **Calendario (B4, `feat/calendario-heatmap`):** mapa de carga y tinte del mes con la misma escala fija (`docs/design/forma.md`); sin botón «Forma»; `formatWeekdayShort` en `dates.js`. **Bug previo:** en móvil, el visor y el planificador del Calendario se abren fuera de pantalla (dentro del carrusel). Sin uso: `chartTheme.pmc`, `--chart-pmc-*` y `--z-floating`.
+- **Detalle (B2, `feat/detalle-actividad` y `feat/detalle-graficas`):** sin pestaña «Detalle»; Análisis se desplaza por dentro con el mapa fijo (la barra inferior no sale en `/activity/`). Cursor y zoom viven en almacenes (`detail/cursorStore.js`); series, resumen y picos en `detail/chartSeries.js` (no en `useActivityMetrics`); un solo marco de tooltip claro/oscuro. Falta probar pellizco y arrastre en el mapa en un móvil real.
+- **Lenguaje y no repetir (B6, `docs/branches/feat/lenguaje-y-no-repetir/`):** aprobado D1–D8 = A; 4 PR en serie (1–3 mergeados; 4 gráfica de Forma, `feat/b6-grafica-forma`, en revisión: dos paneles, `tsbAxis`). Explicación junto a una cifra: `common/GlossaryInfo`. Nombres, explicaciones y unidades: solo desde `utils/glossary.js` (`titled()`; trinquete `glossary.test.js`). Planificadas: `planSport`/`planName` (`utils/sport.js`); cadencia: `cadenceFactor`.
+- **Esfuerzo del día (`fix/esfuerzo-escala`):** escala 0–100 en cálculo, anillo, cortes (10/30/50/70/90), banco de energía y glosario; sustituye al 0–10 de la spec de B6. Sigue sumando la carga de ayer y hoy.
+- **Zona segura (`fix/landing-safe-area`):** todo lo fijo arriba suma `env(safe-area-inset-top)` o usa `--nav-h-total`, no `--nav-h`.
+- **Barra de estado iOS (`fix/barra-estado-ios`):** no volver a `black-translucent` (obsoleto; iOS difumina arriba). Las cabeceras fijas van a todo el ancho, opacas y sin `backdrop-blur`.
+- **Disparador de explicación (`fix/cifras-detalle`):** `InfoPopover` con hijos añade un contenedor redondeado; separadores, márgenes y `first:`/`last:` van fuera de él.
 - **Pendiente después:** Capa 7 (iOS). Roadmap: `docs/branches/feat/webapp-redesign/plan.md`.
 - **Pendientes de producto:** funciones de pago a futuro (no prometer gratuidad); Strava se replantea por sus límites de API y se estudiará **Garmin**. Deuda de la Capa 4: `robots.txt`/`og:image` y CSS bloqueante.
 - `feat/webapp-redesign` remoto = intento descartado: no hacer `git pull` ahí ni usar `archive/webapp-redesign-v1` ni `stash@{0}`.
@@ -23,7 +37,7 @@
 - **Copias « 2»:** el repositorio vive en una carpeta sincronizada que crea copias `* 2.*` (también en `.git/refs`); están en `.gitignore`. Si `git fetch` falla con «bad object … 2», mover esa ref duplicada fuera de `.git`.
 - **Primitivas:** `src/components/ui/` (`npm run lint:ui`, 14). «Centralizar sin unificar»; `className` solo para colocación y espaciado.
 - **Cabecera:** mide exactamente `--nav-h` (60 px); nunca debe crecer.
-- **Verificación (Capa 6, `AGENTS.md` §8 bis):** `npm run verify` en local; el CI rápido (< 5 min: `check` + `e2e` funcional y DOM, sin capturas ni `style-diff`); revisión visual del agente en el navegador integrado (puerto 5180) con capturas antes/después en los PR de diseño.
+- **Verificación (Capa 6, `AGENTS.md` §8 bis):** `npm run verify` en local; el CI rápido (< 4 min: `check` + `e2e` funcional y DOM contra la build en 2 shards, sin capturas ni `style-diff`; `E2E_PREVIEW=1` lo reproduce en local); revisión visual del agente en el navegador integrado (puerto 5180) con capturas antes/después en los PR de diseño.
 - Detalle de codemods, volcados, precedencia de `dark:` y trampas conocidas: archivo histórico, secciones «Cómo trabajar con…».
 
 ## 3. Contexto técnico
@@ -35,4 +49,4 @@
 Todas en `docs/specs/` y `docs/branches/`. Tabla completa con estados: `docs/memory/` (archivo histórico, sección 3).
 
 ---
-Última actualización: 2026-11-26
+Última actualización: 2026-11-30

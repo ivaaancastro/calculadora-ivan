@@ -14,9 +14,9 @@ import { DaySpotlight } from '../health/DaySpotlight';
 import { HistoryTrendChart } from '../health/HistoryTrendChart';
 import { DailyLog } from '../health/DailyLog';
 
-export const HealthPage = ({ activities, settings, chartData }) => {
+export const HealthPage = ({ activities, settings, currentMetrics }) => {
     const ct = useChartTheme();
-    const { wellnessMetrics, loading: wellnessLoading, error: apiError } = useWellnessInfo(activities, settings, chartData);
+    const { wellnessMetrics, loading: wellnessLoading, error: apiError } = useWellnessInfo(activities, settings, currentMetrics);
 
     const [activeTab, setActiveTab] = useState('today'); // 'today' | 'history'
     const [historyRange, setHistoryRange] = useState(14); // 7 | 14 | 30 días
@@ -98,7 +98,7 @@ export const HealthPage = ({ activities, settings, chartData }) => {
         }
         return {
             color: 'text-rose-500',
-            label: 'Fatiga Alta',
+            label: 'Baja',
             msg: 'El sistema nervioso autónomo refleja sobrecarga. Prioriza el descanso profundo o una sesión de descarga.',
             badge: 'bg-rose-50 text-hr-ink dark:bg-rose-950/40 border border-rose-200/50 dark:border-rose-800/40'
         };
@@ -107,16 +107,16 @@ export const HealthPage = ({ activities, settings, chartData }) => {
     // Información de Esfuerzo (Strain)
     const strainInfo = useMemo(() => {
         if (!wellnessMetrics || wellnessMetrics.effort?.score === undefined || wellnessMetrics.effort?.score === '--') {
-            return { color: 'text-slate-400', label: 'Sin Carga', val: '--' };
+            return { color: 'text-slate-400', label: 'Sin datos', val: '--' };
         }
         const score = wellnessMetrics.effort.score;
         let c = 'text-slate-400';
-        let l = 'Muy Ligero';
-        if (score >= 9) { c = 'text-rose-500'; l = 'Extremo'; }
-        else if (score >= 7) { c = 'text-orange-500'; l = 'Muy Duro'; }
-        else if (score >= 5) { c = 'text-amber-500'; l = 'Duro'; }
-        else if (score >= 3) { c = 'text-blue-500'; l = 'Moderado'; }
-        else if (score >= 1) { c = 'text-emerald-500'; l = 'Ligero'; }
+        let l = 'Sin esfuerzo';
+        if (score >= 90) { c = 'text-rose-500'; l = 'Extremo'; }
+        else if (score >= 70) { c = 'text-orange-500'; l = 'Muy Duro'; }
+        else if (score >= 50) { c = 'text-amber-500'; l = 'Duro'; }
+        else if (score >= 30) { c = 'text-blue-500'; l = 'Moderado'; }
+        else if (score >= 10) { c = 'text-emerald-500'; l = 'Ligero'; }
 
         return { color: c, label: l, val: score };
     }, [wellnessMetrics]);
@@ -135,7 +135,7 @@ export const HealthPage = ({ activities, settings, chartData }) => {
     const energyBankAmount = useMemo(() => {
         if (!wellnessMetrics || wellnessMetrics.todayReadiness === '--' || !wellnessMetrics.effort || wellnessMetrics.effort.score === undefined) return '--';
         const readi = wellnessMetrics.todayReadiness;
-        const drain = (wellnessMetrics.effort.score / 10) * 80;
+        const drain = (wellnessMetrics.effort.score / 100) * 80;
         const remaining = Math.max(0, Math.min(100, readi - drain));
         return Math.round(remaining);
     }, [wellnessMetrics]);

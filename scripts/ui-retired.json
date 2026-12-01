@@ -1,5 +1,5 @@
 {
-  "_comment": "Clases y componentes retirados por la Capa 2 (spec-rediseno-02-c2). npm run lint:ui falla si reaparecen en src/.",
+  "_comment": "Clases y componentes retirados (Capa 2, spec-rediseno-02-c2; B5, spec-popovers-info). npm run lint:ui falla si reaparecen en src/.",
   "classes": [
     "glass-panel",
     "ios-card-secondary",
@@ -26,6 +26,10 @@
     "PillTab",
     "tooltipStyleFor",
     "LazyFallback",
-    "ErrorState"
+    "ErrorState",
+    "InfoTooltip",
+    "infoTooltipClasses",
+    "MetricTooltip",
+    "metricTooltipClasses"
   ]
 }

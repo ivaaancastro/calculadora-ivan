@@ -2,10 +2,10 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Save, Activity, Heart, ArrowLeft, Lock, Link2 } from 'lucide-react';
 import { supabase } from '../../supabase';
 import toast from 'react-hot-toast';
-import { calcZonesFromLTHR } from '../../utils/tssEngine';
+import { calcZonesFromLTHR, calcZonesFromFCMax, calcPaceZones } from '../../utils/zones';
 import { useIntervalsSync } from '../../hooks/useIntervalsSync';
 import { Segmented } from '../ui';
-import { getPeakByTime, calcZonesFromFCMax, calcPaceZones } from './profile/zonesCalc';
+import { bestAverages } from '../../utils/streamTime';
 import { GeneralSection } from './profile/GeneralSection';
 import { ZonesSection } from './profile/ZonesSection';
 import { IntegrationsSection } from './profile/IntegrationsSection';
@@ -145,7 +145,7 @@ export const ProfilePage = ({
             };
             setFormData(next);
             // Initialize targetCtl from the current adjusted value
-            const ctl0 = currentMetrics?.ctl != null ? Math.round(currentMetrics.ctl) : null;
+            const ctl0 = currentMetrics?.ctl ?? null;
             if (ctl0 != null) setTargetCtl(ctl0);
             initialRef.current = { form: JSON.stringify(next), ctl: ctl0 };
         }
@@ -251,8 +251,7 @@ export const ProfilePage = ({
                 const isRun = sport === 'run';
                 if (!isBike && !isRun) return;
                 const hr = act.streams_data.heartrate.data, tm = act.streams_data.time.data;
-                const p60 = getPeakByTime(hr, tm, 3600), p20 = getPeakByTime(hr, tm, 1200);
-                const p15 = getPeakByTime(hr, tm, 900), p10 = getPeakByTime(hr, tm, 600);
+                const [p60, p20, p15, p10] = bestAverages(hr, tm, [3600, 1200, 900, 600], { hr: true });
                 if (isBike) { const e = Math.max(p60, p20 * 0.95, p15 * 0.93, p10 * 0.90); if (e > maxBikeLthr) maxBikeLthr = e; }
                 else { const e = Math.max(p60, p20 * 0.98, p15 * 0.96, p10 * 0.93); if (e > maxRunLthr) maxRunLthr = e; }
             });
@@ -267,7 +266,7 @@ export const ProfilePage = ({
                     if (u.bike.zonesMode === 'lthr') u.bike.zones = calcZonesFromLTHR(bLthr, u.bike.max);
                     return u;
                 });
-                toast.success(`¡Escáner completado!\n🚴 Bici LTHR: ${bLthr} ppm\n🏃 Run LTHR: ${rLthr} ppm`);
+                toast.success(`¡Escáner completado!\n🚴 Bici LTHR: ${bLthr} lpm\n🏃 Run LTHR: ${rLthr} lpm`);
             } else toast.error("No hay suficientes datos para calcular.");
             setIsScanning(false);
         }, 500);
@@ -350,8 +349,9 @@ export const ProfilePage = ({
                 </span>
                 <button 
                   onClick={() => {
-                    const raw = currentMetrics?.rawCtl || 0;
-                    const newOffset = targetCtl !== null ? (targetCtl - raw) : formData.offsetCtl;
+                    // Solo se recalibra si se cambió la cifra: guardar otra cosa no mueve el ajuste.
+                    const recalibrate = targetCtl !== null && targetCtl !== (currentMetrics?.ctl ?? null);
+                    const newOffset = recalibrate ? targetCtl - (currentMetrics?.rawCtl || 0) : formData.offsetCtl;
                     onUpdate({ ...formData, offsetCtl: newOffset });
                   }} 
                   data-profile="save"

@@ -7,6 +7,126 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Fixed — Cifras del detalle de actividad (`fix/cifras-detalle`)
+- `fix(detalle):` las cifras principales recuperan el margen y el separador recto; en móvil su tamaño es fluido (22–28 px) para que se lean enteras.
+
+### Fixed — Barra de estado de iOS (`fix/barra-estado-ios`)
+- `fix(pwa):` la app instalada usa la barra de estado normal y la cabecera de la portada es opaca; iOS deja de difuminar la zona superior. Hay que borrar el icono y añadirlo de nuevo.
+
+### Fixed — Portada en iPhone (`fix/landing-safe-area`)
+- `fix(portada):` la cabecera queda debajo de la barra de estado como app de pantalla de inicio; el inicio de la página, el salto a «Funciones», «Saltar al contenido» y el diálogo de acceso cuentan la zona segura.
+
+### Fixed — Lenguaje y no repetir (B6, PR 4, `feat/b6-grafica-forma`)
+- `fix(inicio):` la Forma de la gráfica de evolución tiene panel propio, con eje visible, línea 0 y banda óptima; antes se dibujaba en un eje oculto y podía parecer mayor que la Fatiga.
+
+### Fixed — Escala del esfuerzo del día (`fix/esfuerzo-escala`)
+- `fix(salud):` el anillo, el estado y el banco de energía leen el esfuerzo en 0–100, la escala en la que se calcula; una carga de 50 ya no sale «Extremo» ni vacía el banco.
+
+### Changed — Lenguaje y no repetir (B6, PR 3, `feat/b6-no-repetir`)
+- `refactor(lenguaje):` Inicio dice estado, frase y consejo; Rendimiento muestra la Forma, su estado y la carga de 7 días, sin repetir la frase.
+- `refactor(salud):` la VFC se lee solo en Salud (datos del dispositivo); Rendimiento deja de mostrar VFC y «Estrés» calculado.
+- `refactor(calendario):` la frase del mes solo compara el tiempo con el mes anterior y «Sin plan» solo aparece en meses con plan.
+- `refactor(detalle):` sin beneficio ni pico de vatios repetidos.
+- `feat(lenguaje):` botón de explicación junto a CTL, ATL, TSB, ratio de carga y VFC, con texto del glosario.
+
+### Changed — Lenguaje y no repetir (B6, PR 2, `feat/b6-glosario`)
+- `feat(lenguaje):` un glosario único (`utils/glossary.js`) da nombre, explicación y unidad a cada métrica.
+- `feat(lenguaje):` las pestañas son «Inicio» y «Rendimiento»; «Forma» queda para la marca y el TSB, y CTL, ATL y TSB se presentan con nombre y sigla.
+- `feat(lenguaje):` textos en español claro («Comentarios del entrenador», «Calorías», «Completar datos»), pulso en `lpm`, cadencia de carrera en `ppm` y nombres de zonas unificados.
+- `fix(detalle):` las etiquetas largas de la cabecera ya no se cortan en móvil.
+
+### Changed — CI por debajo de 4 minutos (`ci/e2e-mas-rapido`)
+Spec, plan y tareas en `docs/branches/ci/e2e-mas-rapido/`.
+- `ci(e2e):` el E2E corre contra la build de producción y se reparte en 2 shards; el job `e2e` resume el resultado. Mismas pruebas.
+- `fix(detalle):` el tramo resaltado del mapa lleva su clase `route-segment` también en producción.
+
+### Fixed — Lenguaje y no repetir (B6, PR 1, `feat/lenguaje-y-no-repetir`)
+Spec, plan y tareas en `docs/branches/feat/lenguaje-y-no-repetir/`.
+- `fix(calendario):` las sesiones planificadas muestran su tipo en español, con el icono y el color correctos; ya no aparece «Plan Ride» y una sesión sin nombre se llama «Entrenamiento de …».
+- `fix(detalle):` la cadencia de carrera coincide en la cifra, la gráfica y las vueltas.
+- `fix(detalle):` las zonas de potencia salen en español.
+
+### Changed — Modo por deporte (B7, PR 3, `feat/modo-por-deporte-resumenes`)
+Spec, plan y tareas en `docs/branches/feat/modo-por-deporte/`.
+- `feat(actividades):` la cabecera pone el tiempo y el desglose por deporte por delante, la carga en pequeño y la tendencia en horas por semana; cada semana añade su distancia por deporte y los filtros muestran solo los deportes presentes.
+- `feat(dashboard):` el pie del periodo da tiempo y distancia por deporte, con la carga al final y en pequeño; ya no suma kilómetros de deportes distintos.
+- `feat(calendario):` el mes abre con el tiempo (la frase y la comparación son de tiempo) y la semana con el tiempo y la distancia por deporte.
+- `fix(calendario):` el tiempo y la distancia de la semana cuentan solo lo realizado, no lo planificado.
+- `feat(rendimiento):` en volumen semanal las barras son las horas y la línea la carga, cada una con su eje.
+- `fix(resumenes):` «Otros» no suma kilómetros (un único deporte sobrante conserva su fila), el historial no cambia de ancho al filtrar, el chip semanal mantiene la carga planificada y las cifras de tiempo no se parten.
+
+### Changed — Modo por deporte (B7, PR 2, `feat/modo-por-deporte-rendimiento`)
+Spec, plan y tareas en `docs/branches/feat/modo-por-deporte/`.
+- `feat(rendimiento):` Potencia aparece solo con potenciómetro y bici, y Carrera solo si corres (últimos 90 días); un enlace a una pestaña oculta abre Carga.
+- `feat(rendimiento):` cada pestaña muestra sus propios VO₂máx y récords, sin selector de deporte; sin potenciómetro, los de bici pasan a Carga, sin potencia, y los umbrales ocultan FTP o ritmo según los deportes.
+- `feat(calendario):` el visor de entrenos muestra el IF solo en bici y con potenciómetro.
+- `fix(actividades):` un único clasificador de deporte: «Weight Training» es fuerza y «footing», carrera.
+- `fix(rendimiento):` sin potenciómetro la eficiencia de bici sale de la velocidad, nunca de vatios estimados; sin datos no se pinta la gráfica.
+- `fix(rendimiento):` un «sin potenciómetro» confirmado se mantiene al llegar salidas nuevas; la curva no salta sola a Potencia y el VO₂máx vacío vuelve a ofrecer «Configurar umbrales».
+
+### Changed — Modo por deporte (B7, PR 1, `feat/modo-por-deporte`)
+Spec, plan y tareas en `docs/branches/feat/modo-por-deporte/`.
+- `feat(carga):` la cifra se llama «Carga», sin unidad, en toda la app; «TSS» solo se explica en los popovers del detalle y del mapa de carga. El cálculo no cambia.
+- `feat(detalle):` en bici, IF, VI, trabajo, EF y Drift quedan plegados en «Más métricas».
+- `feat(calendario):` el visor de entrenos muestra el IF solo en bici.
+- `feat(salud):` el anillo «Carga diaria» pasa a «Esfuerzo del día».
+
+### Changed — Detalle de actividad, gráficas (B2, PR 2, `feat/detalle-graficas`)
+Spec, plan y tareas en `docs/branches/feat/detalle-actividad/`.
+- `feat(detalle):` un solo cursor entre gráficas y mapa, en los dos sentidos; eje compartido por distancia o tiempo, y mínimo, media y máximo en cada pista.
+- `feat(detalle):` fuera los deslizadores: se amplía arrastrando, pellizcando o con el teclado, con resumen del tramo, «Restablecer» a la vista y el tramo resaltado en el mapa; al ampliar se ve más detalle.
+- `fix(detalle):` «Pico W», «Pico FC», mejor velocidad y cima salen de todas las muestras y coinciden con «Picos de potencia».
+- `feat(graficas):` un único marco de tooltip, claro u oscuro según el tema (detalle, Salud y Rendimiento).
+
+### Fixed — Potencia y picos por tiempo real (`fix/potencia-por-segundos`)
+Spec, plan y tareas en `docs/branches/fix/potencia-por-segundos/`. **Con grabaciones irregulares o con pausas cambian cifras: es la corrección buscada.**
+- `fix(potencia):` NP, VI, potencia media, trabajo y picos miden segundos reales, no número de muestras; la NP del detalle es la del TSS.
+- `fix(potencia):` récords, eFTP, perfil de potencia, VO2máx por picos y escáner de LTHR usan la misma función: potencia y velocidad ya no se saltan pausas (valen 0) ni se anulan huecos de más de 5 s.
+- `fix(fc):` los picos de FC (récords, pulso del VO2máx y LTHR autodetectado, que al guardar reescribe zonas) se miden en tiempo real: admiten paradas con al menos un 90 % de la ventana con pulso, promediando solo esos segundos; ya no unen los dos lados de una pausa larga y exigen la duración completa (antes bastaba un 90–95 %), así que pueden cambiar o no detectarse.
+- `fix(tss):` con grabaciones de más de 5 s entre muestras, el TSS por potencia ya no acorta la duración.
+
+### Changed — Calendario: mapa de carga legible (B4, `feat/calendario-heatmap`)
+Spec, plan y tareas en `docs/branches/feat/calendario-heatmap/`.
+- `feat(calendario):` el mapa de calor dice qué mide (TSS por día), con meses, días, escala numérica, explicación y el detalle de cada día con ratón, dedo o teclado; pasa a 16 semanas y cortes fijos (50, 100, 150), también en el fondo de los días del mes.
+- `feat(calendario):` el día abreviado va junto a cada fecha («Sáb 13»), en las celdas y en los modales; desaparece la fila de cabecera LUN–DOM.
+- `feat(calendario):` fuera el botón «Forma» y su gráfica flotante (la proyección sigue en el Dashboard y en las semanas «Proy.»).
+
+### Changed — Detalle de actividad, estructura (B2, PR 1, `feat/detalle-actividad`)
+Spec, plan y tareas en `docs/branches/feat/detalle-actividad/`.
+- `feat(detalle):` cifras a todo el ancho y, debajo, gráficas con un mapa fijo (a la derecha en escritorio, arriba en móvil); zonas, picos y valoración van después.
+- `feat(detalle):` desaparece la pestaña «Detalle»: tiempo en zonas con barras y rangos a la vista, picos de potencia y subidas en Análisis; VI pasa a las cifras. Se quitan «Métricas de Eficiencia», «Perfil metabólico» y la FC máxima repetida.
+- `feat(detalle):` la fecha lleva el día abreviado («Sáb 13 jun 2026»); «Intervalos» con el diseño actual.
+- `fix(detalle):` ya no salen picos de 0 W ni tarjetas vacías.
+
+### Fixed — Auto-sync de Intervals.icu (`fix/intervals-auto-sync`)
+Spec, plan y tareas en `docs/branches/fix/intervals-auto-sync/`.
+- `fix(intervals):` la sincronización automática se intenta una sola vez por apertura; ya no lanza decenas a la vez ni deja la app en la pantalla de error. Si falla, avisa y lo reintenta al volver a abrir.
+- `fix(intervals):` si no se puede guardar la fecha de la última sincronización, se avisa del error en lugar de mostrar éxito.
+
+### Changed — Un solo popover de información (B5, `feat/popovers-info`)
+Spec, plan y tareas en `docs/branches/feat/popovers-info/`.
+- `feat(ui):` `InfoPopover` sustituye a `InfoTooltip` y `MetricTooltip`: anclado al dato, flota sin mover la página ni salirse de la pantalla, entra y sale animado, se maneja con teclado y con el dedo (≥ 44 px) y en móvil ya no es una hoja inferior.
+- `feat(calendario):` las cifras de cada semana abren un popover con sus nombres, en lugar de `title=` nativos.
+- `fix(detalle):` la explicación de una cifra ya no aparece fuera de la pantalla.
+
+### Changed — Cálculos centralizados (B1, #168, #171 y `feat/calculos-distribucion`)
+Spec, plan y tareas en `docs/branches/feat/calculos-centralizados/`; fórmulas en `docs/architecture/metricas.md`. **Algunas cifras cambian respecto a antes: es la corrección buscada.**
+- `feat(calculos):` fechas y zonas en un solo sitio; las zonas ya no pierden segundos entre rangos y el detalle de una salida en bici usa las zonas de bici.
+- `feat(calculos):` un solo PMC para Dashboard, Rendimiento, Calendario, Salud y Perfil, con `TSB = CTL − ATL`; una definición de carga, rampa y ACWR; el TSS ya no depende de las pantallas visitadas y deja de inventarse la VFC.
+- `feat(rendimiento):` «Distribución de carga» reparte cada sesión entre aeróbico bajo, aeróbico alto y anaeróbico (7, 28 o 90 días), cuenta las estimadas y las que quedan fuera, y no rellena TSS; «Distribución de foco» pasa a «Horas por zona».
+
+### Docs — Auditoría de carga de datos (`docs/auditoria-datos`, B8a)
+Informe, mediciones y `consultas.sql` en `docs/branches/docs/auditoria-datos/`. Sin cambios de código.
+- `docs(auditoria-datos):` medido con datos simulados qué carga cada pantalla; confirmados el bucle del auto-sync de Intervals y el resto de sospechas, con recortes priorizados.
+- `docs(auditoria-datos):` cifras recalibradas con agregados reales: 8,5 MB por arranque, 90 % streams.
+
+### Changed — Tema del sistema y mapa según el tema (`feat/tema-sistema`)
+Spec, plan y tareas en `docs/branches/feat/tema-sistema/`.
+- `feat(tema):` por defecto se sigue el tema del sistema, también al cambiar con la app abierta; el botón de la cabecera vuelve a «Sistema» cuando coincide con él.
+- `feat(ajustes):` grupo «Apariencia» en Ajustes → General (Sistema · Claro · Oscuro).
+- `feat(mapa):` las teselas siguen al tema activo; Claro, Oscuro y Satélite se pueden elegir a mano.
+- `fix(tema):` barra del navegador (`theme-color`) y controles nativos según el tema; la app carga aunque el almacenamiento falle.
+
 ### Changed — Capa 6: v2 por defecto, CI rápido y acabado premium (PR #140–#163)
 Spec, plan, auditoría y tareas en `docs/branches/feat/capa6-v2-premium/`.
 - **CI rápido** (#141): un workflow con dos jobs en paralelo y sin capturas ni `style-diff`; mediana de 2 min 44 s por PR (antes 20–30 min). `layout` y `mobile` en DOM (desbordamiento, barras fijas, solapes, táctil ≥ 44 px).

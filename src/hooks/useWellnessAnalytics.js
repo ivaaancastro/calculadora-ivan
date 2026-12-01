@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { FORM_STATES, formStateKey } from '../utils/formState';
 
 /**
  * Función pura que calcula las métricas analíticas de bienestar.
@@ -6,12 +7,12 @@ import { useMemo } from 'react';
  * de react-hooks/immutability (reasignación de variables locales).
  *
  * @param {object[]} wellnessData - Datos de bienestar ordenados por fecha
- * @param {number} currentTsb - TSB actual del último punto del chart PMC
+ * @param {{ctl:number, tsb:number}|null} pmcToday - CTL y TSB de hoy del PMC
  * @param {Map<string,number>} dailyTSS - Mapa fecha → TSS diario total
  * @param {Error|null} error - Error de carga, si lo hay
  * @returns {object|null} Métricas analíticas calculadas o null si no hay datos
  */
-function calculateWellnessAnalytics(wellnessData, currentTsb, dailyTSS, error) {
+function calculateWellnessAnalytics(wellnessData, pmcToday, dailyTSS, error) {
   if (!wellnessData || wellnessData.length === 0 || error) return null;
 
   // EWMA de 30 días para HRV y RHR (alpha = 2/(30+1))
@@ -100,7 +101,7 @@ function calculateWellnessAnalytics(wellnessData, currentTsb, dailyTSS, error) {
     } else if (latestDailyHrv > normalHrvRange[1]) {
       scoreHRV  = 35;
       hrvStatus = { label: 'Hiper-Recuperado', color: 'text-amber-500', id: 'unbalanced' };
-      insights.push({ type: 'warning', label: 'Fatiga Parasimpática', desc: 'VFC inusualmente alta. Puede denotar una respuesta protectora ante el sobreentrenamiento.' });
+      insights.push({ type: 'warning', label: 'VFC muy alta', desc: 'VFC inusualmente alta. Puede denotar una respuesta protectora ante el sobreentrenamiento.' });
     } else {
       const dropRatio = Math.max(0, latestDailyHrv / normalHrvRange[0]);
       scoreHRV  = Math.round(45 * dropRatio);
@@ -132,10 +133,10 @@ function calculateWellnessAnalytics(wellnessData, currentTsb, dailyTSS, error) {
       scoreRHR = 20;
     } else if (diff <= 8) {
       scoreRHR = 10;
-      insights.push({ type: 'warning', label: 'Pulsaciones Elevadas', desc: `Tu FC Mínima está ${diff} lpm por encima de la media. Tu cuerpo está combatiendo estrés o fatiga metabólica.` });
+      insights.push({ type: 'warning', label: 'Pulsaciones Elevadas', desc: `Tu FC en reposo está ${diff} lpm por encima de la media. Tu cuerpo está combatiendo estrés o fatiga metabólica.` });
     } else {
       scoreRHR = 0;
-      insights.push({ type: 'danger', label: 'Alerta Cardiovascular', desc: `RHR significativamente elevado (+${diff} lpm). Riesgo inminente de sobreentrenamiento o enfermedad.` });
+      insights.push({ type: 'danger', label: 'Alerta Cardiovascular', desc: `FC en reposo significativamente elevada (+${diff} lpm). Riesgo inminente de sobreentrenamiento o enfermedad.` });
     }
   } else {
     scoreRHR = 10;
@@ -146,28 +147,16 @@ function calculateWellnessAnalytics(wellnessData, currentTsb, dailyTSS, error) {
     ? Math.round(nativeReadiness)
     : ((avgHrv7d === '--' && avgSleep7d === '--') ? '--' : calculatedReadiness);
 
-  // Alertas por TSB extremos
-  if (currentTsb < -30) {
-    insights.push({ type: 'danger', label: 'Carga Extrema (TSB)', desc: 'Acumulación de fatiga crónica altísima. Riesgo de estancamiento asegurado sin descanso.' });
-  } else if (currentTsb > 10) {
-    insights.push({ type: 'warning', label: 'Desentrenamiento', desc: 'Riesgo de perder estado de forma general. TSB indicando infra-carga.' });
+  // Alertas de forma: mismos estados que en el resto de la app (formState).
+  const form = pmcToday ? formStateKey(pmcToday) : 'insufficient';
+  if (form === 'critical') {
+    insights.push({ type: 'danger', label: FORM_STATES.critical.label, desc: 'Fatiga reciente altísima. Riesgo de estancamiento asegurado sin descanso.' });
+  } else if (form === 'transition') {
+    insights.push({ type: 'warning', label: FORM_STATES.transition.label, desc: `${FORM_STATES.transition.lead}.` });
   }
 
-  // ── Esfuerzo / Strain ────────────────────────────────────────────────
-  let effortScore = 0;
-  let effortLabel = 'Recuperación';
-  let effortColor = 'text-blue-500';
-
-  if (activeTSS > 0) {
-    effortScore = Math.min(100, Math.round(100 * (1 - Math.exp(-activeTSS / 110))));
-    if      (effortScore > 85) { effortLabel = 'Extremo';  effortColor = 'text-purple-500'; }
-    else if (effortScore > 65) { effortLabel = 'Alto';     effortColor = 'text-red-500';    }
-    else if (effortScore > 40) { effortLabel = 'Moderado'; effortColor = 'text-amber-500';  }
-    else                       { effortLabel = 'Ligero';   effortColor = 'text-emerald-500'; }
-  } else {
-    effortColor = 'text-slate-400';
-    effortLabel = 'Día Base';
-  }
+  // ── Esfuerzo del día (0–100) ─────────────────────────────────────────
+  const effortScore = activeTSS > 0 ? Math.round(100 * (1 - Math.exp(-activeTSS / 110))) : 0;
 
   // Sintetizar estrés si no está disponible desde datos reales
   let finalStress = todayData.stress ?? '--';
@@ -225,8 +214,8 @@ function calculateWellnessAnalytics(wellnessData, currentTsb, dailyTSS, error) {
     latestRespiration: findLast('respiration') ?? '--',
     weightTrend,
 
-    effort:     { score: effortScore, label: effortLabel, color: effortColor, tss: activeTSS },
-    currentTsb,
+    effort:     { score: effortScore, tss: activeTSS },
+    currentTsb: pmcToday?.tsb ?? null,
   };
 }
 
@@ -236,13 +225,13 @@ function calculateWellnessAnalytics(wellnessData, currentTsb, dailyTSS, error) {
  * Responsabilidad única: calcular métricas analíticas a partir de los datos
  * de bienestar. Delega el cálculo a la función pura `calculateWellnessAnalytics`.
  *
- * Recibe `wellnessData`, `currentTsb`, `dailyTSS` y `error` como parámetros.
+ * Recibe `wellnessData`, `pmcToday`, `dailyTSS` y `error` como parámetros.
  * Devuelve `wellnessMetrics`.
  */
-export function useWellnessAnalytics({ wellnessData, currentTsb, dailyTSS, error }) {
+export function useWellnessAnalytics({ wellnessData, pmcToday, dailyTSS, error }) {
   const wellnessMetrics = useMemo(() => {
-    return calculateWellnessAnalytics(wellnessData, currentTsb, dailyTSS, error);
-  }, [wellnessData, currentTsb, dailyTSS, error]);
+    return calculateWellnessAnalytics(wellnessData, pmcToday, dailyTSS, error);
+  }, [wellnessData, pmcToday, dailyTSS, error]);
 
   return { wellnessMetrics };
 }

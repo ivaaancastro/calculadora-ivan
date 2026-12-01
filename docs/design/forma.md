@@ -32,11 +32,21 @@ Cada métrica aparece **una vez** por pantalla, donde mejor se entiende. Si hace
 bloque, se enlaza o se resume sin repetir la cifra. La cifra principal lleva
 `data-metric="<clave>"` (las primitivas lo ponen con la prop `metric`): el E2E
 `e2e/metrics.spec.js` falla si una clave se ve dos veces (helper `e2e/support/metrics.js`).
-Lo que no se ve no cuenta: pestañas fuera de pantalla, tooltips y el readout de un gráfico
+Lo que no se ve no cuenta: pestañas fuera de pantalla, popovers, tooltips y el readout de un gráfico
 mientras no se pasa el cursor (debe estar oculto, no mostrar «hoy»).
 
 Claves en uso: `ctl`, `atl`, `tsb`, `acwr`, `ramp`, `vo2max` (`vo2max-run`, `vo2max-bike` en
 las subtarjetas), `load7`, `hrv`, `rhr`, `recovery`, `sleep`, `activities`, `impact`.
+
+### Un nombre por concepto (B6, RF-2)
+Nombres, siglas, unidades y explicaciones salen de `src/utils/glossary.js`; no se escriben a mano
+en un componente. La cifra se presenta con `titled(id)` («Fitness (CTL)»); en leyendas y huecos
+pequeños basta el nombre. «Forma» es la marca y el TSB; las pantallas son «Inicio» y «Rendimiento».
+Unidades: FC `lpm`, cadencia `ppm` (carrera) y `rpm` (bici). Zonas: `utils/zones.js`.
+`glossary.test.js` falla si vuelve un nombre retirado.
+
+«Un dato, un sitio» también vale entre pantallas: un mismo dato no recibe dos nombres ni dos
+valoraciones.
 
 ### Cada control junto a lo que cambia (RF-D3)
 Un selector (rango, pestañas, deporte, zoom) va en la **cabecera del bloque que controla**,
@@ -44,10 +54,14 @@ igual en móvil y escritorio. Nunca en el héroe si no cambia la cifra del héro
 
 ## 3. Detalle de actividad (como Strava)
 
-- Escritorio: mapa grande arriba a la izquierda; cifras clave a la derecha.
-- Móvil: primero el mapa, después la rejilla de cifras.
+- Cabecera a todo el ancho (título, fecha con día abreviado y cifras); debajo, el recorrido.
+- Escritorio: gráficas a la izquierda y un solo mapa fijo a la derecha. Móvil: el mapa queda pegado arriba mientras duran las gráficas (no con menos de 520 px de alto, donde las taparía).
+- Orden: cifras → gráficas → zonas → picos de potencia y subidas (bici) → impacto y Coach. Lo medido antes que la valoración.
+- Un bloque sin datos no se pinta.
 - Una sola barra con volver, pestañas y borrar (borrar dentro de un menú o como botón de icono con `aria-label`).
 - El cursor de las gráficas vive en un almacén con rAF (`detail/cursorStore.js`): moverlo no repinta la página ni el mapa (RF-C5).
+- El cursor es único entre gráficas y mapa. El zoom se hace con arrastre, pellizco o teclado (sin deslizadores) y «Restablecer» acompaña al eje, fijo al pie de la tarjeta.
+- Tooltip de gráfica: un solo marco (`ui/ChartTooltip` / `chartTooltipStyle`), claro u oscuro según el tema; su contenido usa tokens (`text-ink`, `bg-surface-2`), nunca colores para fondo oscuro.
 
 ## 4. Listas
 
@@ -79,6 +93,28 @@ Una receta de sección (`pages/profile/SettingsSection.jsx`): grupo con cabecera
 
 El estado de forma (TSB) usa `form-peak`, `form-productive`, `form-overload` y `form-critical`
 (chip del `Hero`, colores de `Delta`). En JS, los mismos valores salen de `chartTheme.js`.
+
+### Mapa de carga (Calendario)
+`charts/ActivityHeatmap` y el tinte de los días del mes comparten escala (`loadLevel` en
+`utils/heatmapGrid.js`): cortes fijos de carga 50, 100 y 150 sobre `--chart-tss`. El mapa entero es
+un solo control (los cuadros no llegan a 44 px): ratón, arrastre del dedo y flechas; su detalle es
+propio, no `InfoPopover`, no tapa la cabecera ni la barra inferior ni se sale de la tarjeta.
+Cualquier control que se arrastre en horizontal lleva `data-no-swipe` para el carrusel móvil.
+
+### Resúmenes por deporte (B7)
+Todo resumen de un periodo (historial, Dashboard, mes y semana del Calendario) va en este orden:
+**tiempo**, sesiones y **distancia por deporte** y, al final y en pequeño, la carga. Nunca se suman
+kilómetros de deportes distintos ni se mezcla lo planificado con lo realizado. La gráfica de
+volumen sigue la regla: barras = horas, línea = carga (eje propio).
+
+- Las filas salen de `summarizeBySport` (`utils/activityGroups.js`): de más a menos tiempo, tres
+  deportes y, si sobra uno, su propia fila; si sobran varios, «Otros» sin distancia.
+- Se pintan con `common/SportSplit` (`rows`, `showTime`, `layout` `inline | stack`). Con un solo
+  deporte no repite el desglose: queda su distancia. La distancia solo se escribe si es mayor que 0.
+- Colores de punto y barra: `common/sportDot.js`. Distancias: `formatKm`.
+- Un dato, un sitio: en Actividades, desde 1280 px el reparto vive en el panel lateral. El panel
+  existe si el historial completo tiene varios deportes: filtrar o buscar no cambia la rejilla.
+- Las cifras de tiempo no se parten (`whitespace-nowrap`).
 
 ## 6. Movimiento
 
@@ -131,6 +167,25 @@ regla vive fuera), `label` (contexto para lectores de pantalla), `size` `sm | md
 ### `EmptyState`
 `icon`, `title`, `description`, `tone` (`neutral | info | warning | danger`; `danger` es el
 estado de error, con `role="alert"`), `action` (o `children`), `surface`, `className`.
+
+### `InfoPopover`
+El **único** popover de información. Anclado a su disparador, flota en un portal (no mueve la
+página), no se sale de la pantalla ni tapa la cabecera o la barra inferior, y entra y sale
+animado. Clic, toque, Enter o Espacio abren; Escape, Tab, tocar fuera o el disparador cierran;
+solo hay uno abierto.
+
+| Prop | Qué |
+|---|---|
+| `content` | texto o nodos del panel |
+| `title` | encabezado opcional |
+| `label` | nombre accesible del disparador («Más información sobre …»); con `children`, que incluya el valor |
+| `children` | si lo hay, todo el hijo es el disparador (≥ 44 px, sin icono); si no, se pinta el botón «?», que además abre al pasar el ratón |
+
+Úsalo para **explicar un dato**. No para: nombrar un botón de icono (`aria-label`, y `title` si
+se quiere pista con ratón), valores que siguen al cursor en una gráfica (`ChartTooltip`) ni
+texto recortado de una fila que ya se puede abrir. No lo pongas dentro de otro control pulsable
+ni dentro de un `Modal` con `trapFocus`. Ejemplos: `fitness/StatsCard.jsx` (prop `info`),
+`activity/detail/DetailHero.jsx` y el resumen semanal de `calendar/CalendarMonthView.jsx`.
 
 ### `Segmented tabs`
 Con `tabs` e `idPrefix` (y `options`), el control es una lista de pestañas accesible:

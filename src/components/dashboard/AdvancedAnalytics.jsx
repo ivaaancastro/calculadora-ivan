@@ -19,22 +19,22 @@ import { EvolutionChart } from './EvolutionChart';
 import { FormHero } from './FormHero';
 import { KpiCard } from './KpiCard';
 import { useChartTheme } from '../charts/useChartTheme';
-import { seriesValues, deltaOver, acwrZone } from '../../utils/kpiTrend';
+import { seriesValues, deltaOver } from '../../utils/kpiTrend';
+import { acwrZone } from '../../utils/load';
 import { buildFormSummary } from '../../utils/formSummary';
 import { supabase } from '../../supabase';
 import { useTheme } from '../../hooks/useTheme';
-import { getChartTheme } from '../charts/chartTheme';
 import { Card, SectionHeader, Segmented, Stat } from '../ui';
-import { pmcTodayKey } from '../../utils/pmcPoints';
-import { formatNumber } from '../../utils/formatters';
+import { todayKey as getTodayKey } from '../../utils/dates';
+import { formatNumber, formatKm, formatMinutes } from '../../utils/formatters';
+import { SportSplit } from '../common/SportSplit';
 import { pickPrimaryVo2, VO2_SOURCES } from '../../utils/vo2Source';
+import { GLOSSARY, titled } from '../../utils/glossary';
 
 const TIME_INTERVALS = [1, 5, 15, 30, 60, 180, 300, 600, 1200, 2400, 3600, 7200];
 // const formatInterval = (secs) => { if (secs < 60) return `${secs}s`; if (secs < 3600) return `${secs / 60}m`; return `${secs / 3600}h`; };
 // const formatPace = (decimalMinutes) => { if (!decimalMinutes || decimalMinutes >= 20) return '>20:00'; const mins = Math.floor(decimalMinutes); const secs = Math.round((decimalMinutes - mins) * 60); return `${mins}:${secs.toString().padStart(2, '0')}`; };
 // const getMonday = (d) => { const date = new Date(d); const day = date.getDay(); const diff = date.getDate() - day + (day === 0 ? -6 : 1); return new Date(date.setDate(diff)).toISOString().split('T')[0]; };
-const ZONE_COLORS = getChartTheme('light').zones.all;
-const ZONE_LABELS = ['Z1 Recuperación', 'Z2 Aeróbico', 'Z3 Tempo', 'Z4 SubUmbral', 'Z5 SupraUmbral', 'Z6 VO2Max', 'Z7 Anaeróbico'];
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Helper: load the latest wellness row from Supabase (written by useIntervalsSync)
@@ -58,7 +58,7 @@ async function fetchLatestWellnessRow() {
 // ─────────────────────────────────────────────────────────────────────────────
 // Component
 // currentMetrics — comes from useActivities (single source of truth for CTL/ATL)
-//   { ctl, atl, tcb (=TSB), rampRate, acwr, monotony, strain, avgTss7d, pastCtl }
+//   { ctl, atl, tsb, rampRate, acwr, monotony, strain, loadTrend, load7 }
 // chartData — daily series from useActivities, already filtered by timeRange
 // ─────────────────────────────────────────────────────────────────────────────
 export const AdvancedAnalytics = React.memo(({ activities, settings, timeRange, setTimeRange, chartData, pmcSeries, periodSummary, currentMetrics }) => {
@@ -77,7 +77,7 @@ export const AdvancedAnalytics = React.memo(({ activities, settings, timeRange, 
 
     // ── ANALYTICS MEMO: MMP peaks, zones, EF, weekly volume, profile ─────────
     // NOTE: CTL/ATL/TSB are NOT calculated here — they come from currentMetrics
-    //       (single source of truth via useActivities with Intervals.icu formula)
+    //       (single source of truth via useActivities)
     const analytics = useMemo(() => {
         const today = new Date();
         const date30d = new Date(today); date30d.setDate(today.getDate() - 30);
@@ -107,14 +107,13 @@ export const AdvancedAnalytics = React.memo(({ activities, settings, timeRange, 
     // This guarantees that every place showing CTL/ATL/TSB shows the exact same value
     const model = useMemo(() => {
         if (!currentMetrics) return { ctl: 0, atl: 0, tsb: 0, acwr: 0, rampRate: 0, monotony: 0, strain: 0, loadTrend: 0, totalActivities: 0, totalVolume: 0 };
-        const { ctl, atl, tcb: tsb, rampRate, acwr, monotony, strain, pastCtl } = currentMetrics;
-        const loadTrend = pastCtl > 0 ? ((ctl - pastCtl) / pastCtl) * 100 : 0;
+        const { ctl, atl, tsb, rampRate, acwr, monotony, strain, loadTrend } = currentMetrics;
         return {
             ctl: ctl || 0,
             atl: atl || 0,
             tsb: tsb || 0,
             acwr: acwr || 0,
-            rampRate: rampRate || 0,
+            rampRate: rampRate ?? null,
             monotony: monotony || 0,
             strain: strain || 0,
             loadTrend,
@@ -130,8 +129,8 @@ export const AdvancedAnalytics = React.memo(({ activities, settings, timeRange, 
 
     // Los KPI son valores de hoy: su sparkline y su variación salen de la serie completa hasta
     // hoy, no del rango de la gráfica ni de los días proyectados (RF-D3).
-    const todayKey = pmcTodayKey();
-    const pastSeries = (pmcSeries || chartData || []).filter((d) => String(d.date) <= todayKey);
+    const todayKey = getTodayKey();
+    const pastSeries = (pmcSeries || []).filter((d) => String(d.date) <= todayKey);
     const atlVals = seriesValues(pastSeries, 'atl');
     const tsbVals = seriesValues(pastSeries, 'tsb');
     const fmtDelta = (d, digits = 0) => `${d > 0 ? '+' : ''}${formatNumber(d, digits)}`;
@@ -153,8 +152,8 @@ export const AdvancedAnalytics = React.memo(({ activities, settings, timeRange, 
 
     // Tendencia y capacidad: sin dato no hay fila (RF-D6).
     const ledger = [
-        { label: 'Rampa', metric: 'ramp', value: `${model.rampRate > 0 ? '+' : ''}${formatNumber(model.rampRate, 1)}`, sub: 'pts/sem' },
-        model.monotony > 0 && { label: 'Monotonía', value: formatNumber(model.monotony, 2), sub: 'índice de carga' },
+        model.rampRate != null && { label: GLOSSARY.ramp.name, metric: 'ramp', value: `${model.rampRate > 0 ? '+' : ''}${formatNumber(model.rampRate, 1)}`, sub: GLOSSARY.ramp.unit },
+        model.monotony > 0 && { label: 'Monotonía', value: formatNumber(model.monotony, 2), sub: 'uniformidad de 7 días' },
         primaryVo2.value && { label: primaryVo2.source ? VO2_SOURCES[primaryVo2.source].label : 'VO₂max', metric: 'vo2max', value: formatNumber(primaryVo2.value, 1), sub: primaryVo2.source ? VO2_SOURCES[primaryVo2.source].source : '' },
     ].filter(Boolean);
 
@@ -203,19 +202,19 @@ export const AdvancedAnalytics = React.memo(({ activities, settings, timeRange, 
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
                     <KpiCard
                         className="motion-safe:[animation-delay:0.18s]"
-                        label="Fatiga (ATL)" metric="atl" icon={Battery} color={ct.series.atl}
+                        label={titled('atl')} metric="atl" info="atl" icon={Battery} color={ct.series.atl}
                         value={Math.round(model.atl)} format={(n) => String(Math.round(n))}
                         delta={atlDelta} spark={atlVals} sub="Cambio en 7 días"
                     />
                     <KpiCard
                         className="motion-safe:[animation-delay:0.24s]"
-                        label="Forma (TSB)" metric="tsb" icon={Zap} color={ct.series.tsb}
+                        label={titled('tsb')} metric="tsb" info="tsb" icon={Zap} color={ct.series.tsb}
                         value={Math.round(model.tsb)} format={(n) => (Math.round(n) > 0 ? '+' : '') + Math.round(n)}
                         delta={tsbDelta} spark={tsbVals} sub="Cambio en 7 días"
                     />
                     <KpiCard
                         className="col-span-2 md:col-span-1 motion-safe:[animation-delay:0.3s]"
-                        label="Ratio de carga" metric="acwr" icon={Target} color={ct.series.tsb}
+                        label={GLOSSARY.acwr.name} metric="acwr" info="acwr" icon={Target} color={ct.series.tsb}
                         value={model.acwr > 0 ? model.acwr : null} format={(n) => formatNumber(n, 2)}
                         sub="Aguda / crónica · óptimo 0,8–1,3"
                         chip={<span className={`text-2xs font-bold px-2 py-0.5 rounded-full border uppercase tracking-[0.05em] ${ACWR_CHIP[acwrInfo.tone]}`}>{acwrInfo.label}</span>}
@@ -237,7 +236,7 @@ export const AdvancedAnalytics = React.memo(({ activities, settings, timeRange, 
                         optionClassName="min-w-[44px] min-h-[44px] md:min-h-[36px] touch-manipulation"
                     />
                 </header>
-                <div data-dash="chart-body" className="h-[280px] sm:h-[320px] lg:h-[360px]">
+                <div data-dash="chart-body" className="h-[360px] sm:h-[400px] lg:h-[440px]">
                     <EvolutionChart data={chartData} />
                 </div>
                 <PeriodTotals summary={periodSummary} range={timeRange} />
@@ -255,23 +254,33 @@ const RANGES = [
 
 const RANGE_CAPTION = { '7d': 'Últimos 7 días', '30d': 'Últimos 30 días', '90d': 'Últimos 3 meses', all: 'Desde el inicio' };
 
-/** Totales del periodo de la gráfica: lo único, además de la gráfica, que cambia con el rango. */
+/**
+ * Totales del periodo de la gráfica: lo único, además de la gráfica, que cambia con el rango.
+ * Sesiones, tiempo y distancia por deporte (B7, RF-5: nunca la suma de km de deportes distintos);
+ * la carga, al final.
+ */
 const PeriodTotals = ({ summary, range }) => {
     if (!summary) return null;
     const caption = RANGE_CAPTION[range] || 'Periodo';
+    const sports = summary.bySport || [];
+    const oneSport = sports.length === 1 && sports[0].meters > 0;
+    const totals = [
+        { label: 'Sesiones', value: formatNumber(summary.count, 0) },
+        { label: 'Tiempo', value: <span className="whitespace-nowrap">{formatMinutes(summary.minutes)}</span> },
+        oneSport && { label: 'Distancia', value: formatKm(sports[0].meters) },
+    ].filter(Boolean);
     return (
         <footer data-dash="period-totals" className="mt-5 pt-4 border-t border-hairline flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
             <p className="text-xs text-ink-3">{caption}</p>
             {summary.count > 0 ? (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-4 md:gap-x-10">
-                    {[
-                        { label: 'Sesiones', value: formatNumber(summary.count, 0) },
-                        { label: 'Tiempo', value: formatNumber(summary.duration, 0), unit: 'h' },
-                        { label: 'Distancia', value: formatNumber(summary.distance, 0), unit: 'km' },
-                        { label: 'Carga', value: formatNumber(summary.tss, 0), unit: 'TSS' },
-                    ].map((t) => (
-                        <Stat key={t.label} as="div" size="sm" mono label={t.label} value={t.value} unit={t.unit} className="min-w-0" />
-                    ))}
+                <div className="flex flex-col gap-3 md:items-end min-w-0">
+                    <div className={`grid grid-cols-2 gap-x-4 gap-y-4 md:gap-x-10 ${oneSport ? 'sm:grid-cols-3' : ''}`}>
+                        {totals.map((t) => (
+                            <Stat key={t.label} as="div" size="sm" mono label={t.label} value={t.value} className="min-w-0" />
+                        ))}
+                    </div>
+                    {sports.length > 1 && <SportSplit rows={sports} className="text-xs text-ink-2-soft md:justify-end" />}
+                    {summary.tss > 0 && <p data-dash="period-load" className="text-xs text-ink-4 tabular-nums">Carga {formatNumber(summary.tss, 0)}</p>}
                 </div>
             ) : (
                 <p className="text-sm text-ink-3">Sin sesiones en este periodo.</p>

@@ -4,30 +4,25 @@
  * `formState.js` (fuente única, D3).
  */
 import { FORM_STATES as STATES, formStateKey } from './formState';
+import { acwrZone } from './load';
 
 export { formStateKey };
 
-const pct = (n) => Math.abs(n).toFixed(1).replace('.', ',');
-
-export function buildFormSummary({ ctl = 0, tsb = 0, acwr = 0, rampRate = 0, loadTrend = 0 } = {}) {
+/** La variación a 28 días y el ratio bajo ya tienen su sitio (`Delta` y tarjeta): la frase no los repite. */
+export function buildFormSummary({ ctl = 0, tsb = 0, acwr = 0, rampRate = 0 } = {}) {
   const state = formStateKey({ ctl, tsb });
   const meta = STATES[state];
   if (state === 'insufficient') {
     return { state, label: meta.label, tone: meta.tone, sentence: `${meta.lead}.`, advice: meta.advice };
   }
-  let trend;
-  if (loadTrend > 2) trend = `tu fitness sube un ${pct(loadTrend)} % en 28 días`;
-  else if (loadTrend < -2) trend = `tu fitness baja un ${pct(loadTrend)} % en 28 días`;
-  else trend = 'tu fitness se mantiene estable en 28 días';
   let risk = '';
-  if (acwr > 1.5) risk = ' Ojo: la carga reciente supera con mucho a tu base.';
-  else if (acwr > 0 && acwr < 0.8) risk = ' La carga reciente es baja respecto a tu base.';
+  if (acwrZone(acwr).key === 'risk') risk = ' Ojo: la carga reciente supera con mucho a tu base.';
   else if (rampRate > 8) risk = ' La rampa semanal es alta: vigila la recuperación.';
   return {
     state,
     label: meta.label,
     tone: meta.tone,
-    sentence: `${meta.lead} y ${trend}.${risk}`,
+    sentence: `${meta.lead}.${risk}`,
     advice: meta.advice,
   };
 }

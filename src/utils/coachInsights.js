@@ -1,5 +1,5 @@
 /**
- * Frases del «Coach Insights» del detalle de actividad (fix/detalle-coach-insights).
+ * Frases de los comentarios del entrenador del detalle de actividad (fix/detalle-coach-insights).
  * Función pura: devuelve las frases y el ajuste de puntuación. Sin React.
  *
  * Las frases de IF y de pico de 5 min son de potencia: solo se generan en los
@@ -54,7 +54,7 @@ export function buildCoachInsights({ sport, ifFactor = 0, decouplingObj = null, 
     } else if (primaryBenefit === 'Base Aeróbica') {
         insights.push('Construcción de cimientos. Estás mejorando la capilarización y la eficiencia de las grasas como combustible.');
     } else if (primaryBenefit === 'Mantenimiento') {
-        insights.push('Sesión de mantenimiento. Has conservado tu forma actual con poca carga: ideal para asimilar el trabajo previo y llegar fresco a la siguiente sesión.');
+        insights.push('Sesión de mantenimiento. Has conservado tu nivel actual con poca carga: ideal para asimilar el trabajo previo y llegar fresco a la siguiente sesión.');
     }
 
     if (showPower && powerCurve?.length > 0) {

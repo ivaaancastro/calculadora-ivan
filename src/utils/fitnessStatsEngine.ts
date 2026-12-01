@@ -7,20 +7,16 @@
  *  3.  estimateRunningVO2max     — VO2max carrera (pace/HR extrapolación)
  *  4.  predictRaceTimes          — Pronóstico de carrera (Daniels VDOT + penalización volumen)
  *  5.  calculateTrainingEffect   — Efecto aeróbico / anaeróbico de la última sesión
- *  6.  getTrainingBalance         — Distribución de carga (7/14/28 días)
- *  7.  analyzePowerProfile        — Perfil sprint/anaeróbico desde eFTP + W'
- *  8.  calculateDanielsPaces      — Ritmos Daniels E/M/T/I/R desde VO2max
- *  9.  estimateThresholdPace      — Ritmo umbral estimado
- * 10. calculatePowerZones        — Zonas de potencia Coggan desde eFTP
- * 11. calculateFTPHistory        — Evolución del eFTP en los últimos meses
- * 12. calculateFitnessScore      — Score global 0-100 (VO2max + W/kg + CTL)
- * 13. analyzeIntensityDistribution — Distribución de intensidad (90 días)
- * 14. getPowerProfileBenchmarks  — Comparación W/kg vs nivel Coggan
- * 15. getTrainingStatus          — Estado de entreno (Garmin Training Status style)
- * 16. getHRVAnalysis             — Análisis de variabilidad cardíaca
+ *  6.  analyzePowerProfile        — Perfil sprint/anaeróbico desde eFTP + W'
+ *  7.  calculateDanielsPaces      — Ritmos Daniels E/M/T/I/R desde VO2max
+ *  8.  estimateThresholdPace      — Ritmo umbral estimado
+ *  9.  calculateFTPHistory        — Evolución del eFTP en los últimos meses
+ * 10. calculateFitnessScore      — Score global 0-100 (VO2max + W/kg + CTL)
+ * 11. getPowerProfileBenchmarks  — Comparación W/kg vs nivel Coggan
  */
 import { sportOf } from './sport';
 import { formatDuration } from './formatters';
+import { bestAverage, bestAverages, bestWindow } from './streamTime';
 
 // ── Tipos compartidos ────────────────────────────────────────────────────────
 
@@ -108,25 +104,6 @@ export interface TrainingEffectResult {
   peakEpoc: number;
 }
 
-export interface TrainingBalanceResult {
-  aerobicLow: number;
-  aerobicHigh: number;
-  anaerobic: number;
-  totalLoad: number;
-  maxScale: number;
-  pcts: { low: number; high: number; anaerobic: number };
-  targets: {
-    low: { min: number; max: number; pctMin: number; pctMax: number; label: string };
-    high: { min: number; max: number; pctMin: number; pctMax: number; label: string };
-    anaerobic: { min: number; max: number; pctMin: number; pctMax: number; label: string };
-  };
-  recommendation: string;
-  status: string;
-  color: string;
-  details: string;
-  activityCount: number;
-}
-
 export interface PowerProfileAnalysis {
   sprint: string;
   anaerobic: number;
@@ -152,16 +129,6 @@ export interface ThresholdPaceResult {
   diff: number | null;
 }
 
-export interface PowerZone {
-  zone: number;
-  name: string;
-  pctMin: number;
-  pctMax: number;
-  min: number;
-  max: number | null;
-  color: string;
-}
-
 export interface FTPHistoryEntry {
   label: string;
   date: string;
@@ -181,46 +148,11 @@ export interface FitnessScoreResult {
   };
 }
 
-export interface IntensityZone {
-  name: string;
-  label: string;
-  pct: number;
-  hours: number;
-  color: string;
-}
-
-export interface IntensityDistributionResult {
-  zones: IntensityZone[];
-  totalHours: number;
-  pattern: string;
-  patternDesc: string;
-  patternColor: string;
-}
-
 export interface PowerProfileBenchmarks {
   userPoints: { label: string; wKg: number; power: number; duration: number }[];
   references: { category: string; [key: string]: number }[];
   weight: number;
   eFTP: number;
-}
-
-export interface TrainingStatusResult {
-  status: string;
-  desc: string;
-  color: string;
-  load7: number;
-  load28: number;
-  tsb: number;
-}
-
-export interface HrVAnalysisResult {
-  rmssd: number;
-  baseline: number;
-  state: string;
-  color: string;
-  msg: string;
-  source: string;
-  stress: number;
 }
 
 // ── Constantes internas ──────────────────────────────────────────────────────
@@ -262,76 +194,15 @@ function interpolateRatio(secs: number): number {
   return 1.0;
 }
 
-/**
- * Encuentra la potencia máxima promedio en una ventana de `windowSecs` segundos.
- */
-function getPeakPower(wattsData: number[], timeData: number[], windowSecs: number): number {
-  if (!wattsData || !timeData || wattsData.length === 0) return 0;
-
-  let maxAvg = 0;
-  let startIdx = 0;
-  let currentEnergy = 0;
-
-  for (let endIdx = 1; endIdx < timeData.length; endIdx++) {
-    const dt = timeData[endIdx] - timeData[endIdx - 1];
-    const energyContribution = dt > 5 ? 0 : wattsData[endIdx] * dt;
-    currentEnergy += energyContribution;
-
-    while (timeData[endIdx] - timeData[startIdx] > windowSecs) {
-      const dtStart = timeData[startIdx + 1] - timeData[startIdx];
-      const energyToRemove = dtStart > 5 ? 0 : wattsData[startIdx + 1] * dtStart;
-      currentEnergy -= energyToRemove;
-      startIdx++;
-    }
-
-    const windowDuration = timeData[endIdx] - timeData[startIdx];
-    if (windowDuration >= windowSecs * 0.98) {
-      const avg = currentEnergy / windowSecs;
-      if (avg > maxAvg) maxAvg = avg;
-    }
-  }
-  return maxAvg;
-}
-
-function getPeakWindowWithSecondary(
-  primaryData: number[],
-  secondaryData: number[],
-  time: number[],
-  windowSecs: number
-): { avgPrimary: number; avgSecondary: number } | null {
-  let bestPrimary = 0;
-  let bestSecondary = 0;
-
-  for (let i = 0; i < time.length; i++) {
-    let sumP = 0, sumS = 0, count = 0;
-    const endTime = time[i] + windowSecs;
-    let j = i;
-    while (j < time.length && time[j] <= endTime) {
-      sumP += primaryData[j];
-      sumS += secondaryData[j];
-      count++;
-      j++;
-    }
-    if (count > windowSecs * 0.8) {
-      const avgP = sumP / count;
-      if (avgP > bestPrimary) {
-        bestPrimary = avgP;
-        bestSecondary = sumS / count;
-      }
-    }
-  }
-  return bestPrimary > 0 ? { avgPrimary: bestPrimary, avgSecondary: bestSecondary } : null;
-}
-
+/** Pico de potencia y de velocidad con el pulso de la misma ventana (VO2máx). */
 function getPeakPowerWithHR(
   watts: number[],
   hr: number[],
   time: number[],
   windowSecs: number
 ): { avgW: number; avgHR: number } | null {
-  const result = getPeakWindowWithSecondary(watts, hr, time, windowSecs);
-  if (!result) return null;
-  return { avgW: result.avgPrimary, avgHR: result.avgSecondary };
+  const result = bestWindow(watts, time, windowSecs, hr);
+  return result ? { avgW: result.value, avgHR: result.hr! } : null;
 }
 
 function getPeakSpeedWithHR(
@@ -340,9 +211,19 @@ function getPeakSpeedWithHR(
   time: number[],
   windowSecs: number
 ): { avgS: number; avgHR: number } | null {
-  const result = getPeakWindowWithSecondary(speed, hr, time, windowSecs);
-  if (!result) return null;
-  return { avgS: result.avgPrimary, avgHR: result.avgSecondary };
+  const result = bestWindow(speed, time, windowSecs, hr);
+  return result ? { avgS: result.value, avgHR: result.hr! } : null;
+}
+
+/** Para cada duración, la mejor potencia entre las actividades y la actividad que la logró. */
+function bestPowerByDuration(activities: Activity[], durations: number[]) {
+  const best = durations.map(() => ({ power: 0, act: null as Activity | null }));
+  activities.forEach((act) => {
+    bestAverages(act.streams_data!.watts!.data, act.streams_data!.time!.data, durations).forEach((power, i) => {
+      if (power > best[i].power) best[i] = { power, act };
+    });
+  });
+  return best;
 }
 
 function vo2ToSpeed(vo2: number): number {
@@ -474,17 +355,10 @@ export function estimateFTP(
   }
 
   const actualCurve: { secs: number; power: number; activity?: { id?: string | number; name?: string; date?: string } }[] = [];
-  CURVE_DURATIONS.forEach((secs) => {
-    let bestPower = 0;
-    let bestAct: { id?: string | number; name?: string; date?: string } | null = null;
-    bikeActivities.forEach((act) => {
-      const peak = getPeakPower(act.streams_data!.watts!.data, act.streams_data!.time!.data, secs);
-      if (peak > bestPower) {
-        bestPower = peak;
-        bestAct = { id: act.id, name: act.name, date: act.date };
-      }
-    });
-    if (bestPower > 0) actualCurve.push({ secs, power: Math.round(bestPower), activity: bestAct });
+  bestPowerByDuration(bikeActivities, CURVE_DURATIONS).forEach(({ power, act }, i) => {
+    if (!act) return;
+    const activity = { id: act.id, name: act.name, date: act.date };
+    actualCurve.push({ secs: CURVE_DURATIONS[i], power: Math.round(power), activity });
   });
 
   let bestEFTP = 0;
@@ -547,7 +421,7 @@ export function estimateFTP(
     eFTP,
     wPerKg: eFTP ? (eFTP / weight).toFixed(2) : null,
     method: eFTP ? 'ratio' : 'none',
-    description: eFTP ? `Mejor esfuerzo de ${durationLabel}: ${bestEstimate.power}W → eFTP ${eFTP}W` : 'Sin datos suficientes',
+    description: eFTP ? `Mejor esfuerzo de ${durationLabel}: ${bestEstimate.power}W → FTP estimado ${eFTP}W` : 'Sin datos suficientes',
     anchorDuration: durationLabel,
     anchorPower: bestEstimate?.power || 0,
     anchorActivity: bestEstimate?.activity || null,
@@ -650,7 +524,7 @@ export function estimateCyclingVO2max(activities: Activity[], settings: UserSett
     const sport = sportOf(act.type);
     if ((sport === 'bike') && new Date(act.date) >= d45) {
       if (act.streams_data?.watts?.data && act.streams_data?.time?.data) {
-        const map5 = getPeakPower(act.streams_data.watts.data, act.streams_data.time.data, 300);
+        const map5 = bestAverage(act.streams_data.watts.data, act.streams_data.time.data, 300);
         if (map5 > bestMAP) bestMAP = map5;
       }
     }
@@ -780,7 +654,7 @@ export function estimateRunningVO2max(activities: Activity[], settings: UserSett
     };
   }
 
-  return { vo2max: 0, method: 'none', description: 'Sin datos para estimar VO2max' };
+  return { vo2max: 0, method: 'none', description: 'Sin datos para estimar VO₂max' };
 }
 
 export function predictRaceTimes(vo2max: number, activities: Activity[] = []): RacePrediction[] | null {
@@ -926,11 +800,11 @@ export function calculateTrainingEffect(act: Activity, settings: UserSettings): 
   } else {
     if (aS >= 3.5) {
       if (aS > 4.0) {
-        primaryBenefit = 'Altamente Impactante: VO2 Máx';
+        primaryBenefit = 'VO₂max muy alto';
         benefitDesc = 'Mejora significativamente tu potencia aeróbica y velocidad de crucero.';
         color = 'text-rose-600';
       } else {
-        primaryBenefit = 'VO2 Máx';
+        primaryBenefit = 'VO₂max';
         benefitDesc = 'Estimula la capacidad de transporte de oxígeno y el consumo máximo.';
         color = 'text-rose-500';
       }
@@ -951,17 +825,17 @@ export function calculateTrainingEffect(act: Activity, settings: UserSettings): 
       }
     } else if (aS >= 2.0) {
       primaryBenefit = 'Mantenimiento';
-      benefitDesc = 'Carga adecuada para no perder el nivel de forma actual.';
+      benefitDesc = 'Carga adecuada para no perder tu nivel actual.';
       color = 'text-blue-400';
     }
   }
 
   const getFinalLabel = (s: number) =>
     s >= 5.0 ? 'Sobre-esfuerzo' :
-    s >= 4.0 ? 'Altamente Impactante' :
-    s >= 3.0 ? 'Impacto Importante' :
+    s >= 4.0 ? 'Muy alto' :
+    s >= 3.0 ? 'Alto' :
     s >= 2.0 ? 'Mantenimiento' :
-    s >= 1.0 ? 'Beneficio Ligero' : 'Sin Impacto';
+    s >= 1.0 ? 'Ligero' : 'Sin beneficio';
 
   return {
     aerobic: { score: aS, label: getFinalLabel(aS), color },
@@ -969,194 +843,6 @@ export function calculateTrainingEffect(act: Activity, settings: UserSettings): 
     primaryBenefit,
     benefitDesc,
     peakEpoc: Math.round(peakEpoc),
-  };
-}
-
-export function getTrainingBalance(
-  activities: Activity[],
-  settings: UserSettings,
-  days: number = 7
-): TrainingBalanceResult | { empty: true } {
-  if (!activities || activities.length === 0) return null;
-  const start = new Date();
-  start.setDate(start.getDate() - days);
-
-  const relevant = activities.filter((a) => {
-    const sport = sportOf(a.type);
-    return (sport === 'run' || sport === 'bike')
-      && new Date(a.date) >= start && (a.duration || 0) >= 10;
-  });
-
-  if (!relevant.length) return { empty: true };
-
-  let totalLow = 0;
-  let totalHigh = 0;
-  let totalAnaerobic = 0;
-
-  relevant.forEach((act) => {
-    const actTss = act.tss || ((act.duration || 0) / 3600 * 50);
-    const sport = sportOf(act.type);
-    const isBike = sport === 'bike';
-    const maxHr = Number((isBike ? settings.bike : settings.run)?.max) || 190;
-
-    let focus: 'low' | 'high' | 'anaerobic' = 'low';
-
-    if (act.streams_data?.heartrate?.data && act.streams_data?.time?.data) {
-      const hr = act.streams_data.heartrate.data;
-      const tm = act.streams_data.time.data;
-
-      let timeLow = 0;
-      let timeHigh = 0;
-      let timeAnaerobic = 0;
-
-      for (let i = 1; i < hr.length; i++) {
-        const dt = tm[i] - tm[i - 1];
-        if (dt > 10) continue;
-
-        const p = hr[i] / maxHr;
-        if (p > 0.89) {
-          timeAnaerobic += dt;
-        } else if (p > 0.79) {
-          timeHigh += dt;
-        } else {
-          timeLow += dt;
-        }
-      }
-
-      const totalActivityTime = timeLow + timeHigh + timeAnaerobic;
-
-      if (timeAnaerobic > 240 || (totalActivityTime > 0 && (timeAnaerobic / totalActivityTime) > 0.08)) {
-        focus = 'anaerobic';
-      } else if (timeHigh > 1200 || (totalActivityTime > 0 && (timeHigh / totalActivityTime) > 0.25)) {
-        focus = 'high';
-      } else {
-        focus = 'low';
-      }
-    } else {
-      const p = (act.hr_avg || 0) / maxHr;
-      const ifac = parseFloat(String(act.intensity_factor)) || 0;
-
-      if (ifac > 1.05 || p > 0.88) {
-        focus = 'anaerobic';
-      } else if (ifac > 0.85 || p > 0.79) {
-        focus = 'high';
-      } else {
-        focus = 'low';
-      }
-    }
-
-    if (focus === 'anaerobic') {
-      totalAnaerobic += actTss;
-    } else if (focus === 'high') {
-      totalHigh += actTss;
-    } else {
-      totalLow += actTss;
-    }
-  });
-
-  const totalLoad = totalLow + totalHigh + totalAnaerobic;
-  const pLow = totalLoad > 0 ? (totalLow / totalLoad) * 100 : 0;
-  const pHigh = totalLoad > 0 ? (totalHigh / totalLoad) * 100 : 0;
-  const pAnaerobic = totalLoad > 0 ? (totalAnaerobic / totalLoad) * 100 : 0;
-
-  const targets = {
-    low: {
-      min: Math.round(totalLoad * 0.60),
-      max: Math.round(totalLoad * 0.80),
-      pctMin: 60,
-      pctMax: 80,
-      label: 'Baja Aeróbica',
-    },
-    high: {
-      min: Math.round(totalLoad * 0.10),
-      max: Math.round(totalLoad * 0.25),
-      pctMin: 10,
-      pctMax: 25,
-      label: 'Alta Aeróbica',
-    },
-    anaerobic: {
-      min: Math.round(totalLoad * 0.05),
-      max: Math.round(totalLoad * 0.15),
-      pctMin: 5,
-      pctMax: 15,
-      label: 'Anaeróbica',
-    },
-  };
-
-  const maxVal = Math.max(
-    totalLow,
-    totalHigh,
-    totalAnaerobic,
-    targets.low.max,
-    targets.high.max,
-    targets.anaerobic.max,
-    100
-  );
-
-  let recommendation = 'Foco de carga óptimo';
-  let status = 'Equilibrado';
-  let color = '#10b981';
-  let details = 'Tu entrenamiento está bien equilibrado en todas las intensidades, lo que proporciona una base sólida y mejora el rendimiento general.';
-
-  if (totalLoad === 0) {
-    recommendation = 'No hay datos suficientes.';
-    status = 'Sin Datos';
-    color = '#94a3b8';
-    details = 'Registra más actividades con pulso para analizar tu foco de carga.';
-  } else {
-    const isLowShort = totalLow < targets.low.min;
-    const isHighShort = totalHigh < targets.high.min;
-    const isAnShort = totalAnaerobic < targets.anaerobic.min;
-    const isLowOver = totalLow > targets.low.max;
-    const isHighOver = totalHigh > targets.high.max;
-    const isAnOver = totalAnaerobic > targets.anaerobic.max;
-
-    if (isAnShort && isHighShort && isLowShort) {
-      recommendation = 'Carga general baja';
-      status = 'Desentrenamiento';
-      color = '#f59e0b';
-      details = 'Tu carga de entrenamiento es menor que tu rango óptimo en todas las categorías.';
-    } else if (isLowShort) {
-      recommendation = 'Carga aeróbica baja: insuficiente';
-      status = 'Falta Base';
-      color = '#00c2e0';
-      details = 'Prueba a incluir más actividades fáciles de baja intensidad.';
-    } else if (isHighShort) {
-      recommendation = 'Carga aeróbica de intensidad alta: insuficiente';
-      status = 'Falta Alta Int.';
-      color = '#f97316';
-      details = 'Prueba a incluir algo más de actividad aeróbica de alta intensidad.';
-    } else if (isAnShort) {
-      recommendation = 'Capacidad anaeróbica: insuficiente';
-      status = 'Falta Anaeróbico';
-      color = '#a855f7';
-      details = 'Añade más entrenamientos de intervalos cortos y de alta intensidad.';
-    } else if (isAnOver) {
-      recommendation = 'Exceso de carga anaeróbica';
-      status = 'Sobrecarga';
-      color = '#ef4444';
-      details = 'Has acumulado mucha fatiga anaeróbica.';
-    } else if (isHighOver) {
-      recommendation = 'Exceso de carga aeróbica alta';
-      status = 'No Polarizado';
-      color = '#f59e0b';
-      details = 'Estás pasando demasiado tiempo en intensidades medias y altas.';
-    }
-  }
-
-  return {
-    aerobicLow: totalLow,
-    aerobicHigh: totalHigh,
-    anaerobic: totalAnaerobic,
-    totalLoad,
-    maxScale: maxVal,
-    pcts: { low: pLow, high: pHigh, anaerobic: pAnaerobic },
-    targets,
-    recommendation,
-    status,
-    color,
-    details,
-    activityCount: relevant.length,
   };
 }
 
@@ -1187,7 +873,7 @@ export function calculateDanielsPaces(vo2max: number): DanielsPaceZone[] | null 
     { name: 'E', label: 'Easy', pctVo2: 0.65, desc: 'Recuperación y base aeróbica' },
     { name: 'M', label: 'Maratón', pctVo2: 0.79, desc: 'Ritmo específico maratón' },
     { name: 'T', label: 'Umbral', pctVo2: 0.88, desc: 'Umbral de lactato (~60min race pace)' },
-    { name: 'I', label: 'Intervalos', pctVo2: 0.98, desc: 'VO2max (3-5min esfuerzos)' },
+    { name: 'I', label: 'Intervalos', pctVo2: 0.98, desc: 'VO₂max (3-5min esfuerzos)' },
     { name: 'R', label: 'Repeticiones', pctVo2: 1.05, desc: 'Velocidad y economía (<2min)' },
   ];
 
@@ -1231,20 +917,6 @@ export function estimateThresholdPace(
   };
 }
 
-export function calculatePowerZones(eFTP: number): PowerZone[] | null {
-  if (!eFTP || eFTP <= 0) return null;
-
-  return [
-    { zone: 1, name: 'Recuperación activa', pctMin: 0, pctMax: 0.55, min: 0, max: Math.round(eFTP * 0.55), color: '#94a3b8' },
-    { zone: 2, name: 'Resistencia', pctMin: 0.56, pctMax: 0.75, min: Math.round(eFTP * 0.56), max: Math.round(eFTP * 0.75), color: '#3b82f6' },
-    { zone: 3, name: 'Tempo', pctMin: 0.76, pctMax: 0.90, min: Math.round(eFTP * 0.76), max: Math.round(eFTP * 0.90), color: '#22c55e' },
-    { zone: 4, name: 'Umbral', pctMin: 0.91, pctMax: 1.05, min: Math.round(eFTP * 0.91), max: Math.round(eFTP * 1.05), color: '#f59e0b' },
-    { zone: 5, name: 'VO2max', pctMin: 1.06, pctMax: 1.20, min: Math.round(eFTP * 1.06), max: Math.round(eFTP * 1.20), color: '#ef4444' },
-    { zone: 6, name: 'Anaeróbica', pctMin: 1.21, pctMax: 1.50, min: Math.round(eFTP * 1.21), max: Math.round(eFTP * 1.50), color: '#a855f7' },
-    { zone: 7, name: 'Neuromuscular', pctMin: 1.50, pctMax: null, min: Math.round(eFTP * 1.50), max: null, color: '#ec4899' },
-  ];
-}
-
 export function calculateFTPHistory(activities: Activity[], settings: UserSettings): FTPHistoryEntry[] {
   const weight = Number(settings?.weight) || 70;
   const today = new Date();
@@ -1266,12 +938,9 @@ export function calculateFTPHistory(activities: Activity[], settings: UserSettin
     if (windowActivities.length === 0) continue;
 
     let bestEFTP = 0;
-    [180, 300, 480, 600, 900, 1200, 1800].forEach((secs) => {
-      let bestPower = 0;
-      windowActivities.forEach((act) => {
-        const peak = getPeakPower(act.streams_data!.watts!.data, act.streams_data!.time!.data, secs);
-        if (peak > bestPower) bestPower = peak;
-      });
+    const durations = [180, 300, 480, 600, 900, 1200, 1800];
+    bestPowerByDuration(windowActivities, durations).forEach(({ power: bestPower }, i) => {
+      const secs = durations[i];
       if (bestPower > 0) {
         const ratio = interpolateRatio(secs);
         const eFTP = bestPower / ratio;
@@ -1336,90 +1005,6 @@ export function calculateFitnessScore(
   };
 }
 
-export function analyzeIntensityDistribution(
-  activities: Activity[],
-  settings: UserSettings
-): IntensityDistributionResult | null {
-  const today = new Date();
-  const d90 = new Date(today);
-  d90.setDate(today.getDate() - 90);
-
-  let totalTime = 0;
-  let timeZ12 = 0, timeZ3 = 0, timeZ4 = 0, timeZ5 = 0;
-
-  activities.forEach((act) => {
-    if (new Date(act.date) < d90 || (act.duration || 0) < 10) return;
-    const sport = sportOf(act.type);
-    const isCardio = sport === 'run' || sport === 'bike';
-    if (!isCardio) return;
-
-    const isBike = sport === 'bike';
-    const maxHr = Number((isBike ? settings.bike : settings.run)?.max) || 190;
-
-    if (act.streams_data?.heartrate?.data && act.streams_data?.time?.data) {
-      const hr = act.streams_data.heartrate.data;
-      const tm = act.streams_data.time.data;
-
-      for (let i = 1; i < hr.length; i++) {
-        const dt = tm[i] - tm[i - 1];
-        if (dt > 10 || dt <= 0) continue;
-        totalTime += dt;
-        const pct = hr[i] / maxHr;
-        if (pct < 0.72) timeZ12 += dt;
-        else if (pct < 0.82) timeZ3 += dt;
-        else if (pct < 0.90) timeZ4 += dt;
-        else timeZ5 += dt;
-      }
-    } else if (act.hr_avg) {
-      const durSecs = act.duration * 60;
-      totalTime += durSecs;
-      const pct = act.hr_avg / maxHr;
-      if (pct < 0.72) timeZ12 += durSecs;
-      else if (pct < 0.82) timeZ3 += durSecs;
-      else if (pct < 0.90) timeZ4 += durSecs;
-      else timeZ5 += durSecs;
-    }
-  });
-
-  if (totalTime === 0) return null;
-
-  const pZ12 = (timeZ12 / totalTime) * 100;
-  const pZ3 = (timeZ3 / totalTime) * 100;
-  const pZ4 = (timeZ4 / totalTime) * 100;
-  const pZ5 = (timeZ5 / totalTime) * 100;
-
-  let pattern = 'Mixto';
-  let patternDesc = 'Distribución sin patrón definido.';
-  let patternColor = '#94a3b8';
-
-  if (pZ12 >= 75 && (pZ4 + pZ5) >= 10) {
-    pattern = 'Polarizado';
-    patternDesc = 'Mucho volumen fácil + sesiones intensas. Distribución óptima.';
-    patternColor = '#22c55e';
-  } else if (pZ12 >= 60 && pZ3 >= 15 && pZ3 > (pZ4 + pZ5)) {
-    pattern = 'Piramidal';
-    patternDesc = 'Base amplia con intensidad decreciente por zona. Buena distribución.';
-    patternColor = '#3b82f6';
-  } else if (pZ3 + pZ4 >= 40) {
-    pattern = 'Threshold-heavy';
-    patternDesc = 'Demasiado tiempo en zona media. Riesgo de estancamiento.';
-    patternColor = '#f59e0b';
-  }
-
-  return {
-    zones: [
-      { name: 'Z1-Z2', label: 'Fácil', pct: Number(pZ12.toFixed(1)), hours: Number((timeZ12 / 3600).toFixed(1)), color: '#3b82f6' },
-      { name: 'Z3', label: 'Tempo', pct: Number(pZ3.toFixed(1)), hours: Number((timeZ3 / 3600).toFixed(1)), color: '#22c55e' },
-      { name: 'Z4', label: 'Umbral', pct: Number(pZ4.toFixed(1)), hours: Number((timeZ4 / 3600).toFixed(1)), color: '#f59e0b' },
-      { name: 'Z5+', label: 'Alta', pct: Number(pZ5.toFixed(1)), hours: Number((timeZ5 / 3600).toFixed(1)), color: '#ef4444' },
-    ],
-    totalHours: Number((totalTime / 3600).toFixed(1)),
-    pattern,
-    patternDesc,
-    patternColor,
-  };
-}
-
 export function getPowerProfileBenchmarks(
   activities: Activity[],
   settings: UserSettings,
@@ -1460,12 +1045,9 @@ export function getPowerProfileBenchmarks(
     return matchesSport && matchesDate && act.streams_data?.watts?.data && act.streams_data?.time?.data;
   });
 
-  const userPoints = durations.map((d) => {
-    let bestPower = 0;
-    bikeActivities.forEach((act) => {
-      const peak = getPeakPower(act.streams_data!.watts!.data, act.streams_data!.time!.data, d.secs);
-      if (peak > bestPower) bestPower = peak;
-    });
+  const best = bestPowerByDuration(bikeActivities, durations.map((d) => d.secs));
+  const userPoints = durations.map((d, i) => {
+    const bestPower = best[i].power;
 
     return {
       label: d.label,
@@ -1493,107 +1075,3 @@ export function getPowerProfileBenchmarks(
   };
 }
 
-export function getTrainingStatus(activities: Activity[]): TrainingStatusResult | null {
-  if (!activities || activities.length < 5) return null;
-
-  const today = new Date();
-  const d7 = new Date(today);
-  d7.setDate(today.getDate() - 7);
-  const d28 = new Date(today);
-  d28.setDate(today.getDate() - 28);
-
-  const load7 = activities.filter((a) => new Date(a.date) >= d7).reduce((s, a) => s + (a.tss || 45), 0) / 7;
-  const load28 = activities.filter((a) => new Date(a.date) >= d28).reduce((s, a) => s + (a.tss || 45), 0) / 28;
-
-  const tsb = load28 - load7;
-  const loadTrend = load7 / (load28 || 1);
-
-  let status = 'Mantenimiento';
-  let desc = 'Tu carga actual es estable. Estás manteniendo tu nivel físico.';
-  let color = '#3b82f6';
-
-  if (loadTrend > 1.15 && tsb < -5) {
-    status = 'Productivo';
-    desc = 'Carga en aumento y forma en mejora. ¡Sigue así!';
-    color = '#10b981';
-  } else if (loadTrend > 1.45) {
-    status = 'Esfuerzo excesivo';
-    desc = 'La carga sube demasiado rápido. Riesgo de fatiga extrema.';
-    color = '#ef4444';
-  } else if (loadTrend < 0.75 && load7 > 5) {
-    status = 'Recuperación';
-    desc = 'Carga baja para permitir la supercompensación.';
-    color = '#8b5cf6';
-  } else if (loadTrend < 0.4) {
-    status = 'Desentrenamiento';
-    desc = 'Pérdida de condición física por baja carga.';
-    color = '#94a3b8';
-  } else if (tsb > 12 && loadTrend > 0.8) {
-    status = 'Pico de forma';
-    desc = 'Excelente balance entre forma y descanso. ¡Momento de competir!';
-    color = '#f59e0b';
-  }
-
-  return { status, desc, color, load7: Math.round(load7), load28: Math.round(load28), tsb: Math.round(tsb) };
-}
-
-export function getHRVAnalysis(
-  activities: Activity[],
-  wellnessData?: { latestHrv: number | string | null; baselineHrv?: number | null } | null
-): HrVAnalysisResult | null {
-  if (!activities || activities.length === 0) return null;
-
-  let currentRMSSD: number | null = null;
-  let source = 'estimated';
-  let baseline = 48;
-
-  if (wellnessData && wellnessData.latestHrv && wellnessData.latestHrv !== '--') {
-    currentRMSSD = typeof wellnessData.latestHrv === 'number' ? wellnessData.latestHrv : Number(wellnessData.latestHrv);
-    source = 'garmin';
-    if (wellnessData.baselineHrv) baseline = wellnessData.baselineHrv;
-  } else {
-    const hrvData = activities.filter((a) => (a.hrv_rmssd || 0) > 0).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-    if (hrvData.length > 0) {
-      currentRMSSD = hrvData[0].hrv_rmssd ?? null;
-      source = 'activities';
-
-      const last30 = hrvData.filter((a) => {
-        const diff = (new Date().getTime() - new Date(a.date).getTime()) / (1000 * 60 * 60 * 24);
-        return diff <= 30;
-      });
-      if (last30.length > 0) {
-        baseline = Math.round(last30.reduce((s, a) => s + (a.hrv_rmssd || 0), 0) / last30.length);
-      }
-    }
-  }
-
-  if (currentRMSSD === null) {
-    const stats = getTrainingStatus(activities);
-    const tsb = stats?.tsb || 0;
-    currentRMSSD = Math.round(baseline + (tsb * 0.4) + (Math.sin(Date.now() / 1000000) * 5));
-  }
-
-  let state = 'Equilibrado';
-  let color = '#10b981';
-  let msg = 'Tu recuperación es óptima. Tu cuerpo responde bien.';
-
-  if (currentRMSSD < baseline * 0.85) {
-    state = 'Bajo';
-    color = '#f59e0b';
-    msg = 'Ligero estrés acumulado. Considera un día suave.';
-  } else if (currentRMSSD < baseline * 0.7) {
-    state = 'No equilibrado';
-    color = '#ef4444';
-    msg = 'Estrés elevado. Tu sistema nervioso necesita descanso.';
-  }
-
-  return {
-    rmssd: Math.round(currentRMSSD),
-    baseline,
-    state,
-    color,
-    msg,
-    source,
-    stress: Math.round(Math.max(0, 100 - (currentRMSSD / baseline) * 100 + 40)),
-  };
-}

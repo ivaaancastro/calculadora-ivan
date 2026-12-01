@@ -7,7 +7,7 @@ const TABS = [
   { link: 'Calendario', path: '/calendar' },
   { link: 'Actividades', path: '/history' },
   { link: 'Salud', path: '/health' },
-  { link: 'Dashboard', path: '/' },
+  { link: 'Inicio', path: '/' },
 ];
 
 test.describe('Dashboard (autenticado)', () => {
@@ -72,7 +72,7 @@ test.describe('Dashboard: cada control junto a lo que cambia (RF-D2, RF-D3)', ()
     const card = page.locator('[data-dash="chart"]').filter({ visible: true });
     const readout = card.locator('[data-dash="readout"]');
     await expect(readout).toHaveCount(0);
-    const box = await card.locator('.recharts-wrapper').boundingBox();
+    const box = await card.locator('.recharts-wrapper').first().boundingBox();
     await page.mouse.move(box.x + box.width * 0.25, box.y + box.height * 0.5);
     await expect(readout).toBeVisible();
     await page.mouse.move(box.x + box.width * 0.25, box.y - 80);

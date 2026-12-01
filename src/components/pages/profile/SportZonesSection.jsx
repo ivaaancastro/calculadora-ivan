@@ -1,12 +1,11 @@
 import React from 'react';
 import { Heart, HeartPulse, Timer, Zap } from 'lucide-react';
-import { LTHR_ZONE_PCT } from '../../../utils/tssEngine';
+import { calcPaceZones, HR_ZONE_NAMES, LTHR_ZONE_PCT, FCMAX_PCT, POWER_ZONES } from '../../../utils/zones';
 import { Input, Segmented } from '../../ui';
-import { calcPaceZones, FCMAX_PCT, POWER_ZONES, ZONE_COLORS, HR_LABELS } from './zonesCalc';
+import { ZONE_COLORS, HR_LABELS } from './zonesCalc';
 import { SettingsGroup, SettingsRow } from './SettingsSection';
 
 /** Nombre de cada zona de FC (las tablas de porcentajes no lo traen: antes salía vacío). */
-const HR_ZONE_NAMES = ['Recuperación', 'Aeróbico', 'Tempo', 'Subumbral', 'Superumbral', 'Capacidad aeróbica', 'Anaeróbico'];
 
 const MODES = [{ value: 'lthr', label: '% LTHR' }, { value: 'fcmax', label: '% FCmáx' }, { value: 'custom', label: 'Manual' }];
 
@@ -47,10 +46,10 @@ export const SportZonesSection = ({ sport, sportLabel, icon: Icon, showPace, sho
         <>
             <SettingsGroup title={sportLabel} description="Umbrales de referencia">
                 <SettingsRow icon={HeartPulse} title="FC umbral" hint="LTHR">
-                    <ThresholdInput label="FC umbral (ppm)" unit="ppm" type="number" inputMode="numeric" value={data.lthr} onChange={(e) => onChange(e, sport, 'lthr')} />
+                    <ThresholdInput label="FC umbral (lpm)" unit="lpm" type="number" inputMode="numeric" value={data.lthr} onChange={(e) => onChange(e, sport, 'lthr')} />
                 </SettingsRow>
                 <SettingsRow icon={Heart} title="FC máxima">
-                    <ThresholdInput label="FC máxima (ppm)" unit="ppm" type="number" inputMode="numeric" value={data.max} onChange={(e) => onChange(e, sport, 'max')} />
+                    <ThresholdInput label="FC máxima (lpm)" unit="lpm" type="number" inputMode="numeric" value={data.max} onChange={(e) => onChange(e, sport, 'max')} />
                 </SettingsRow>
                 {showPace && (
                     <SettingsRow icon={Icon} title="Ritmo umbral">
@@ -75,7 +74,7 @@ export const SportZonesSection = ({ sport, sportLabel, icon: Icon, showPace, sho
                     return (
                         <ZoneRow key={i} index={i} name={HR_LABELS[i]} label={HR_ZONE_NAMES[i]} pct={pct}>
                             {isReadOnly ? (
-                                <Range unit="ppm">{zone.min}–{zone.max}</Range>
+                                <Range unit="lpm">{zone.min}–{zone.max}</Range>
                             ) : (
                                 <div className="flex items-center gap-1">
                                     <Input variant="inline" size="sm" mono type="number" aria-label={`${HR_LABELS[i]} mínimo`} value={zone.min} onChange={(e) => onZoneChange(e, sport, i, 'min')} className="w-14 min-h-11 px-1 text-center" />

@@ -2,10 +2,12 @@ import { Bike, Dumbbell, Activity, X, User, Waves } from 'lucide-react';
 import React from 'react';
 import { Modal } from '../ui';
 import { getZoneColor } from './calendarHelpers';
+import { formatDayShort, planDayKey } from '../../utils/dates';
 import { formatNumber } from '../../utils/formatters';
+import { SPORT_LABELS, defaultPlanTitle, planName, planSport, planTypeLabel, sportOf } from '../../utils/sport';
 
 // ── Workout Viewer Modal Component ──────────────────────────────────────────
-export const WorkoutViewerModal = ({ workout, onClose, onDelete, onEdit }) => {
+export const WorkoutViewerModal = ({ workout, hasPowerMeter = false, onClose, onDelete, onEdit }) => {
 
     // Build zone timeline data from blocks
     const blocks = workout.descriptionObj?.blocks || [];
@@ -44,14 +46,21 @@ export const WorkoutViewerModal = ({ workout, onClose, onDelete, onEdit }) => {
         ? segments.reduce((acc, s) => acc + (zoneIntensity[s.zone] || 0.6) * s.min, 0) / totalMin
         : 0;
 
-    // Sport styling
-    const sportConfig = {
-        run: { label: 'Carrera', icon: <User size={18} />, gradient: 'from-sport-run to-sport-run-end', accent: 'text-sport-run', bg: 'bg-sport-run-tint-3' },
-        bike: { label: 'Ciclismo', icon: <Bike size={18} />, gradient: 'from-sport-bike to-sport-bike-end', accent: 'text-sport-bike', bg: 'bg-sport-bike-tint-2' },
-        swim: { label: 'Natación', icon: <Waves size={18} />, gradient: 'from-sport-swim to-sport-swim-end', accent: 'text-sport-swim', bg: 'bg-sport-swim-tint-2' },
-        strength: { label: 'Fuerza', icon: <Dumbbell size={18} />, gradient: 'from-legacy-sport-strength-emerald to-legacy-sport-strength-emerald-end', accent: 'text-legacy-sport-strength-emerald', bg: 'bg-legacy-sport-strength-emerald-tint' },
+    // El IF solo tiene sentido en bici con potenciómetro (spec-b7, D5).
+    const showIF = hasPowerMeter && sportOf(workout.type) === 'bike';
+
+    // Estilo por deporte: el tipo guardado va en inglés («Ride»), así que se normaliza.
+    const sportStyles = {
+        run: { icon: <User size={18} />, gradient: 'from-sport-run to-sport-run-end', accent: 'text-sport-run' },
+        bike: { icon: <Bike size={18} />, gradient: 'from-sport-bike to-sport-bike-end', accent: 'text-sport-bike' },
+        swim: { icon: <Waves size={18} />, gradient: 'from-sport-swim to-sport-swim-end', accent: 'text-sport-swim' },
+        strength: { icon: <Dumbbell size={18} />, gradient: 'from-legacy-sport-strength-emerald to-legacy-sport-strength-emerald-end', accent: 'text-legacy-sport-strength-emerald' },
     };
-    const sport = sportConfig[workout.type] || { label: workout.type, icon: <Activity size={18} />, gradient: 'from-slate-500 to-slate-600', accent: 'text-slate-500', bg: 'bg-sunken-6' };
+    const sportKey = planSport(workout.type);
+    const sport = {
+        ...(sportStyles[sportKey] || { icon: <Activity size={18} />, gradient: 'from-slate-500 to-slate-600', accent: 'text-slate-500' }),
+        label: sportStyles[sportKey] ? SPORT_LABELS[sportKey] : planTypeLabel(workout.type),
+    };
 
     const fmtDur = (m) => { const h = Math.floor(m / 60); const mm = Math.round(m % 60); return h > 0 ? `${h}h ${mm > 0 ? mm + 'm' : ''}` : `${mm}m`; };
 
@@ -78,11 +87,11 @@ export const WorkoutViewerModal = ({ workout, onClose, onDelete, onEdit }) => {
                     </div>
                     <div className="flex-1 min-w-0 pr-8">
                         <h3 id="plan-viewer-title" className="text-[18px] font-bold text-slate-900 dark:text-zinc-50 leading-tight tracking-tight truncate">
-                            {workout.name || `Entrenamiento de ${sport.label}`}
+                            {planName(workout) || defaultPlanTitle(workout.type)}
                         </h3>
                         <div className="flex items-center gap-2 mt-1.5">
                             <span className="text-[12px] font-medium text-ink-4">
-                                {workout.date ? new Date(workout.date).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'short' }) : ''}
+                                {formatDayShort(planDayKey(workout.date), { capital: true })}
                             </span>
                             <span className="text-2xs text-faint">•</span>
                             <span className={`text-2xs font-semibold uppercase tracking-[0.05em] ${sport.accent}`}>{sport.label}</span>
@@ -91,21 +100,23 @@ export const WorkoutViewerModal = ({ workout, onClose, onDelete, onEdit }) => {
                 </div>
 
                 {/* ── METRICS GRID ── */}
-                <div className="grid grid-cols-4 gap-2 mt-5">
+                <div className={`grid ${showIF ? 'grid-cols-4' : 'grid-cols-3'} gap-2 mt-5`}>
                     <div className="bg-sunken rounded-xl px-3 py-2.5 text-center">
-                        <div className="text-2xs font-semibold text-ink-4 uppercase tracking-[0.05em] mb-0.5">TSS</div>
+                        <div className="text-2xs font-semibold text-ink-4 uppercase tracking-[0.05em] mb-0.5">Carga</div>
                         <div className="text-[18px] font-bold text-ink-2 leading-none font-mono">{workout.tss || '—'}</div>
                     </div>
                     <div className="bg-sunken rounded-xl px-3 py-2.5 text-center">
                         <div className="text-2xs font-semibold text-ink-4 uppercase tracking-[0.05em] mb-0.5">Duración</div>
                         <div className="text-[18px] font-bold text-ink-2 leading-none font-mono">{fmtDur(workout.duration || 0)}</div>
                     </div>
-                    <div className="bg-sunken rounded-xl px-3 py-2.5 text-center">
-                        <div className="text-2xs font-semibold text-ink-4 uppercase tracking-[0.05em] mb-0.5">IF</div>
-                        <div className={`text-[18px] font-bold leading-none font-mono ${weightedIF >= 0.85 ? 'text-red-500' : weightedIF >= 0.7 ? 'text-amber-500' : 'text-emerald-500'}`}>
-                            {weightedIF > 0 ? formatNumber(weightedIF, 2) : '—'}
+                    {showIF && (
+                        <div className="bg-sunken rounded-xl px-3 py-2.5 text-center">
+                            <div className="text-2xs font-semibold text-ink-4 uppercase tracking-[0.05em] mb-0.5">IF</div>
+                            <div className={`text-[18px] font-bold leading-none font-mono ${weightedIF >= 0.85 ? 'text-red-500' : weightedIF >= 0.7 ? 'text-amber-500' : 'text-emerald-500'}`}>
+                                {weightedIF > 0 ? formatNumber(weightedIF, 2) : '—'}
+                            </div>
                         </div>
-                    </div>
+                    )}
                     <div className="bg-sunken rounded-xl px-3 py-2.5 text-center">
                         <div className="text-2xs font-semibold text-ink-4 uppercase tracking-[0.05em] mb-0.5">Bloques</div>
                         <div className="text-[18px] font-bold text-ink-2 leading-none font-mono">

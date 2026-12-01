@@ -7,7 +7,7 @@
  * `{ ctl: ['52', 'CTL 52'], … }`. No cuenta lo que no se ve:
  *  - elementos sin caja, con `display: none`, `visibility: hidden` u opacidad 0;
  *  - lo que está dentro de `[hidden]`, `[inert]` o `[aria-hidden="true"]`;
- *  - tooltips (`[role="tooltip"]`, `.recharts-tooltip-wrapper`): solo salen al pasar el cursor;
+ *  - tooltips y popovers (`[data-info-popover]`, `.recharts-tooltip-wrapper`): solo salen a demanda;
  *  - lo que queda fuera de la ventana en horizontal o recortado por un contenedor con
  *    `overflow` (pestañas no activas de un carrusel).
  * Un readout de gráfico que solo aparece al pasar el cursor no cuenta mientras está oculto.
@@ -16,7 +16,7 @@ export function duplicatedMetrics(page) {
   return page.evaluate(() => {
     const vw = window.innerWidth;
     const hiddenByAncestor = (el) =>
-      !!el.closest('[hidden], [inert], [aria-hidden="true"], [role="tooltip"], .recharts-tooltip-wrapper');
+      !!el.closest('[hidden], [inert], [aria-hidden="true"], [data-info-popover], .recharts-tooltip-wrapper');
     const clipped = (el, r) => {
       for (let n = el.parentElement; n && n !== document.body; n = n.parentElement) {
         const s = getComputedStyle(n);
