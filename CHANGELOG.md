@@ -7,6 +7,9 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Fixed — Barra de estado de iOS (`fix/barra-estado-ios`)
+- `fix(pwa):` la app instalada usa la barra de estado normal y la cabecera de la portada es opaca; iOS deja de difuminar la zona superior. Hay que borrar el icono y añadirlo de nuevo.
+
 ### Fixed — Portada en iPhone (`fix/landing-safe-area`)
 - `fix(portada):` la cabecera queda debajo de la barra de estado como app de pantalla de inicio; el inicio de la página, el salto a «Funciones», «Saltar al contenido» y el diálogo de acceso cuentan la zona segura.
 
