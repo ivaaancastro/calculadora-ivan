@@ -21,7 +21,7 @@ const MODAL = {
     backdrop: 'fixed inset-0 z-sheet flex items-end sm:items-center justify-center p-0 sm:p-4',
     layer: 'absolute inset-0 bg-scrim-2',
     panel:
-      'relative w-full max-w-md max-h-[100dvh] overflow-y-auto bg-surface border border-line rounded-t-2xl sm:rounded-2xl shadow-2xl p-6 sm:p-8 pb-safe motion-safe:animate-[modalIn_0.2s_ease-out]',
+      'relative w-full max-w-md max-h-[calc(100dvh-env(safe-area-inset-top,0px))] overflow-y-auto bg-surface border border-line rounded-t-2xl sm:rounded-2xl shadow-2xl p-6 sm:p-8 pb-safe motion-safe:animate-[modalIn_0.2s_ease-out]',
   },
   planner: {
     backdrop: 'fixed inset-0 bg-scrim-3 backdrop-blur-sm z-sheet flex items-center justify-center p-4',
