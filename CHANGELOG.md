@@ -7,6 +7,9 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Fixed — Portada en iPhone (`fix/landing-safe-area`)
+- `fix(portada):` la cabecera queda debajo de la barra de estado como app de pantalla de inicio; el inicio de la página, el salto a «Funciones», «Saltar al contenido» y el diálogo de acceso cuentan la zona segura.
+
 ### Fixed — Lenguaje y no repetir (B6, PR 4, `feat/b6-grafica-forma`)
 - `fix(inicio):` la Forma de la gráfica de evolución tiene panel propio, con eje visible, línea 0 y banda óptima; antes se dibujaba en un eje oculto y podía parecer mayor que la Fatiga.
 

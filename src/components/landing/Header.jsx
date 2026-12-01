@@ -1,9 +1,9 @@
 import React from 'react';
 import { Activity } from 'lucide-react';
 
-/** Cabecera de la landing: la misma altura que la de la app (--nav-h) y capa `z-nav`. */
+/** Cabecera de la landing: la misma altura que la de la app (--nav-h) más la zona segura, y capa `z-nav`. */
 export const Header = ({ onOpenAuth, onFeatures }) => (
-  <nav className="fixed inset-x-0 top-0 z-nav border-b border-line bg-surface-card/95 backdrop-blur">
+  <nav className="fixed inset-x-0 top-0 z-nav border-b border-line bg-surface-card/95 pt-[env(safe-area-inset-top,0px)] backdrop-blur">
     <div className="mx-auto flex h-[var(--nav-h)] max-w-6xl items-center justify-between px-4 sm:px-6">
       <div className="flex items-center gap-2.5">
         <div className="rounded-lg bg-action-solid p-1.5 text-on-action">

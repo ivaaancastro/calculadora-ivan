@@ -20,7 +20,7 @@ export const LandingPage = () => {
 
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-[calc(var(--nav-h)+0.5rem)] focus:z-nav focus:rounded-xl focus:bg-action-solid focus:px-4 focus:py-3 focus:text-sm focus:font-bold focus:text-on-action"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-[calc(var(--nav-h-total)+0.5rem)] focus:z-nav focus:rounded-xl focus:bg-action-solid focus:px-4 focus:py-3 focus:text-sm focus:font-bold focus:text-on-action"
       >
         Saltar al contenido
       </a>
