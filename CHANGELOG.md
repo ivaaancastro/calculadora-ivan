@@ -7,6 +7,9 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Fixed — Gráficas táctiles (`fix/graficas-tactiles`)
+- `fix(graficas):` la gráfica de evolución de Inicio se recorre deslizando en horizontal (`touch-pan-y`) y las gráficas dejan aire sobre el máximo (pistas del detalle, evolución y tendencia de Salud).
+
 ### Fixed — Cifras del detalle de actividad (`fix/cifras-detalle`)
 - `fix(detalle):` las cifras principales recuperan el margen y el separador recto; en móvil su tamaño es fluido (22–28 px) para que se lean enteras.
 

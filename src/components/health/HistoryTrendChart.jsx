@@ -57,7 +57,7 @@ export const HistoryTrendChart = ({ historySeries, historyRange, setHistoryRange
             </div>
             <div className="h-48 md:h-56 w-full -ml-3 md:ml-0" {...figure}>
                 <ResponsiveContainer width="100%" height="100%">
-                    <ComposedChart data={historySeries} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                    <ComposedChart data={historySeries} margin={{ top: 16, right: 10, left: -20, bottom: 0 }}>
                         <defs>
                             <linearGradient id="health-trend-fill" x1="0" y1="0" x2="0" y2="1">
                                 <stop offset="0%" stopColor={ct.series.readiness} stopOpacity={0.32} />
