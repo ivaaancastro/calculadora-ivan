@@ -11,7 +11,9 @@
  */
 
 import { useState, useCallback } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../supabase';
+import { WELLNESS_KEY } from './queries/useWellnessQuery';
 import toast from 'react-hot-toast';
 
 /**
@@ -41,6 +43,7 @@ async function callIntervalsProxy({ endpoint, athleteId, apiKey, params = {} }) 
 }
 
 export function useIntervalsSync() {
+  const queryClient = useQueryClient();
   const [syncing, setSyncing] = useState(false);
   const [syncProgress, setSyncProgress] = useState('');
   const [lastSynced, setLastSynced] = useState(null);
@@ -173,6 +176,7 @@ export function useIntervalsSync() {
         .eq('user_id', userId);
       if (lastSyncedError) throw lastSyncedError;
 
+      queryClient.invalidateQueries({ queryKey: WELLNESS_KEY });
       setSyncProgress('¡Sincronización completa!');
       setLastSynced(new Date());
 
@@ -192,53 +196,7 @@ export function useIntervalsSync() {
       setSyncing(false);
       setSyncProgress('');
     }
-  }, [syncAthleteProfile, syncWellness]);
-
-  /**
-   * Fetches the latest wellness data from Supabase (already synced).
-   * Returns the last `days` days of records sorted by date ascending.
-   */
-  const fetchWellnessFromDB = useCallback(async (days = 180) => {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) return [];
-
-    const since = new Date();
-    since.setDate(since.getDate() - days);
-    const sinceStr = since.toISOString().split('T')[0];
-
-    const { data, error } = await supabase
-      .from('wellness_data')
-      .select('*')
-      .eq('user_id', session.user.id)
-      .gte('date', sinceStr)
-      .order('date', { ascending: true });
-
-    if (error) {
-      console.error('fetchWellnessFromDB error:', error);
-      return [];
-    }
-
-    return data || [];
-  }, []);
-
-  /**
-   * Returns the latest synced wellness record (most recent day with data).
-   */
-  const getLatestWellness = useCallback(async () => {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) return null;
-
-    const { data, error } = await supabase
-      .from('wellness_data')
-      .select('*')
-      .eq('user_id', session.user.id)
-      .order('date', { ascending: false })
-      .limit(1)
-      .single();
-
-    if (error) return null;
-    return data;
-  }, []);
+  }, [syncAthleteProfile, syncWellness, queryClient]);
 
   return {
     syncing,
@@ -247,7 +205,5 @@ export function useIntervalsSync() {
     syncAll,
     syncWellness,
     syncAthleteProfile,
-    fetchWellnessFromDB,
-    getLatestWellness,
   };
 }
