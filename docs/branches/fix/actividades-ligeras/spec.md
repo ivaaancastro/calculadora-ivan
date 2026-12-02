@@ -5,7 +5,7 @@
 - **Título:** La consulta ligera de `activities` no trae la polilínea ni columnas sin uso
 - **Autor:** Claude Code
 - **Fecha:** 2026-12-02
-- **Estado:** propuesta (pendiente de aprobación)
+- **Estado:** implementada (2026-12-02). Ahorro medido ≈ 0,33 MB; hook sin react-query (los tests del detalle no tienen provider)
 
 ## 2. Objetivo
 Recortar ≈ 0,4 MB del arranque (informe B8a, recorte P5): la consulta de la fase 1 de `useActivitiesQuery`
