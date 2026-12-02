@@ -3,6 +3,7 @@ import { formatPace, formatNumber } from '../../../utils/formatters';
 import { Card, EmptyState } from '../../ui';
 import { useChartTheme } from '../../charts/useChartTheme';
 import { summarizeSeries } from '../../charts/chartA11y';
+import { domainWithHeadroom, domainWithHeadroomReversed } from '../../charts/headroom';
 import { axisValues, buildSeries, hasDistance, peakPoints, pointAt, segmentStats } from './chartSeries';
 import { useCursorStore, useZoom, useZoomStore } from './cursorStore';
 import { useScrubZoom } from './useScrubZoom';
@@ -11,9 +12,11 @@ import { TelemetryPanel } from './TelemetryPanel';
 import { ChartAxis, CursorLine } from './ChartAxis';
 
 // Dominios fijos fuera del render: referencias estables para la memoización de las pistas.
-const DOMAIN = ['dataMin', 'dataMax'];
-const DOMAIN_HR = ['dataMin - 5', 'dataMax + 5'];
-const DOMAIN_ALT = ['dataMin - 10', 'dataMax + 10'];
+// Con holgura: la línea más alta no toca el borde superior (fix-graficas-tactiles).
+const DOMAIN = domainWithHeadroom;
+const DOMAIN_PACE = domainWithHeadroomReversed;
+const DOMAIN_HR = domainWithHeadroom;
+const DOMAIN_ALT = domainWithHeadroom;
 
 const fmtPace = (p) => (p.pace != null ? `${formatPace(p.pace)} /km` : null);
 const fmtSpeed = (p) => (p.speed != null ? `${formatNumber(p.speed, 1)} km/h` : null);
@@ -77,7 +80,7 @@ function Charts({ streams, sport, isPaceBased, blocks }) {
         const speedKey = isPaceBased ? 'pace' : 'speed';
         const list = [
             blocks?.charts?.speed !== false && {
-                dataKey: speedKey, label: isPaceBased ? 'Ritmo' : 'Velocidad', color: ct.series.pace, domain: DOMAIN,
+                dataKey: speedKey, label: isPaceBased ? 'Ritmo' : 'Velocidad', color: ct.series.pace, domain: isPaceBased ? DOMAIN_PACE : DOMAIN,
                 reversed: isPaceBased, format: isPaceBased ? fmtPace : fmtSpeed, unit: isPaceBased ? 'min/km' : 'km/h',
                 stats: isPaceBased ? statsLine(stats.pace, formatPace, '/km', ['Mejor', 'Peor']) : statsLine(stats.speed, decimal, 'km/h'),
                 mean: stats[speedKey]?.avg,

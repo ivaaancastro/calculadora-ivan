@@ -11,6 +11,7 @@ import { TSB_THRESHOLDS } from '../../utils/formState';
 import { toLocalDate, todayKey } from '../../utils/dates';
 import { axisProps, AXIS_FONT_SIZE } from '../charts/axisProps.js';
 import { GLOSSARY, titled } from '../../utils/glossary';
+import { domainFromZeroWithHeadroom } from '../charts/headroom';
 
 /**
  * Etiquetas de «HOY» y «PROYECCIÓN» (BUG-10): cada una a un lado de la línea de hoy, así no se
@@ -32,7 +33,7 @@ const ProjectionLabel = ({ viewBox, fill }) => {
 const TSB_OPTIMAL = [TSB_THRESHOLDS.peak, TSB_THRESHOLDS.transition];
 
 /** Mismo ancho de eje y mismos márgenes en los dos paneles: las fechas quedan alineadas. */
-const CHART_MARGIN = { top: 8, right: 6, left: -14, bottom: 0 };
+const CHART_MARGIN = { top: 14, right: 6, left: -14, bottom: 0 };
 const Y_AXIS_WIDTH = 60;
 
 const SERIES = [
@@ -155,7 +156,7 @@ export const EvolutionChart = ({ data, loading = false }) => {
   );
 
   return (
-    <div className="h-full w-full flex flex-col font-sans touch-manipulation select-none">
+    <div className="h-full w-full flex flex-col font-sans touch-pan-y select-none">
       <LegendReadout point={hoverPoint} todayKey={todayStr} />
 
       <div
@@ -181,7 +182,7 @@ export const EvolutionChart = ({ data, loading = false }) => {
               {grid}
               {/* Las fechas se escriben una sola vez, bajo el panel de la Forma. */}
               <XAxis {...dateAxis} hide />
-              <YAxis {...axisProps(ct)} width={Y_AXIS_WIDTH} dx={-10} interval={0} />
+              <YAxis {...axisProps(ct)} width={Y_AXIS_WIDTH} dx={-10} domain={domainFromZeroWithHeadroom} interval={0} />
               {cursor}
               {projectionArea(<ProjectionLabel fill={ct.anatomy.axis} />)}
               {todayLine(<TodayLabel fill={ct.anatomy.axis} />)}

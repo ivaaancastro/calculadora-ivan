@@ -4,7 +4,7 @@
 - **ID:** `fix-graficas-tactiles`
 - **Autor:** sesión PM
 - **Fecha:** 2026-12-02
-- **Estado:** por aprobar
+- **Estado:** aprobada el 2026-12-02
 
 ## 2. Objetivo
 Que las gráficas se manejen cómodamente con el dedo y se lean sin que la línea toque el borde superior.
