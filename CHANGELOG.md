@@ -10,6 +10,9 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 ### Changed — Consulta ligera de actividades (`fix/actividades-ligeras`, P5 de B8a)
 - `perf(actividades):` la consulta de arranque ya no trae `map_polyline`, `description`, `notes`, `effort_perceived` ni `created_at` (≈ −0,33 MB medidos con datos reales: 538 filas, 295 KB de polilíneas). El detalle pide la polilínea de su actividad (`useActivityPolyline`); el mapa no cambia.
 
+### Fixed — Una sola consulta de bienestar (`fix/bienestar-una-consulta`, B8a P1/P10)
+- `fix(bienestar):` `wellness_data` se pide una vez por carga con react-query (`useWellnessQuery`, `['wellness', 180]`), con 12 columnas explícitas en lugar de `*`; Salud y Rendimiento comparten la consulta y el VO₂máx de Garmin sale de ella. Ya no depende de las actividades ni de los ajustes, y se invalida al sincronizar Intervals. Se quita la llamada directa a Intervals.icu desde el cliente. Ahorro: −5 peticiones y ≈ −0,3 MB por arranque.
+
 ### Fixed — Gráficas táctiles (`fix/graficas-tactiles`)
 - `fix(graficas):` la gráfica de evolución de Inicio se recorre deslizando en horizontal (`touch-pan-y`) y las gráficas dejan aire sobre el máximo (pistas del detalle, evolución y tendencia de Salud).
 

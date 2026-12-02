@@ -22,7 +22,7 @@ import { useChartTheme } from '../charts/useChartTheme';
 import { seriesValues, deltaOver } from '../../utils/kpiTrend';
 import { acwrZone } from '../../utils/load';
 import { buildFormSummary } from '../../utils/formSummary';
-import { supabase } from '../../supabase';
+import { useWellnessQuery } from '../../hooks/queries/useWellnessQuery';
 import { useTheme } from '../../hooks/useTheme';
 import { Card, SectionHeader, Segmented, Stat } from '../ui';
 import { todayKey as getTodayKey } from '../../utils/dates';
@@ -37,43 +37,23 @@ const TIME_INTERVALS = [1, 5, 15, 30, 60, 180, 300, 600, 1200, 2400, 3600, 7200]
 // const getMonday = (d) => { const date = new Date(d); const day = date.getDay(); const diff = date.getDate() - day + (day === 0 ? -6 : 1); return new Date(date.setDate(diff)).toISOString().split('T')[0]; };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Helper: load the latest wellness row from Supabase (written by useIntervalsSync)
-// ─────────────────────────────────────────────────────────────────────────────
-async function fetchLatestWellnessRow() {
-    try {
-        const { data: { session } } = await supabase.auth.getSession();
-        if (!session) return null;
-        const { data } = await supabase
-            .from('wellness_data')
-            .select('vo2max, ctl, atl, resting_hr, weight')
-            .eq('user_id', session.user.id)
-            .not('vo2max', 'is', null)
-            .order('date', { ascending: false })
-            .limit(1)
-            .maybeSingle();
-        return data || null;
-    } catch { return null; }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
 // Component
 // currentMetrics — comes from useActivities (single source of truth for CTL/ATL)
 //   { ctl, atl, tsb, rampRate, acwr, monotony, strain, loadTrend, load7 }
 // chartData — daily series from useActivities, already filtered by timeRange
 // ─────────────────────────────────────────────────────────────────────────────
 export const AdvancedAnalytics = React.memo(({ activities, settings, timeRange, setTimeRange, chartData, pmcSeries, periodSummary, currentMetrics }) => {
-    const [garminVo2max, setGarminVo2max] = useState(null);
     // En móvil, las métricas secundarias van plegadas bajo el primer vistazo.
     const [showMore, setShowMore] = useState(false);
     const { theme } = useTheme();
     const ct = useChartTheme();
 
-    // Load Garmin VO2max from Supabase wellness_data (synced from Intervals.icu)
-    useEffect(() => {
-        fetchLatestWellnessRow().then(row => {
-            if (row?.vo2max) setGarminVo2max(Number(Number(row.vo2max).toFixed(1)));
-        });
-    }, []);
+    // VO2max Garmin: última fila con valor de la consulta compartida de bienestar (180 d)
+    const { data: wellnessRows } = useWellnessQuery();
+    const garminVo2max = useMemo(() => {
+        const row = [...(wellnessRows ?? [])].reverse().find(r => r.vo2max != null);
+        return row?.vo2max ? Number(Number(row.vo2max).toFixed(1)) : null;
+    }, [wellnessRows]);
 
     // ── ANALYTICS MEMO: MMP peaks, zones, EF, weekly volume, profile ─────────
     // NOTE: CTL/ATL/TSB are NOT calculated here — they come from currentMetrics
