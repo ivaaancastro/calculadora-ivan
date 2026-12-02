@@ -362,6 +362,12 @@ export async function mockNetwork(page, state = {}) {
         .map((id) => ({ id, streams_data: streamsOf(id) }));
       return json(route, rows);
     }
+    if (select === 'map_polyline') {
+      // Polilínea de una sola actividad (el detalle la pide; la consulta ligera ya no la trae).
+      const id = (url.searchParams.get('id') || '').replace(/^eq\./, '');
+      state.polylineRequests?.push(req.url());
+      return respondRows(route, [{ map_polyline: activities.find((r) => String(r.id) === id)?.map_polyline ?? '' }]);
+    }
     if (select === 'streams_data') {
       // Streams de una sola actividad (`fetchActivityStreams`, detalle por URL directa).
       const id = (url.searchParams.get('id') || '').replace(/^eq\./, '');
@@ -376,7 +382,10 @@ export async function mockNetwork(page, state = {}) {
         : ids.find((id) => !streamsOf(id) || streamsOf(id).watts);
       return json(route, found ? [{ id: found }] : []);
     }
-    return respondRows(route, activities);
+    // Consulta ligera de la app (P5 de B8a): sin la polilínea ni las columnas sin uso.
+    const LIGHT_OUT = ['map_polyline', 'description', 'notes', 'effort_perceived', 'created_at'];
+    const light = activities.map((r) => Object.fromEntries(Object.entries(r).filter(([k]) => !LIGHT_OUT.includes(k))));
+    return respondRows(route, light);
   });
 }
 

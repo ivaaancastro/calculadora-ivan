@@ -3,12 +3,12 @@ import { InteractiveMap } from '../ActivityMap';
 import { useChartTheme } from '../../charts/useChartTheme';
 import { formatNumber } from '../../../utils/formatters';
 
-export const MapTab = ({ activity, streams, themeColor, route }) => {
+export const MapTab = ({ activity, polyline, streams, themeColor, route }) => {
     const ct = useChartTheme();
     return (
                         <div className="flex-1 min-h-[480px] w-full relative">
                             <InteractiveMap 
-                                polyline={activity.map_polyline} 
+                                polyline={polyline} 
                                 highResCoords={streams?.latlng?.data} 
                                 color={themeColor || ct.sports.fallback} 
                                 route={route}

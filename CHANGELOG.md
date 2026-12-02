@@ -7,6 +7,9 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Changed — Consulta ligera de actividades (`fix/actividades-ligeras`, P5 de B8a)
+- `perf(actividades):` la consulta de arranque ya no trae `map_polyline`, `description`, `notes`, `effort_perceived` ni `created_at` (≈ −0,33 MB medidos con datos reales: 538 filas, 295 KB de polilíneas). El detalle pide la polilínea de su actividad (`useActivityPolyline`); el mapa no cambia.
+
 ### Fixed — Gráficas táctiles (`fix/graficas-tactiles`)
 - `fix(graficas):` la gráfica de evolución de Inicio se recorre deslizando en horizontal (`touch-pan-y`) y las gráficas dejan aire sobre el máximo (pistas del detalle, evolución y tendencia de Salud).
 

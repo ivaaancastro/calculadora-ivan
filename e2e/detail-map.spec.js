@@ -43,6 +43,22 @@ test.describe('Detalle: mapa (v2)', () => {
     });
   }
 
+  test('la polilínea se pide por id al abrir el detalle, no en la lista', async ({ page }) => {
+    const lists = [];
+    page.on('request', (r) => {
+      const u = r.url();
+      if (u.includes('/rest/v1/activities') && /select=[^&]*id%2C?date|select=id,/.test(u)) lists.push(u);
+    });
+    const perId = page.waitForRequest(
+      (r) => r.url().includes('select=map_polyline') && r.url().includes(`id=eq.${OLD_POLYLINE_ACTIVITY_ID}`),
+    );
+    await gotoReady(page, `/activity/${OLD_POLYLINE_ACTIVITY_ID}`);
+    await perId;
+    await expectMap(page);
+    expect(lists.length).toBeGreaterThan(0);
+    expect(lists.every((u) => !decodeURIComponent(u).includes('map_polyline'))).toBe(true);
+  });
+
   test('las teselas siguen al tema activo', async ({ page }) => {
     await gotoReady(page, `/activity/${DETAIL_ACTIVITY_ID}`);
     const tile = page.locator('.leaflet-container').filter({ visible: true }).first().locator('img.leaflet-tile').first();
