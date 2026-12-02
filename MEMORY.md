@@ -26,6 +26,7 @@
 - **Zona segura (`fix/landing-safe-area`):** todo lo fijo arriba suma `env(safe-area-inset-top)` o usa `--nav-h-total`, no `--nav-h`.
 - **Barra de estado iOS (`fix/barra-estado-ios`):** no volver a `black-translucent` (obsoleto; iOS difumina arriba). Las cabeceras fijas van a todo el ancho, opacas y sin `backdrop-blur`.
 - **Disparador de explicación (`fix/cifras-detalle`):** `InfoPopover` con hijos añade un contenedor redondeado; separadores, márgenes y `first:`/`last:` van fuera de él.
+- **Gráficas táctiles (`fix/graficas-tactiles`):** en gráficas con cursor táctil usar `touch-pan-y`, no `touch-manipulation`; dominios con holgura en `charts/headroom.js`. La barra superior solo falla la primera vez tras añadir el icono (iOS); no reproducible en el Simulador.
 - **Pendiente después:** Capa 7 (iOS). Roadmap: `docs/branches/feat/webapp-redesign/plan.md`.
 - **Pendientes de producto:** funciones de pago a futuro (no prometer gratuidad); Strava se replantea por sus límites de API y se estudiará **Garmin**. Deuda de la Capa 4: `robots.txt`/`og:image` y CSS bloqueante.
 - `feat/webapp-redesign` remoto = intento descartado: no hacer `git pull` ahí ni usar `archive/webapp-redesign-v1` ni `stash@{0}`.

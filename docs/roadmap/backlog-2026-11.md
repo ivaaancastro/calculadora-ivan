@@ -1,23 +1,31 @@
 # Backlog 2026-11 — Tablero de seguimiento
 
-Lo mantiene la sesión PM. Última actualización: 2026-11-30.
+Lo mantiene la sesión PM. Última actualización: 2026-12-01.
+**Producción:** las oleadas 1–3 (PR #166–#216) están en `main` desde el 2026-12-01 (release #213, `40a6171`). Los estados «En producción» tienen pendiente la prueba en iPhone real.
+
 Base auditada: `develop` @ `cb595b8` (igual que `main` salvo el merge de la release #165). Auditoría por lectura de código, sin ejecutar la app.
 
-**Estados:** Pendiente · Brainstorming · Spec (en redacción) · Por aprobar · Implementando · En revisión (PR) · En `develop` · Bloqueado.
+**Estados:** Pendiente · Brainstorming · Spec (en redacción) · Por aprobar · Implementando · En revisión (PR) · En `develop` · En producción · Bloqueado.
 
 ## Tablero
 
 | Bloque | Oleada | Depende de | Estado | Rama | PR | Sesión |
 |--------|--------|-----------|--------|------|----|--------|
 | **Fix auto-sync de Intervals (urgente, afecta a `main`)** | 1 | — | En producción y en `develop` | `fix/intervals-auto-sync` | #181, #184 | `fix-urgente-bucle-de-aut` |
-| B1 Cálculos centralizados | 1 | — | En `develop` | `feat/calculos-distribucion` (última) | #168, #171, #175 | `b1-calculos` |
-| B3 Tema | 1 | — | En `develop` | `feat/tema-sistema` | #169 | `b3-tema` (archivada) |
-| B5 Popovers de información | 1 | código: tras B1 | En `develop`; falta probar en iPhone | `feat/popovers-info` | #178 | `b5-popovers` |
-| B8a Auditoría de datos | 1 | — | En `develop`, calibrada con datos reales; recortes por decidir | `docs/auditoria-datos-calibrada` (última) | #172, #177 | `b8a-datos` |
-| B2 Detalle de actividad | 2 | B1, B5 (y B3 por el mapa) | En `develop`; falta probar en iPhone | `feat/detalle-graficas` (última) | #182, #191 | `b2-detalle` |
-| B4 Calendario | 2 | B1, B5 | En `develop`; falta probar en iPhone | `feat/calendario-heatmap` | #183 | `b4-calendario` |
-| B7 Modo por deporte | 3 | B1 + brainstorming | En `develop` (3 de 3); falta probar en iPhone | `feat/modo-por-deporte-resumenes` (última) | #195, #197, #199 | `b7-deporte` |
-| B6 Lenguaje y no repetir | 3 | B1, B2, B7 | En `develop` (4 de 4); falta probar en iPhone | `feat/b6-grafica-forma` (última) | #202, #205, #208, #211 | `b6-lenguaje` |
+| B1 Cálculos centralizados | 1 | — | En producción | `feat/calculos-distribucion` (última) | #168, #171, #175 | `b1-calculos` |
+| B3 Tema | 1 | — | En producción | `feat/tema-sistema` | #169 | `b3-tema` (archivada) |
+| B5 Popovers de información | 1 | código: tras B1 | En producción; falta probar en iPhone | `feat/popovers-info` | #178 | `b5-popovers` |
+| B8a Auditoría de datos | 1 | — | En producción, calibrada con datos reales; recortes por decidir | `docs/auditoria-datos-calibrada` (última) | #172, #177 | `b8a-datos` |
+| B2 Detalle de actividad | 2 | B1, B5 (y B3 por el mapa) | En producción; falta probar en iPhone | `feat/detalle-graficas` (última) | #182, #191 | `b2-detalle` |
+| B4 Calendario | 2 | B1, B5 | En producción; falta probar en iPhone | `feat/calendario-heatmap` | #183 | `b4-calendario` |
+| B7 Modo por deporte | 3 | B1 + brainstorming | En producción (3 de 3); falta probar en iPhone | `feat/modo-por-deporte-resumenes` (última) | #195, #197, #199 | `b7-deporte` |
+| B6 Lenguaje y no repetir | 3 | B1, B2, B7 | En producción (4 de 4); falta probar en iPhone | `feat/b6-grafica-forma` (última) | #202, #205, #208, #211 | `b6-lenguaje` |
+| Fix picos, NP y trabajo en segundos reales | 2 | B2 | En producción | `fix/picos-potencia` | #189 | — |
+| Fix escala del esfuerzo (0–100) | 3 | B6 | En producción | — | #210 | `fix-escala-del-esfuerzo` |
+| CI por debajo de 5 minutos | 3 | — | En producción | — | #204 | `ci` |
+| Fix zona segura de la portada (iPhone) | — | — | En producción | — | #214 | — |
+| Fix barra de estado (iPhone) | — | #214 | En producción; probado en Simulador | `fix/barra-estado-ios` | #215 | — |
+| Fix cifras del detalle | — | B5 | En producción | `fix/cifras-detalle` | #216 | — |
 | B8b Sincronización Strava | 4 | B8a | Pendiente | — | — | — |
 | B9 Integraciones de salud (investigación) | 4 | — | Pendiente | — | — | — |
 | B10 Marca, iOS y marketing | 5 | B9 (iOS) | Bloqueado | — | — | — |
@@ -122,6 +130,13 @@ El 2026-11-28 se aprobaron las tres specs con las opciones recomendadas:
 **Hallazgo de B2 (resuelto):** picos de potencia, NP y VI contaban muestras como segundos. En `develop` desde el 2026-11-30 (#189); los picos de FC admiten paradas cortas (90 % de la ventana con pulso). Sin probar con datos reales. Pendiente (D4): el resto de heurísticas por muestras, en un fix aparte (el PR 2 de B2 ya está en `develop`; sin lanzar).
 
 **Oleada 3 (2026-11-30):** B6 (D1–D8 = A), CI (D1–D3 = A) y B7 en `develop`. En el fix del esfuerzo se eligió la escala 0–100.
+
+## Release a producción (2026-12-01)
+
+- #213 mergeada en `main` con autorización explícita; Vercel desplegó y producción sirve el build nuevo (barra de estado `default`).
+- Antes de publicar: app instalada probada en el Simulador de iOS (iOS 27, datos simulados): Inicio, Rendimiento, Calendario, Salud, actividades y detalle. #216 se verificó después en navegador de escritorio, no en el Simulador.
+- **Pendiente:** prueba en iPhone real (borrar el icono y volver a añadirlo) y comprobación con la cuenta propia y datos reales.
+- Sin probar en iOS: login, modales, pestañas Mapa e Intervalos y teclado.
 
 ## Decisiones
 

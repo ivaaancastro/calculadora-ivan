@@ -22,6 +22,19 @@ test.describe('Dashboard (autenticado)', () => {
     await expect(page.getByRole('link', { name: 'Calendario' }).first()).toBeVisible();
   });
 
+  test('la gráfica de evolución deja deslizar en horizontal con el dedo (pan-y)', async ({ page }) => {
+    const chart = page.locator('[data-dash="panel-load"]:visible').first();
+    await expect(chart).toBeVisible();
+    const touchAction = await chart.evaluate((el) => {
+      let node = el;
+      const found = [];
+      while (node && node !== document.body) { found.push(getComputedStyle(node).touchAction); node = node.parentElement; }
+      return found;
+    });
+    expect(touchAction).toContain('pan-y');
+    expect(touchAction).not.toContain('manipulation');
+  });
+
   for (const tab of TABS) {
     test(`navega a ${tab.link}`, async ({ page }) => {
       await page.getByRole('link', { name: tab.link }).first().click();

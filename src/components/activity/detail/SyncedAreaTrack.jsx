@@ -3,7 +3,7 @@ import { AreaChart, Area, XAxis, YAxis, CartesianGrid, ReferenceLine, Responsive
 import { chartFigureProps } from '../../charts/chartA11y';
 import { useCursor, useZoom } from './cursorStore';
 
-const MARGIN = { top: 4, right: 0, bottom: 2, left: 0 };
+const MARGIN = { top: 8, right: 0, bottom: 2, left: 0 };
 
 /** Lectura de la pista en el punto señalado: lo único que se repinta al mover el cursor. */
 function TrackReadout({ format }) {
