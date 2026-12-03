@@ -37,6 +37,22 @@ test.describe('Gestos: deslizar sobre contenido desplazable no cambia de pestañ
   });
 });
 
+test.describe('Árbol visible (B8a P2)', () => {
+  test('solo monta la pestaña activa; tras deslizar la nueva aparece y la anterior permanece', async ({ page }) => {
+    await gotoReady(page, '/');
+    const slots = page.locator('.min-w-full.shrink-0.overflow-y-auto');
+    await expect(slots).toHaveCount(5);
+    const filled = () => slots.evaluateAll((els) => els.map((e) => e.childElementCount > 0));
+    await expect.poll(filled).toEqual([true, true, false, false, false]);
+    await swipeHorizontally(page, page.locator('main').first(), -250);
+    await expect.poll(() => pathname(page)).toBe('/stats');
+    const state = await filled();
+    expect(state[0]).toBe(true);
+    expect(state[1]).toBe(true);
+    expect(state[4]).toBe(false);
+  });
+});
+
 test.describe('Tooltip de gráfica al tocar', () => {
   /** Índices de las gráficas de la pantalla activa (`MobileSwipePager` monta las demás fuera). */
   const activeCharts = (page) =>
