@@ -7,6 +7,9 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Changed — Árbol de UI visible (`fix/arbol-visible`, P2 de B8a)
+- `perf(dashboard):` `MainTabsView` monta solo la variante del viewport (móvil < 768 px o escritorio) en vez de las dos ocultas con CSS. En móvil cada pestaña se monta en su primera visita y se mantiene; la vecina se precalienta en reposo para que el swipe no entre en blanco. Nodos DOM al arrancar (datos simulados): Inicio 5610 → 837 en escritorio y 2559 → 940 en móvil.
+
 ### Changed — Consulta ligera de actividades (`fix/actividades-ligeras`, P5 de B8a)
 - `perf(actividades):` la consulta de arranque ya no trae `map_polyline`, `description`, `notes`, `effort_perceived` ni `created_at` (≈ −0,33 MB medidos con datos reales: 538 filas, 295 KB de polilíneas). El detalle pide la polilínea de su actividad (`useActivityPolyline`); el mapa no cambia.
 

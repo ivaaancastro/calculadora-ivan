@@ -28,6 +28,7 @@
 - **Barra de estado iOS (`fix/barra-estado-ios`):** no volver a `black-translucent` (obsoleto; iOS difumina arriba). Las cabeceras fijas van a todo el ancho, opacas y sin `backdrop-blur`.
 - **Disparador de explicación (`fix/cifras-detalle`):** `InfoPopover` con hijos añade un contenedor redondeado; separadores, márgenes y `first:`/`last:` van fuera de él.
 - **Gráficas táctiles (`fix/graficas-tactiles`):** en gráficas con cursor táctil usar `touch-pan-y`, no `touch-manipulation`; dominios con holgura en `charts/headroom.js`. La barra superior solo falla la primera vez tras añadir el icono (iOS); no reproducible en el Simulador.
+- **Árbol visible (`fix/arbol-visible`, P2 de B8a):** `MainTabsView` monta solo móvil o escritorio (`useMediaQuery`, corte 768 px) y, en móvil, cada pestaña en su primera visita (la vecina se precalienta). Una vista nueva no puede suponer que las demás pestañas estén montadas; cruzar los 768 px remonta la vista.
 - **Consulta ligera (`fix/actividades-ligeras`, P5 de B8a):** `LIGHT_COLS` no trae `map_polyline`, `description`, `notes`, `effort_perceived` ni `created_at`; el detalle pide la polilínea con `useActivityPolyline`. Una vista nueva que lea esas columnas debe pedirlas aparte (`lightColumns.test.js` lo vigila).
 - **Pendiente después:** Capa 7 (iOS). Roadmap: `docs/branches/feat/webapp-redesign/plan.md`.
 - **Pendientes de producto:** funciones de pago a futuro (no prometer gratuidad); Strava se replantea por sus límites de API y se estudiará **Garmin**. Deuda de la Capa 4: `robots.txt`/`og:image` y CSS bloqueante.
