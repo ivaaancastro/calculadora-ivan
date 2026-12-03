@@ -18,12 +18,13 @@ import { streamsWindowStart } from "../../utils/load";
 
 /** Columnas ligeras a solicitar en la primera fase (excluye streams_data). */
 const LIGHT_COLS = [
-    'id', 'created_at', 'date', 'type', 'duration', 'distance',
-    'hr_avg', 'calories', 'effort_perceived', 'notes', 'user_id',
-    'strava_id', 'elevation_gain', 'watts_avg', 'name', 'description', 'speed_avg',
-    // Ruta resumida de Strava: el detalle pinta el mapa sin esperar a los streams (BUG-13).
-    'map_polyline',
+    'id', 'date', 'type', 'duration', 'distance',
+    'hr_avg', 'calories', 'user_id',
+    'strava_id', 'elevation_gain', 'watts_avg', 'name', 'speed_avg',
 ].join(',');
+// Fuera a propósito (P5 de B8a, ≈ −0,4 MB por arranque): `map_polyline` (el detalle la pide por id con
+// `useActivityPolyline`) y las columnas que ninguna pantalla lee (`description`, `notes`,
+// `effort_perceived`, `created_at`). Una vista nueva que las necesite debe pedirlas aparte.
 
 /** Obtiene el user_id de la sesión activa, o lanza si no hay sesión. */
 export const requireUserId = async (): Promise<string> => {

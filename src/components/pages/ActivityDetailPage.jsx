@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { useActivityMetrics } from '../../hooks/useActivityMetrics';
 import { useChartTheme } from '../charts/useChartTheme';
 import { useActivityStreams } from '../activity/detail/useActivityStreams';
+import { useActivityPolyline } from '../activity/detail/useActivityPolyline';
 import { getSpeedOrPace, getSportTheme } from '../activity/detail/detailUtils';
 import { CursorContext, ZoomContext, createCursorStore } from '../activity/detail/cursorStore';
 import { InteractiveMap } from '../activity/ActivityMap';
@@ -26,6 +27,7 @@ export const ActivityDetailPage = ({ activity, settings, fetchStreams, onBack, o
     const ct = useChartTheme();
     const del = useConfirmDeleteActivity(onDelete, onBack);
     const { streams, loadingStreams } = useActivityStreams(activity, fetchStreams);
+    const polyline = useActivityPolyline(activity);
     // Cursor y tramo ampliado fuera del estado de la página (RF-C5): moverlos no repinta la página.
     const [cursor] = useState(createCursorStore);
     const [zoom] = useState(createCursorStore);
@@ -52,7 +54,7 @@ export const ActivityDetailPage = ({ activity, settings, fetchStreams, onBack, o
 
     const blocks = getBlocksForSport(sport);
     const route = useMemo(() => routeOf(streams, sport), [streams, sport]);
-    const hasGps = !!(activity?.map_polyline || streams?.latlng?.data?.length);
+    const hasGps = !!(polyline || streams?.latlng?.data?.length);
     const showMap = blocks.tabs.map && hasGps;
     const tabs = getTabsForSport(sport, { hasGps, hasLaps: proMetrics.autoLaps?.length > 0 });
     // Solo se ofrecen los tipos de zona con tiempo registrado.
@@ -73,7 +75,7 @@ export const ActivityDetailPage = ({ activity, settings, fetchStreams, onBack, o
 
     // El mapa es memo (RF-C5): con estas props estables, el cursor no lo vuelve a pintar.
     const routeMap = showMap
-        ? <InteractiveMap polyline={activity.map_polyline} highResCoords={streams?.latlng?.data} color={themeColor} route={route} />
+        ? <InteractiveMap polyline={polyline} highResCoords={streams?.latlng?.data} color={themeColor} route={route} />
         : null;
 
     // Alto fijo en todas las pestañas: la ventana menos la cabecera de la app y, desde `sm`, el
@@ -140,7 +142,7 @@ export const ActivityDetailPage = ({ activity, settings, fetchStreams, onBack, o
                     </div>
                 )}
 
-                {effectiveTab === 'map' && <MapTab activity={activity} streams={streams} themeColor={themeColor} route={route} />}
+                {effectiveTab === 'map' && <MapTab activity={activity} polyline={polyline} streams={streams} themeColor={themeColor} route={route} />}
 
                 {effectiveTab === 'laps' && <LapsTab proMetrics={proMetrics} isPaceBased={isPaceBased} />}
             </div>
