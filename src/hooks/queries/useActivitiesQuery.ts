@@ -1,20 +1,16 @@
 /**
  * useActivitiesQuery.ts — TanStack Query hook para las actividades del usuario.
  *
- * Estrategia de carga en dos fases para minimizar tiempo hasta primer render:
- *  1. Fase rápida: descarga columnas ligeras (sin streams_data) y renderiza inmediatamente.
- *  2. Fase asíncrona: carga los streams de FC/potencia/GPS de los últimos 95 días
- *     en segundo plano y los inyecta en la caché sin causar re-render visible.
+ * Solo columnas ligeras (sin streams_data): los streams viven en su propia consulta
+ * (`useActivityStreamsQuery`, B8a · P3), de modo que un refetch de la lista no los descarta.
  *
  * Mutaciones expuestas:
  *  - deleteActivityMutation  — Borra una actividad por ID
  *  - clearDbMutation         — Borra todas las actividades del usuario
  */
-import { useState, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../../supabase";
-import { todayKey } from "../../utils/dates";
-import { streamsWindowStart } from "../../utils/load";
+import { clearStreamsCache } from "./useActivityStreamsQuery";
 
 /** Columnas ligeras a solicitar en la primera fase (excluye streams_data). */
 const LIGHT_COLS = [
@@ -36,16 +32,11 @@ export const requireUserId = async (): Promise<string> => {
 
 export const useActivitiesQuery = () => {
     const queryClient = useQueryClient();
-    const [isLoadingHistoricalStreams, setIsLoadingHistoricalStreams] = useState(false);
-    const [hasLoadedHistoricalStreams, setHasLoadedHistoricalStreams] = useState(false);
-
-    // ── Query: actividades (dos fases) ────────────────────────────────────────
+    // ── Query: actividades (columnas ligeras) ─────────────────────────────────
     const query = useQuery({
         queryKey: ['activities'],
         queryFn: async () => {
             const userId = await requireUserId();
-
-            // Fase 1: columnas ligeras, respuesta inmediata
             const { data: baseData, error } = await supabase
                 .from('activities')
                 .select(LIGHT_COLS)
@@ -53,78 +44,13 @@ export const useActivitiesQuery = () => {
 
             if (error) throw error;
 
-            const sorted = (baseData || [])
+            return (baseData || [])
                 .map((a: any) => ({ ...a, dateObj: new Date(a.date), streams_data: null }))
                 .sort((a: any, b: any) => a.dateObj.getTime() - b.dateObj.getTime());
-
-            // Fase 2: streams en segundo plano (500ms de retardo para no bloquear el render)
-            setTimeout(async () => {
-                try {
-                    const { data: streamsData } = await supabase
-                        .from('activities')
-                        .select('id,streams_data')
-                        .eq('user_id', userId)
-                        .gte('date', streamsWindowStart(todayKey()))
-                        .not('streams_data', 'is', null);
-
-                    if (streamsData && streamsData.length > 0) {
-                        const streamMap = new Map(streamsData.map((s) => [s.id, s.streams_data]));
-
-                        queryClient.setQueryData(['activities'], (oldData: any) => {
-                            if (!oldData) return oldData;
-                            return oldData.map((a: any) =>
-                                streamMap.has(a.id) ? { ...a, streams_data: streamMap.get(a.id) } : a
-                            );
-                        });
-                    }
-                } catch (e) {
-                    console.warn('Carga de streams en segundo plano fallida:', e);
-                }
-            }, 500);
-
-            return sorted;
         },
         // 30 minutos de staleTime: las actividades no cambian frecuentemente
         staleTime: 1000 * 60 * 30,
     });
-
-    /**
-     * Carga bajo demanda la telemetría histórica (anterior a 95 días) de todas las actividades
-     * almacenadas en Supabase que ya posean streams_data.
-     */
-    const loadHistoricalStreams = useCallback(async () => {
-        if (isLoadingHistoricalStreams || hasLoadedHistoricalStreams) return;
-        setIsLoadingHistoricalStreams(true);
-        try {
-            const userId = await requireUserId();
-            const { data: streamsData, error } = await supabase
-                .from('activities')
-                .select('id,streams_data')
-                .eq('user_id', userId)
-                .lt('date', streamsWindowStart(todayKey()))
-                .not('streams_data', 'is', null);
-
-            if (error) throw error;
-
-            if (streamsData && streamsData.length > 0) {
-                const streamMap = new Map(streamsData.map((s: any) => [s.id, s.streams_data]));
-
-                queryClient.setQueryData(['activities'], (oldData: any) => {
-                    if (!oldData) return oldData;
-                    return oldData.map((a: any) =>
-                        streamMap.has(a.id) ? { ...a, streams_data: streamMap.get(a.id) } : a
-                    );
-                });
-            }
-            setHasLoadedHistoricalStreams(true);
-            return streamsData?.length || 0;
-        } catch (e) {
-            console.warn('Carga de telemetría histórica fallida:', e);
-            return 0;
-        } finally {
-            setIsLoadingHistoricalStreams(false);
-        }
-    }, [isLoadingHistoricalStreams, hasLoadedHistoricalStreams, queryClient]);
 
     // ── Mutation: borrar una actividad ────────────────────────────────────────
     const deleteActivityMutation = useMutation({
@@ -157,6 +83,7 @@ export const useActivitiesQuery = () => {
         },
         onSuccess: () => {
             queryClient.setQueryData(['activities'], []);
+            clearStreamsCache(queryClient);
         },
     });
 
@@ -164,8 +91,5 @@ export const useActivitiesQuery = () => {
         query,
         deleteActivityMutation,
         clearDbMutation,
-        loadHistoricalStreams,
-        isLoadingHistoricalStreams,
-        hasLoadedHistoricalStreams
     };
 };

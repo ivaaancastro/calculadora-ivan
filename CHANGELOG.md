@@ -7,6 +7,9 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Fixed — Streams en su propia consulta (`fix/streams-consulta`, P3 de B8a)
+- `fix(actividades):` los `streams_data` salen de `['activities']` y viven en `['activity-streams','recent'|'historical']` (`useActivityStreamsQuery`), fuera del prefijo que invalidan las altas y los sync. Un refetch de la lista ya no descarta los streams cargados (S2: 533/533 → 68/534 tras un alta). Las consultas son incrementales: piden primero los `id` con streams (ligero) y descargan solo los que faltan, así que una alta manual deja de repetir los ≈ 7,7 MB. La histórica se carga bajo demanda y una vez. Las pantallas siguen leyendo `activity.streams_data`.
+
 ### Changed — Árbol de UI visible (`fix/arbol-visible`, P2 de B8a)
 - `perf(dashboard):` `MainTabsView` monta solo la variante del viewport (móvil < 768 px o escritorio) en vez de las dos ocultas con CSS. En móvil cada pestaña se monta en su primera visita y se mantiene; la vecina se precalienta en reposo para que el swipe no entre en blanco. Nodos DOM al arrancar (datos simulados): Inicio 5610 → 837 en escritorio y 2559 → 940 en móvil.
 

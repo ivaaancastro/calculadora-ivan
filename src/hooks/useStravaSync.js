@@ -8,6 +8,7 @@ import toast from "react-hot-toast";
 import { refreshStravaToken } from "../services/stravaToken";
 import { activityDayKey, planDayKey } from '../utils/dates';
 import { POWER_METER_KEY } from './useSportPresence';
+import { setActivityStreams, refreshRecentStreams } from './queries/useActivityStreamsQuery';
 
 /**
  * useStravaSync — Sincronización con Strava.
@@ -88,12 +89,7 @@ export function useStravaSync({ activities, plannedWorkouts, deletePlannedWorkou
         .single();
 
       if (dbAct?.streams_data) {
-        queryClient.setQueryData(['activities'], (oldData) => {
-          if (!oldData) return oldData;
-          return oldData.map((a) =>
-            a.id === activityId ? { ...a, streams_data: dbAct.streams_data } : a
-          );
-        });
+        setActivityStreams(queryClient, activityId, dbAct.streams_data);
         return dbAct.streams_data;
       }
 
@@ -126,12 +122,7 @@ export function useStravaSync({ activities, plannedWorkouts, deletePlannedWorkou
         .update({ streams_data: enrichedStreams })
         .eq('id', activityId);
 
-      queryClient.setQueryData(['activities'], (oldData) => {
-        if (!oldData) return oldData;
-        return oldData.map((a) =>
-          a.id === activityId ? { ...a, streams_data: enrichedStreams } : a
-        );
-      });
+      setActivityStreams(queryClient, activityId, enrichedStreams);
 
       return enrichedStreams;
     } catch (e) {
@@ -261,6 +252,7 @@ export function useStravaSync({ activities, plannedWorkouts, deletePlannedWorkou
       if (totalNew > 0) {
         setUploadState(true, 'Refrescando base de datos...');
         await queryClient.invalidateQueries({ queryKey: ['activities'] });
+        refreshRecentStreams(queryClient); // solo los streams que falten (consulta incremental)
       }
 
       // ── Fase 2: Deep Sync automático (telemetría de nuevas actividades) ──
