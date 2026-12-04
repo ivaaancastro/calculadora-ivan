@@ -17,6 +17,10 @@ vi.mock('../../hooks/queries/useActivitiesQuery', () => ({
   useActivitiesQuery: () => ({ query: { isLoading: false, data: [] }, deleteActivityMutation: { mutateAsync }, clearDbMutation: {} }),
 }));
 
+vi.mock('../../hooks/queries/useActivityStreamsQuery', () => ({
+  useActivityStreamsQuery: () => ({ streamsById: {}, refreshStreams: vi.fn(), loadHistoricalStreams: vi.fn(), isLoadingHistoricalStreams: false, hasLoadedHistoricalStreams: false }),
+}));
+
 import { useActivitiesData } from '../../hooks/useActivitiesData';
 
 describe('useActivitiesData.deleteActivity', () => {

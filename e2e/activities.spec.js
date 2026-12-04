@@ -35,6 +35,28 @@ test.describe('Actividades: añadir → listar → detalle', () => {
     await expect(page.getByRole('button', { name: 'Guardar Actividad' })).toHaveCount(0);
   });
 
+  // B8a · P3: los streams ya cargados sobreviven al refetch de la lista y no se descargan otra vez.
+  test('una alta manual no vuelve a descargar los streams ya cargados', async ({ page }) => {
+    const streamsDataRequests = [];
+    await setupApp(page, { authenticated: true, state: { streamsDataRequests } });
+    await gotoReady(page, '/history');
+    expect(streamsDataRequests.length).toBeGreaterThan(0);
+    const before = streamsDataRequests.length;
+
+    const refetched = page.waitForResponse(
+      (r) => r.request().method() === 'GET' && r.url().includes('/rest/v1/activities') && r.url().includes('select=id%2Cdate'),
+    );
+    await page.getByRole('button', { name: 'Añadir Manual' }).first().click();
+    const form = page.locator('form');
+    await form.getByLabel('Fecha').fill('2026-06-14');
+    await form.getByLabel('Duración (min)').fill('60');
+    await form.getByRole('button', { name: 'Guardar Actividad' }).click();
+    await refetched;
+    await page.waitForLoadState('networkidle');
+
+    expect(streamsDataRequests.length).toBe(before);
+  });
+
   test('la duración es obligatoria y no se envía nada sin ella', async ({ page }) => {
     await setupApp(page, { authenticated: true });
     await gotoReady(page, '/history');

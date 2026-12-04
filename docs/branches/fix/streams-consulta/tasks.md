@@ -1,0 +1,11 @@
+# Tareas — Streams en su propia consulta (B8a · P3)
+- [x] 1. `useActivityStreamsQuery.ts`
+- [x] 2. `useActivitiesQuery.ts`: fuera la fase 2 y la histórica
+- [x] 3. `useActivitiesData.js`: combinar streams
+- [x] 4. `useStravaSync.js`: escribir en la caché de streams
+- [x] 5. Tests unitarios
+- [x] 6. E2E (mockApp + caso nuevo) y specs afectados
+- [x] 7. `npm run verify`
+- [x] 8. Revisión visual 390/1440, claro/oscuro
+- [x] 9. CHANGELOG, MEMORY
+- [x] 10. PR a develop (sin merge)

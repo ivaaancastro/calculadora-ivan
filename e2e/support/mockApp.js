@@ -264,7 +264,8 @@ function respondRows(route, rows) {
  * y con `state.failDelete = true` responden 500. `state.profile` sobrescribe campos del perfil
  * (p. ej. un token de Strava para simular una cuenta conectada). Con `state.noPowerMeter` ninguna
  * telemetría trae la serie `watts` (salidas con vatios estimados). Las consultas de detección de
- * potenciómetro se anotan en `state.powerMeterRequests` si existe.
+ * potenciómetro se anotan en `state.powerMeterRequests` si existe. Los streams (B8a · P3) se piden en dos
+ * pasos: los `id` con streams (`state.streamsIdRequests`) y su contenido (`state.streamsDataRequests`).
  */
 export async function mockNetwork(page, state = {}) {
   const activities = state.activities || [...MOCK_ACTIVITIES];
@@ -353,14 +354,24 @@ export async function mockNetwork(page, state = {}) {
     if (req.method() !== 'GET') return json(route, []);
 
     const select = url.searchParams.get('select') || '';
-    if (select.startsWith('id,streams_data')) {
-      // Solo la fase de segundo plano (`date=gte.<corte>`); la histórica queda vacía.
-      const since = (url.searchParams.get('date') || '').replace(/^gte\./, '');
-      if (!since || since.startsWith('lt.')) return json(route, []);
+    if (select === 'id' && url.searchParams.get('streams_data') === 'not.is.null') {
+      // Streams (B8a · P3), paso 1: qué actividades de la ventana (`gte`) o anteriores (`lt`) tienen streams.
+      state.streamsIdRequests?.push(req.url());
+      const dateFilter = url.searchParams.get('date') || '';
+      const [op, cutoff] = [dateFilter.slice(0, dateFilter.indexOf('.')), dateFilter.slice(dateFilter.indexOf('.') + 1)];
       const rows = Object.keys(STREAMS_BY_ID)
-        .filter((id) => activities.find((a) => a.id === id)?.date >= since)
-        .map((id) => ({ id, streams_data: streamsOf(id) }));
+        .filter((id) => {
+          const date = activities.find((a) => a.id === id)?.date;
+          return date && (op === 'gte' ? date >= cutoff : date < cutoff);
+        })
+        .map((id) => ({ id }));
       return json(route, rows);
+    }
+    if (select === 'id,streams_data') {
+      // Paso 2: los streams de los `id` que faltan (`id=in.(…)`). Aquí viajan los megas.
+      state.streamsDataRequests?.push(req.url());
+      const ids = (url.searchParams.get('id') || '').replace(/^in\.\(|\)$/g, '').replace(/"/g, '').split(',');
+      return json(route, ids.filter((id) => STREAMS_BY_ID[id]).map((id) => ({ id, streams_data: streamsOf(id) })));
     }
     if (select === 'map_polyline') {
       // Polilínea de una sola actividad (el detalle la pide; la consulta ligera ya no la trae).
