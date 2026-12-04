@@ -1,6 +1,6 @@
 # Spec · fix/rls-publico — cerrar las políticas RLS públicas
 
-- **ID:** spec-rls-publico · **Autor:** agente (sesión de seguridad) · **Fecha:** 2026-12-04 · **Estado:** pendiente de aprobación
+- **ID:** spec-rls-publico · **Autor:** agente (sesión de seguridad) · **Fecha:** 2026-12-04 · **Estado:** implementada (009 y 010 aplicadas en producción el 2026-12-04)
 - **Prioridad:** URGENTE (exposición activa en producción)
 
 ## 1. Objetivo
@@ -82,3 +82,10 @@ La clave anónima (`anon`) es pública por diseño y no se rota. Si además se q
 
 ## 9. Fuera de alcance
 Cambiar el modelo de auth, activar `FORCE ROW LEVEL SECURITY`, limpiar políticas duplicadas de dueño (H6, sin riesgo; se puede hacer en una migración posterior).
+
+## 10. Resultado en producción (2026-12-04)
+- 009 aplicada con `apply_migration` (autorizado por el usuario); 010 (`schema_migrations` con RLS y sin privilegios) aplicada aparte y recogida en el repo.
+- `pg_policies`: ninguna política con `true` en `public` ni `storage` (el SELECT de avatares filtra por bucket).
+- Clave anónima (`scripts/check-rls.mjs`, claves legacy y publishable): `permission denied` (42501) en lectura, PATCH y DELETE de las 5 tablas: 0 filas, 0 escrituras.
+- Simulación con rol `authenticated` y el `sub` del dueño (solo conteos, transacción con rollback): ve sus 538 actividades, su perfil (1 de 2) y su bienestar. Las políticas de dueño cubren los flujos.
+- Pendiente fuera del PR: la rotación de tokens, que ejecuta el usuario (§6). Subir avatares con la web anterior al release falla.

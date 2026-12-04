@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Comprobación manual de RLS con la clave anónima (spec fix/rls-publico, RF-4).
- *   VITE_SUPABASE_URL=... VITE_SUPABASE_ANON_KEY=... node scripts/check-rls.mjs
+ *   VITE_SUPABASE_URL=... VITE_SUPABASE_KEY=... node scripts/check-rls.mjs
  * (o con las mismas variables en .env). La clave anónima es pública; no hace falta ningún secreto.
  * Nunca imprime filas: solo recuentos. Sale con código 1 si la clave anónima ve o toca algo.
  */
@@ -16,8 +16,8 @@ try {
 } catch { /* sin .env */ }
 
 const url = env.VITE_SUPABASE_URL;
-const key = env.VITE_SUPABASE_ANON_KEY;
-if (!url || !key) { console.error('Faltan VITE_SUPABASE_URL o VITE_SUPABASE_ANON_KEY'); process.exit(2); }
+const key = env.VITE_SUPABASE_KEY || env.VITE_SUPABASE_ANON_KEY;
+if (!url || !key) { console.error('Faltan VITE_SUPABASE_URL o VITE_SUPABASE_KEY'); process.exit(2); }
 
 const headers = { apikey: key, Authorization: `Bearer ${key}`, Prefer: 'count=exact' };
 const tables = ['activities', 'profiles', 'events', 'planned_workouts', 'wellness_data'];

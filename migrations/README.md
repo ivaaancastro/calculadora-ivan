@@ -23,6 +23,7 @@ ejecutarse siempre primero.
 | 007 | `007_add_constraints.sql` | Añade restricciones CHECK a `activities` (duración, distancia, pulso, desnivel) |
 | 008 | `008_delete_user_rpc.sql` | Crea función `delete_user()` para eliminar cuenta propia y sus datos |
 | 009 | `009_drop_public_rls.sql` | Elimina las políticas públicas `USING (true)` de `activities`/`profiles`, revoca privilegios de `anon`, restringe `delete_user()` y los avatares al dueño |
+| 010 | `010_lock_schema_migrations.sql` | RLS activo y sin privilegios de `anon`/`authenticated` en `schema_migrations` |
 
 ## Notas
 
