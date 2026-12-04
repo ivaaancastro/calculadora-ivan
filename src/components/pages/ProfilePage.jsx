@@ -216,9 +216,11 @@ export const ProfilePage = ({
                 return;
             }
             
-            const fileExt = file.name.split('.').pop();
-            const fileName = `${Math.random()}.${fileExt}`;
-            const filePath = `${fileName}`;
+            // La política de storage exige la carpeta propia: <uid>/<fichero> (spec fix/rls-publico, RF-2)
+            const { data: { user: authUser } } = await supabase.auth.getUser();
+            if (!authUser) throw new Error('Sesión no válida');
+            const fileExt = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+            const filePath = `${authUser.id}/${crypto.randomUUID()}.${fileExt}`;
             
             setIsUploadingAvatar(true);
             
