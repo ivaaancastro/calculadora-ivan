@@ -22,6 +22,7 @@ ejecutarse siempre primero.
 | 006 | `006_add_ctl_offset.sql` | Añade `ctl_offset` a `profiles` |
 | 007 | `007_add_constraints.sql` | Añade restricciones CHECK a `activities` (duración, distancia, pulso, desnivel) |
 | 008 | `008_delete_user_rpc.sql` | Crea función `delete_user()` para eliminar cuenta propia y sus datos |
+| 009 | `009_drop_public_rls.sql` | Elimina las políticas públicas `USING (true)` de `activities`/`profiles`, revoca privilegios de `anon`, restringe `delete_user()` y los avatares al dueño |
 
 ## Notas
 
@@ -35,3 +36,5 @@ ejecutarse siempre primero.
 - Ejecutar en Supabase SQL Editor → New Query → Run, en el orden indicado.
 - No modificar el comportamiento de la aplicación; solo estructura de base de
   datos y versionado de migraciones.
+
+- **Prohibido** `USING (true)` / `WITH CHECK (true)` en cualquier política: `src/__tests__/unit/rlsPolicies.test.js` falla si el estado final de las migraciones lo contiene. Tras aplicar en producción, `node scripts/check-rls.mjs` comprueba con la clave anónima que no sale ninguna fila.

@@ -35,6 +35,7 @@
 - **Pendientes de producto:** funciones de pago a futuro (no prometer gratuidad); Strava se replantea por sus límites de API y se estudiará **Garmin**. Deuda de la Capa 4: `robots.txt`/`og:image` y CSS bloqueante.
 - `feat/webapp-redesign` remoto = intento descartado: no hacer `git pull` ahí ni usar `archive/webapp-redesign-v1` ni `stash@{0}`.
 - **Skill de la landing:** `.taste-skill/` (ignorado por git), solo para las páginas públicas.
+- **Seguridad RLS (`fix/rls-publico`):** migración `009_drop_public_rls.sql` quita las políticas `USING (true)` de `activities`/`profiles`, los privilegios de `anon` y los avatares abiertos (ahora `<uid>/<fichero>`). Nunca crear políticas `true`: lo vigila `rlsPolicies.test.js`; tras tocar el esquema en producción, `node scripts/check-rls.mjs`. Aplicación a producción y rotación de tokens: ver `tasks.md` de la rama.
 
 ## 2. Reglas de trabajo del rediseño (resumen)
 - **Colores:** una sola fuente, `src/styles/tokens.css` (`:root`/`.dark`) → `tailwindTokens.cjs` → Tailwind; `chartTheme.js` solo nombra tokens y lee sus valores de tokens.css. Nunca un hex suelto. `lint:colors` y `lint:motion` son trinquetes (solo bajan); `lint:palette` exige AA.
