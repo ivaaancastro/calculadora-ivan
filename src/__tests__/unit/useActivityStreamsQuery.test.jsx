@@ -21,7 +21,7 @@ vi.mock('../../supabase', () => {
       then: (res) => {
         let data;
         if (q.cols === 'id') data = db.ids[q.range].map((id) => ({ id }));
-        else { db.dataCalls++; data = q.ids.map((id) => ({ id, streams_data: db.streams[id] })); }
+        else { db.dataCalls++; db.lastCols = q.cols; data = q.ids.map((id) => ({ id, ...db.streams[id] })); }
         return Promise.resolve({ data, error: null }).then(res);
       },
     };
@@ -31,6 +31,7 @@ vi.mock('../../supabase', () => {
 });
 
 import { useActivityStreamsQuery, setActivityStreams, RECENT_STREAMS_KEY } from '../../hooks/queries/useActivityStreamsQuery';
+import { isPartialStreams } from '../../utils/partialStreams';
 
 const setup = () => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -72,6 +73,25 @@ describe('useActivityStreamsQuery', () => {
     expect(db.dataCalls).toBe(calls + 1);
     await waitFor(() => expect(result.current.streamsById.r2).toBeDefined());
     expect(result.current.streamsById.h1).toBeDefined();
+  });
+
+  it('pide solo las 4 claves por ruta JSON y marca el resultado como parcial', async () => {
+    db.streams.r1 = { time: { data: [1] }, heartrate: null, watts: { data: [5] }, velocity_smooth: null };
+    const { result } = setup();
+    await waitFor(() => expect(result.current.streamsById.r1).toBeDefined());
+    expect(db.lastCols).toBe('id,time:streams_data->time,heartrate:streams_data->heartrate,watts:streams_data->watts,velocity_smooth:streams_data->velocity_smooth');
+    expect(result.current.streamsById.r1).toEqual({ time: { data: [1] }, watts: { data: [5] } });
+    expect(isPartialStreams(result.current.streamsById.r1)).toBe(true);
+  });
+
+  it('un completo guardado por el detalle no se degrada en un refetch', async () => {
+    const { client, result } = setup();
+    await waitFor(() => expect(result.current.streamsById.r1).toBeDefined());
+    const full = { time: { data: [1] }, latlng: { data: [[1, 2]] } };
+    act(() => setActivityStreams(client, 'r1', full));
+    await act(async () => { await result.current.refreshStreams(); });
+    await waitFor(() => expect(result.current.streamsById.r1).toEqual(full));
+    expect(isPartialStreams(result.current.streamsById.r1)).toBe(false);
   });
 
   it('setActivityStreams fusiona por id', async () => {

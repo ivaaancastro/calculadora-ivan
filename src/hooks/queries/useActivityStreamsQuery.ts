@@ -8,7 +8,7 @@
  *  - `['activity-streams','historical']` anteriores al corte, bajo demanda (rangos amplios).
  *
  * Ambas son incrementales: primero piden solo los `id` que tienen streams (ligero) y descargan
- * `streams_data` únicamente de los que aún no están en caché. Así un refetch no repite los ~7 MB.
+ * las 4 claves ligeras (P4) únicamente de los que aún no están en caché. Así un refetch no repite los ~7 MB.
  *
  * El valor de cada consulta es un `Record<id, streams_data>`.
  */
@@ -17,6 +17,7 @@ import { useQuery, type QueryClient } from "@tanstack/react-query";
 import { supabase } from "../../supabase";
 import { todayKey } from "../../utils/dates";
 import { streamsWindowStart } from "../../utils/load";
+import { markPartialStreams } from "../../utils/partialStreams";
 import { requireUserId } from "./useActivitiesQuery";
 
 export type StreamsById = Record<string | number, any>;
@@ -26,6 +27,20 @@ export const RECENT_STREAMS_KEY = ['activity-streams', 'recent'] as const;
 export const HISTORICAL_STREAMS_KEY = ['activity-streams', 'historical'] as const;
 
 const EMPTY: StreamsById = {};
+
+/**
+ * B8a · P4. Al arrancar solo se piden las claves que usan las listas, el PMC, las curvas y el Perfil
+ * (por ruta JSON de PostgREST, sin migración). Altitud, latlng, cadencia, distancia y vueltas solo
+ * las lee el detalle, que descarga el stream completo bajo demanda (`fetchActivityStreams`).
+ */
+const LIGHT_KEYS = ['time', 'heartrate', 'watts', 'velocity_smooth'] as const;
+const LIGHT_SELECT = ['id', ...LIGHT_KEYS.map((k) => `${k}:streams_data->${k}`)].join(',');
+
+const toPartialStreams = (row: any) => {
+    const out: Record<string, any> = {};
+    for (const k of LIGHT_KEYS) if (row[k] != null) out[k] = row[k];
+    return markPartialStreams(out);
+};
 /** Tamaño de los lotes de `in(id, …)` al descargar streams (acota la URL y cada respuesta). */
 const BATCH = 40;
 
@@ -51,11 +66,12 @@ const fetchMissingStreams = async (
     for (let i = 0; i < missing.length; i += BATCH) {
         const { data, error: e } = await supabase
             .from('activities')
-            .select('id,streams_data')
+            .select(LIGHT_SELECT)
             .eq('user_id', userId)
             .in('id', missing.slice(i, i + BATCH));
         if (e) throw e;
-        for (const row of data || []) if (row.streams_data) next[row.id] = row.streams_data;
+        // Las filas son de actividades con `streams_data` (lo filtró la consulta de ids): `{}` parcial cuenta como cargada.
+        for (const row of data || []) next[row.id] = toPartialStreams(row);
     }
     return next;
 };

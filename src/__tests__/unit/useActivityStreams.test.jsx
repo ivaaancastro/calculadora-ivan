@@ -1,6 +1,7 @@
 /** @vitest-environment jsdom */
 import { describe, it, expect, vi } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
+import { markPartialStreams } from '../../utils/partialStreams';
 import { useActivityStreams } from '../../components/activity/detail/useActivityStreams';
 
 const STREAMS = { latlng: { data: [[40.4, -3.7], [40.41, -3.69]] }, time: { data: [0, 30] } };
@@ -41,5 +42,22 @@ describe('useActivityStreams', () => {
         expect(result.current.streams).toBe(STREAMS);
         expect(result.current.loadingStreams).toBe(false);
         expect(fetchStreams).not.toHaveBeenCalled();
+    });
+
+    // B8a · P4: el arranque solo trae 4 claves; el detalle debe pedir el completo.
+    it('un stream parcial cuenta como no cargado: pide el completo y lo usa al llegar', async () => {
+        const partial = markPartialStreams({ time: { data: [0, 30] } });
+        const fetchStreams = vi.fn().mockResolvedValue(STREAMS);
+        const { result } = renderHook(() => useActivityStreams({ ...base, streams_data: partial }, fetchStreams));
+        await waitFor(() => expect(result.current.streams).toBe(STREAMS));
+        expect(fetchStreams).toHaveBeenCalledTimes(1);
+    });
+
+    it('si falla la petición del completo, se muestra el parcial', async () => {
+        const partial = markPartialStreams({ time: { data: [0, 30] } });
+        const fetchStreams = vi.fn().mockResolvedValue(null);
+        const { result } = renderHook(() => useActivityStreams({ ...base, streams_data: partial }, fetchStreams));
+        await waitFor(() => expect(result.current.loadingStreams).toBe(false));
+        expect(result.current.streams).toBe(partial);
     });
 });

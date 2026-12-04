@@ -367,11 +367,14 @@ export async function mockNetwork(page, state = {}) {
         .map((id) => ({ id }));
       return json(route, rows);
     }
-    if (select === 'id,streams_data') {
-      // Paso 2: los streams de los `id` que faltan (`id=in.(…)`). Aquí viajan los megas.
+    if (select.startsWith('id,time:streams_data->time')) {
+      // Paso 2 (B8a · P4): solo time/heartrate/watts/velocity_smooth, por ruta JSON, de los `id` que faltan (`id=in.(…)`).
       state.streamsDataRequests?.push(req.url());
       const ids = (url.searchParams.get('id') || '').replace(/^in\.\(|\)$/g, '').replace(/"/g, '').split(',');
-      return json(route, ids.filter((id) => STREAMS_BY_ID[id]).map((id) => ({ id, streams_data: streamsOf(id) })));
+      return json(route, ids.filter((id) => STREAMS_BY_ID[id]).map((id) => {
+        const s = streamsOf(id);
+        return { id, time: s.time ?? null, heartrate: s.heartrate ?? null, watts: s.watts ?? null, velocity_smooth: s.velocity_smooth ?? null };
+      }));
     }
     if (select === 'map_polyline') {
       // Polilínea de una sola actividad (el detalle la pide; la consulta ligera ya no la trae).
