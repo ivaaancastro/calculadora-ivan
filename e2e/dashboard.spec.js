@@ -103,7 +103,7 @@ test.describe('Cabecera: CTA de Strava (RF-D8)', () => {
   test('con Strava conectado, la cabecera no muestra el CTA', async ({ page }) => {
     await setupApp(page, {
       authenticated: true,
-      state: { profile: { strava_access_token: 'e2e-strava-access', strava_refresh_token: 'e2e-strava-refresh', strava_expires_at: 4102444800 } },
+      state: { stravaConnected: true },
     });
     await gotoReady(page, '/');
     const nav = page.locator('nav.glass-nav');

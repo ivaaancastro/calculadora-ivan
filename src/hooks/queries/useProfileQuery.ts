@@ -16,6 +16,7 @@ import { supabase } from "../../supabase";
 import { useAppStore } from "../../store/useAppStore";
 import { calcZonesFromLTHR } from "../../utils/zones";
 import toast from "react-hot-toast";
+import { fetchStravaStatus } from "../../services/stravaProxy";
 
 /** Obtiene el user de la sesión activa, o null si no hay sesión. */
 const getCurrentUser = async () => {
@@ -156,7 +157,8 @@ export const useProfileQuery = () => {
 
             if (data) {
                 // Marcar si Strava está conectado
-                if (data.strava_access_token) setStravaConnected(true);
+                const stravaStatus = await fetchStravaStatus(); // sin tokens: solo el estado
+                if (stravaStatus.connected) setStravaConnected(true);
 
                 // Sincronizar el store con los datos del perfil
                 updateSettings(mapDbToSettings(data, userEmail));

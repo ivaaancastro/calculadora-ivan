@@ -33,31 +33,15 @@ const StravaCallback = () => {
       }
 
       try {
-        setMessage('Intercambiando credenciales con Strava...');
+        setMessage('Conectando con Strava...');
 
-        // El canje lo hace la Edge Function `strava-token`: el secreto no sale del servidor.
-        const data = await exchangeStravaCode(code);
-
-        setMessage('Guardando acceso seguro...');
-        
-        // 1. OBTENEMOS LA SESIÓN DEL USUARIO ACTUAL DE SUPABASE
+        // El canje y el guardado de los tokens los hace la Edge Function `strava-token`: ni el secreto
+        // ni los tokens pasan por el navegador. Antes comprobamos que hay sesión de Forma.
         const { data: { session } } = await supabase.auth.getSession();
-
         if (!session?.user?.id) {
           throw new Error('No hay sesión activa. Inicia sesión en la app primero.');
         }
-
-        // 2. GUARDAMOS EL TOKEN ASOCIADO ESTRICTAMENTE A ESTE USUARIO (UPSERT)
-        const { error: dbError } = await supabase
-          .from('profiles')
-          .upsert({
-            user_id: session.user.id,
-            strava_access_token: data.access_token,
-            strava_refresh_token: data.refresh_token,
-            strava_expires_at: data.expires_at,
-          }, { onConflict: 'user_id' }); // IMPORTANTE: Si ya existe el user_id, lo actualiza
-
-        if (dbError) throw dbError;
+        await exchangeStravaCode(code);
 
         setStatus('success');
         setMessage('¡Conectado! Redirigiendo al Laboratorio...');

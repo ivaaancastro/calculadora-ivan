@@ -11,6 +11,7 @@ import { ZonesSection } from './profile/ZonesSection';
 import { IntegrationsSection } from './profile/IntegrationsSection';
 import { SecuritySection } from './profile/SecuritySection';
 import { sportOf } from '../../utils/sport';
+import { disconnectStravaServer } from '../../services/stravaProxy';
 
 const SECTION_TABS = [
     { value: 'general', label: 'General' },
@@ -172,19 +173,11 @@ export const ProfilePage = ({
         
         setIsDeletingAccount(true);
         try {
-            // 1. Deauthorize Strava
-            const { data: profile } = await supabase.from('profiles').select('strava_access_token').single();
-            if (profile && profile.strava_access_token) {
-                try {
-                    await fetch('https://www.strava.com/oauth/deauthorize', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ access_token: profile.strava_access_token })
-                    });
-                    console.log("Strava deauthorized successfully");
-                } catch (e) {
-                    console.error("Failed to deauthorize Strava", e);
-                }
+            // 1. Revocar Strava y borrar la conexión (servidor; mejor esfuerzo)
+            try {
+                await disconnectStravaServer();
+            } catch (e) {
+                console.error("Failed to disconnect Strava", e);
             }
 
             // 2. Attempt to call a custom RPC to delete the user
