@@ -1,9 +1,12 @@
 import { useEffect, useState, useRef } from 'react';
+import { isPartialStreams } from '../../../utils/partialStreams';
 
 /**
  * Carga los streams de la actividad (BUG-13).
  *
- * - Si la actividad ya trae `streams_data`, se usan tal cual.
+ * - Si la actividad ya trae `streams_data` completo, se usa tal cual. Los parciales del arranque
+ *   (B8a · P4: solo time/heartrate/watts/velocity_smooth) cuentan como no cargados: se pide el completo.
+ *   Si esa petición falla, se muestra el parcial.
  * - Si no, se piden solo los de esa actividad con `fetchStreams(id, stravaId)`, que mira primero
  *   Supabase (`select streams_data where id = X`) y, si no hay, Strava (cuando hay `strava_id`).
  * - Se reevalúa cuando llegan los `streams_data` más tarde (carga en segundo plano o la propia
@@ -16,7 +19,9 @@ export const useActivityStreams = (activity, fetchStreams) => {
     const keyRef = useRef(null);
 
     const id = activity?.id;
-    const streamsData = activity?.streams_data || null;
+    const rawStreams = activity?.streams_data || null;
+    const partial = isPartialStreams(rawStreams);
+    const streamsData = partial ? null : rawStreams;
     const stravaId = activity?.strava_id || null;
 
     useEffect(() => {
@@ -44,7 +49,7 @@ export const useActivityStreams = (activity, fetchStreams) => {
             .catch(() => null)
             .then((data) => {
                 if (cancelled) return;
-                setStreams(data || null);
+                setStreams(data || (partial ? rawStreams : null));
                 setLoadingStreams(false);
             });
         return () => {
@@ -52,7 +57,7 @@ export const useActivityStreams = (activity, fetchStreams) => {
             // Si el efecto se desmonta o cambia la clave antes de responder, se permite reintentar.
             if (keyRef.current === key) keyRef.current = null;
         };
-    }, [id, streamsData, stravaId, fetchStreams]);
+    }, [id, streamsData, stravaId, fetchStreams, partial, rawStreams]);
 
     return { streams, loadingStreams };
 };

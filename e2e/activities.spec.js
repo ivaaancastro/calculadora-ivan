@@ -41,6 +41,11 @@ test.describe('Actividades: añadir → listar → detalle', () => {
     await setupApp(page, { authenticated: true, state: { streamsDataRequests } });
     await gotoReady(page, '/history');
     expect(streamsDataRequests.length).toBeGreaterThan(0);
+    // B8a · P4: al arrancar solo se pide un subconjunto de claves, nunca el `streams_data` entero.
+    for (const u of streamsDataRequests) {
+      expect(decodeURIComponent(u)).toContain('watts:streams_data->watts');
+      expect(decodeURIComponent(u)).not.toMatch(/select=id,streams_data(&|$)/);
+    }
     const before = streamsDataRequests.length;
 
     const refetched = page.waitForResponse(
