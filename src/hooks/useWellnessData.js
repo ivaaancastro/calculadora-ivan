@@ -1,40 +1,7 @@
-import { useState, useEffect, useMemo } from 'react';
-import { supabase } from '../supabase';
+import { useMemo } from 'react';
+import { useWellnessQuery } from './queries/useWellnessQuery';
 import { toDateKey } from '../utils/dates';
 import { loadByDay } from '../utils/load';
-
-// ── Lectura directa de Supabase (sin importar hooks para evitar deps cíclicas) ──
-async function fetchWellnessDB(days = 180) {
-  try {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) return [];
-
-    const since = new Date();
-    since.setDate(since.getDate() - days);
-    const sinceStr = since.toISOString().split('T')[0];
-
-    const { data, error } = await supabase
-      .from('wellness_data')
-      .select('*')
-      .eq('user_id', session.user.id)
-      .gte('date', sinceStr)
-      .order('date', { ascending: true });
-
-    if (error) {
-      // 42P01 = tabla no creada aún (migración pendiente) — fallback silencioso
-      if (error.code === '42P01' || error.message?.includes('does not exist')) {
-        console.info('[wellness] wellness_data no existe aún — usando simulador');
-        return [];
-      }
-      console.error('[wellness] fetchWellnessDB:', error);
-      return [];
-    }
-    return data || [];
-  } catch (e) {
-    console.error('[wellness] fetchWellnessDB exception:', e);
-    return [];
-  }
-}
 
 // ── Simulador de bienestar ────────────────────────────────────────────────────
 /**
@@ -105,155 +72,55 @@ function buildSimulatedWellness(settings, dailyTSS) {
   return simData;
 }
 
+/** Fila de BD → modelo de bienestar. Las columnas sin lector salen `null`. */
+function mapRow(d) {
+  const dateObj = new Date(d.date + 'T00:00:00');
+  return {
+    date:        d.date,
+    dateLabel:   !isNaN(dateObj)
+      ? dateObj.toLocaleDateString('es-ES', { day: '2-digit', month: 'short' })
+      : d.date,
+    hrv:         d.hrv         ?? null,
+    hrvSdnn:     null,
+    sleep:       d.sleep_secs ? Number((d.sleep_secs / 3600).toFixed(1)) : null,
+    sleepScore:  d.sleep_score ?? null,
+    rhr:         d.resting_hr  ?? null,
+    weight:      d.weight      ?? null,
+    bodyFat:     null,
+    vo2max:      d.vo2max      ?? null,
+    readiness:   d.readiness   ?? null,  // Readiness nativo de Intervals.icu
+    ctl:         d.ctl         ?? null,
+    atl:         d.atl         ?? null,
+    steps:       d.steps       ?? null,
+    spo2:        d.spo2        ?? null,
+    respiration: null,
+    stress:      null,
+    soreness:    null,
+    isSimulated: false,
+    source:      'intervals',
+  };
+}
+
 /**
- * useWellnessData — Carga de datos de bienestar.
+ * useWellnessData — Datos de bienestar.
  *
- * Responsabilidad única: cargar datos de wellness en orden de prioridad:
- *  1. Supabase (wellness_data, sincronizado desde Intervals.icu)
- *  2. API directa de Intervals.icu (si CORS lo permite en desarrollo)
- *  3. Simulador (generado una única vez, basado en el historial de TSS)
+ *  1. Supabase (`wellness_data`, sincronizado desde Intervals.icu) vía la consulta
+ *     compartida `useWellnessQuery` (una sola petición para toda la app).
+ *  2. Simulador, si no hay filas (se recalcula con el historial de TSS).
  *
- * Recibe `activities` y `settings` como parámetros.
  * Devuelve wellnessData, loading, error y dailyTSS.
  */
 export function useWellnessData({ activities, settings }) {
-  const [wellnessData, setWellnessData] = useState([]);
-  const [loading, setLoading]           = useState(true);
-  const [error, setError]               = useState(null);
+  const { data: rows, isPending, error } = useWellnessQuery();
 
   // TSS diario acumulado — se usa tanto en el simulador como en el cómputo de esfuerzo
-  const dailyTSS = useMemo(() => {
-    return loadByDay(activities);
-  }, [activities]);
+  const dailyTSS = useMemo(() => loadByDay(activities), [activities]);
 
-  // ── Carga de datos ────────────────────────────────────────────────────────
-  useEffect(() => {
-    let cancelled = false;
+  const wellnessData = useMemo(() => {
+    if (isPending) return [];
+    if (rows && rows.length > 0) return rows.map(mapRow);
+    return buildSimulatedWellness(settings, dailyTSS);
+  }, [rows, isPending, settings, dailyTSS]);
 
-    const fetchWellness = async () => {
-      setLoading(true);
-      setError(null);
-
-      try {
-        // Prioridad 1: Supabase (sincronizado desde Intervals.icu)
-        const dbRows = await fetchWellnessDB(180);
-
-        if (dbRows && dbRows.length > 0) {
-          if (cancelled) return;
-
-          const realData = dbRows.map(d => {
-            const dateObj   = new Date(d.date + 'T00:00:00');
-            const sleepHours = d.sleep_secs
-              ? Number((d.sleep_secs / 3600).toFixed(1))
-              : null;
-
-            return {
-              date:        d.date,
-              dateLabel:   !isNaN(dateObj)
-                ? dateObj.toLocaleDateString('es-ES', { day: '2-digit', month: 'short' })
-                : d.date,
-              hrv:         d.hrv         ?? null,
-              hrvSdnn:     d.hrv_sdnn    ?? null,
-              sleep:       sleepHours,
-              sleepScore:  d.sleep_score ?? null,
-              rhr:         d.resting_hr  ?? null,
-              weight:      d.weight       ?? null,
-              bodyFat:     d.body_fat     ?? null,
-              vo2max:      d.vo2max       ?? null,
-              readiness:   d.readiness    ?? null,  // Readiness nativo de Intervals.icu
-              ctl:         d.ctl          ?? null,  // CTL nativo de Intervals.icu
-              atl:         d.atl          ?? null,  // ATL nativo de Intervals.icu
-              steps:       d.steps        ?? null,
-              spo2:        d.spo2         ?? null,
-              respiration: d.respiration  ?? null,
-              stress:      d.stress       ?? null,
-              soreness:    d.soreness     ?? null,
-              isSimulated: false,
-              source:      'intervals',
-            };
-          });
-
-          setWellnessData(realData);
-          setLoading(false);
-          return;
-        }
-
-        // Prioridad 2: API directa de Intervals.icu (sólo en dev, suele fallar CORS en prod)
-        if (settings?.intervalsId && settings?.intervalsKey) {
-          const end       = new Date().toISOString().split('T')[0];
-          const startIcu  = new Date(Date.now() - 180 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
-          const authHeader = 'Basic ' + btoa(`API_KEY:${settings.intervalsKey}`);
-
-          try {
-            const res = await fetch(
-              `https://intervals.icu/api/v1/athlete/${settings.intervalsId}/wellness?oldest=${startIcu}&newest=${end}`,
-              { headers: { Authorization: authHeader, Accept: 'application/json' } }
-            );
-
-            if (res.ok) {
-              const data = await res.json();
-              if (cancelled) return;
-
-              if (Array.isArray(data) && data.length > 0) {
-                const realData = data.map(d => {
-                  const dateStr   = d.id || d.date;
-                  const dateObj   = new Date(dateStr + 'T00:00:00');
-                  const sleepHours = d.sleepSecs
-                    ? Number((d.sleepSecs / 3600).toFixed(1))
-                    : (d.sleep ?? null);
-
-                  return {
-                    date:        dateStr,
-                    dateLabel:   !isNaN(dateObj)
-                      ? dateObj.toLocaleDateString('es-ES', { day: '2-digit', month: 'short' })
-                      : dateStr,
-                    hrv:         d.hrv         ?? null,
-                    hrvSdnn:     d.hrvSDNN     ?? null,
-                    sleep:       sleepHours,
-                    sleepScore:  d.sleepScore  ?? null,
-                    rhr:         d.restingHR   ?? null,
-                    weight:      d.weight       ?? null,
-                    bodyFat:     d.bodyFat      ?? null,
-                    vo2max:      d.vo2max       ?? null,
-                    readiness:   d.readiness    ?? null,
-                    ctl:         d.ctl          ?? null,
-                    atl:         d.atl          ?? null,
-                    steps:       d.steps        ?? null,
-                    spo2:        d.spO2         ?? null,
-                    respiration: d.respiration  ?? null,
-                    stress:      null,
-                    soreness:    d.soreness     ?? null,
-                    isSimulated: false,
-                    source:      'intervals_direct',
-                  };
-                }).sort((a, b) => new Date(a.date + 'T00:00:00') - new Date(b.date + 'T00:00:00'));
-
-                setWellnessData(realData);
-                setLoading(false);
-                return;
-              }
-            }
-          } catch {
-            // CORS bloqueado en producción — cae al simulador
-            console.warn('[wellness] CORS bloqueó la petición a Intervals.icu. Usa el botón "Sync Intervals" para cargar datos reales.');
-          }
-        }
-
-        // Prioridad 3: Simulador (fallback cuando no hay datos reales)
-        if (cancelled) return;
-        setWellnessData(buildSimulatedWellness(settings, dailyTSS));
-
-      } catch (err) {
-        console.error('[wellness] fetchWellness error:', err);
-        if (!cancelled) setError(err.message);
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    };
-
-    fetchWellness();
-    return () => { cancelled = true; };
-  }, [settings, dailyTSS]);
-
-  return { wellnessData, loading, error, dailyTSS };
+  return { wellnessData, loading: isPending, error: error?.message ?? null, dailyTSS };
 }

@@ -264,7 +264,8 @@ function respondRows(route, rows) {
  * y con `state.failDelete = true` responden 500. `state.profile` sobrescribe campos del perfil
  * (p. ej. un token de Strava para simular una cuenta conectada). Con `state.noPowerMeter` ninguna
  * telemetría trae la serie `watts` (salidas con vatios estimados). Las consultas de detección de
- * potenciómetro se anotan en `state.powerMeterRequests` si existe.
+ * potenciómetro se anotan en `state.powerMeterRequests` si existe. Los streams (B8a · P3) se piden en dos
+ * pasos: los `id` con streams (`state.streamsIdRequests`) y su contenido (`state.streamsDataRequests`).
  */
 export async function mockNetwork(page, state = {}) {
   const activities = state.activities || [...MOCK_ACTIVITIES];
@@ -353,14 +354,33 @@ export async function mockNetwork(page, state = {}) {
     if (req.method() !== 'GET') return json(route, []);
 
     const select = url.searchParams.get('select') || '';
-    if (select.startsWith('id,streams_data')) {
-      // Solo la fase de segundo plano (`date=gte.<corte>`); la histórica queda vacía.
-      const since = (url.searchParams.get('date') || '').replace(/^gte\./, '');
-      if (!since || since.startsWith('lt.')) return json(route, []);
+    if (select === 'id' && url.searchParams.get('streams_data') === 'not.is.null') {
+      // Streams (B8a · P3), paso 1: qué actividades de la ventana (`gte`) o anteriores (`lt`) tienen streams.
+      state.streamsIdRequests?.push(req.url());
+      const dateFilter = url.searchParams.get('date') || '';
+      const [op, cutoff] = [dateFilter.slice(0, dateFilter.indexOf('.')), dateFilter.slice(dateFilter.indexOf('.') + 1)];
       const rows = Object.keys(STREAMS_BY_ID)
-        .filter((id) => activities.find((a) => a.id === id)?.date >= since)
-        .map((id) => ({ id, streams_data: streamsOf(id) }));
+        .filter((id) => {
+          const date = activities.find((a) => a.id === id)?.date;
+          return date && (op === 'gte' ? date >= cutoff : date < cutoff);
+        })
+        .map((id) => ({ id }));
       return json(route, rows);
+    }
+    if (select.startsWith('id,time:streams_data->time')) {
+      // Paso 2 (B8a · P4): solo time/heartrate/watts/velocity_smooth, por ruta JSON, de los `id` que faltan (`id=in.(…)`).
+      state.streamsDataRequests?.push(req.url());
+      const ids = (url.searchParams.get('id') || '').replace(/^in\.\(|\)$/g, '').replace(/"/g, '').split(',');
+      return json(route, ids.filter((id) => STREAMS_BY_ID[id]).map((id) => {
+        const s = streamsOf(id);
+        return { id, time: s.time ?? null, heartrate: s.heartrate ?? null, watts: s.watts ?? null, velocity_smooth: s.velocity_smooth ?? null };
+      }));
+    }
+    if (select === 'map_polyline') {
+      // Polilínea de una sola actividad (el detalle la pide; la consulta ligera ya no la trae).
+      const id = (url.searchParams.get('id') || '').replace(/^eq\./, '');
+      state.polylineRequests?.push(req.url());
+      return respondRows(route, [{ map_polyline: activities.find((r) => String(r.id) === id)?.map_polyline ?? '' }]);
     }
     if (select === 'streams_data') {
       // Streams de una sola actividad (`fetchActivityStreams`, detalle por URL directa).
@@ -376,7 +396,10 @@ export async function mockNetwork(page, state = {}) {
         : ids.find((id) => !streamsOf(id) || streamsOf(id).watts);
       return json(route, found ? [{ id: found }] : []);
     }
-    return respondRows(route, activities);
+    // Consulta ligera de la app (P5 de B8a): sin la polilínea ni las columnas sin uso.
+    const LIGHT_OUT = ['map_polyline', 'description', 'notes', 'effort_perceived', 'created_at'];
+    const light = activities.map((r) => Object.fromEntries(Object.entries(r).filter(([k]) => !LIGHT_OUT.includes(k))));
+    return respondRows(route, light);
   });
 }
 

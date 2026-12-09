@@ -25,7 +25,7 @@ export const SCREENS = [
 /** Navega a `path` y espera a que la pantalla esté estable (sin cargas ni esqueletos). */
 export async function gotoReady(page, path, via) {
   if (via) {
-    const streams = page.waitForResponse((r) => r.url().includes('streams_data'));
+    const streams = page.waitForResponse((r) => decodeURIComponent(r.url()).includes('select=id,time:streams_data->time'));
     await page.goto(via);
     await streams;
     await page.evaluate((to) => {

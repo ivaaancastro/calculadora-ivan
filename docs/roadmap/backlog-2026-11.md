@@ -1,6 +1,6 @@
 # Backlog 2026-11 — Tablero de seguimiento
 
-Lo mantiene la sesión PM. Última actualización: 2026-12-01.
+Lo mantiene la sesión PM. Última actualización: 2026-12-02.
 **Producción:** las oleadas 1–3 (PR #166–#216) están en `main` desde el 2026-12-01 (release #213, `40a6171`). Los estados «En producción» tienen pendiente la prueba en iPhone real.
 
 Base auditada: `develop` @ `cb595b8` (igual que `main` salvo el merge de la release #165). Auditoría por lectura de código, sin ejecutar la app.
@@ -26,6 +26,7 @@ Base auditada: `develop` @ `cb595b8` (igual que `main` salvo el merge de la rele
 | Fix zona segura de la portada (iPhone) | — | — | En producción | — | #214 | — |
 | Fix barra de estado (iPhone) | — | #214 | En producción; probado en Simulador | `fix/barra-estado-ios` | #215 | — |
 | Fix cifras del detalle | — | B5 | En producción | `fix/cifras-detalle` | #216 | — |
+| Fix gráficas táctiles | — | B2 | En `develop`; falta probar en iPhone | `fix/graficas-tactiles` | #218 | — |
 | B8b Sincronización Strava | 4 | B8a | Pendiente | — | — | — |
 | B9 Integraciones de salud (investigación) | 4 | — | Pendiente | — | — | — |
 | B10 Marca, iOS y marketing | 5 | B9 (iOS) | Bloqueado | — | — | — |
@@ -136,6 +137,7 @@ El 2026-11-28 se aprobaron las tres specs con las opciones recomendadas:
 - #213 mergeada en `main` con autorización explícita; Vercel desplegó y producción sirve el build nuevo (barra de estado `default`).
 - Antes de publicar: app instalada probada en el Simulador de iOS (iOS 27, datos simulados): Inicio, Rendimiento, Calendario, Salud, actividades y detalle. #216 se verificó después en navegador de escritorio, no en el Simulador.
 - **Pendiente:** prueba en iPhone real (borrar el icono y volver a añadirlo) y comprobación con la cuenta propia y datos reales.
+- **Prueba en iPhone (2026-12-02):** gráficas poco amigables (Inicio no se recorre con el dedo; líneas pegadas arriba) → #218. La barra superior solo falla la primera vez tras añadir el icono; no reproducible en el Simulador.
 - Sin probar en iOS: login, modales, pestañas Mapa e Intervalos y teclado.
 
 ## Decisiones

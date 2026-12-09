@@ -7,6 +7,24 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Security — Cierre de las políticas RLS públicas (`fix/rls-publico`)
+- `fix(seguridad):` migración `009_drop_public_rls.sql`. Elimina las políticas `"Public Access"` (`activities`) y `"Public Access Profiles"` (`profiles`), `USING (true)` para `public`, que con la clave anónima permitían leer, editar y borrar datos de todos los usuarios, incluidos los tokens de integraciones de `profiles`. Revoca los privilegios de `anon` sobre las tablas y `TRUNCATE/TRIGGER/REFERENCES` de `authenticated`, restringe `delete_user()` a usuarios con sesión y limita la subida de avatares a usuarios con sesión, a su carpeta `<uid>/` y a 2 MB de imagen. Test `rlsPolicies.test.js` (falla si una migración deja una política abierta) y `scripts/check-rls.mjs` (comprobación manual con la clave anónima). Migraciones 009 y 010 (`schema_migrations` cerrada) ya aplicadas en producción el 2026-12-04.
+
+### Changed — Streams parciales al arrancar (`fix/streams-columnas`, P4 de B8a)
+- `perf(actividades):` al arrancar solo se piden `time`, `heartrate`, `watts` y `velocity_smooth` de cada actividad (rutas JSON de PostgREST, sin migración), no todo `streams_data`. En FORMA, 95 días / 68 actividades: 7,60 MB → 2,72 MB de JSON (−64 %). Esos streams quedan marcados como parciales (`utils/partialStreams.ts`); el detalle los trata como no cargados y pide el completo (`fetchActivityStreams`), y si falla muestra el parcial. Un refetch no degrada un stream completo ya cacheado.
+
+### Fixed — Streams en su propia consulta (`fix/streams-consulta`, P3 de B8a)
+- `fix(actividades):` los `streams_data` salen de `['activities']` y viven en `['activity-streams','recent'|'historical']` (`useActivityStreamsQuery`), fuera del prefijo que invalidan las altas y los sync. Un refetch de la lista ya no descarta los streams cargados (S2: 533/533 → 68/534 tras un alta). Las consultas son incrementales: piden primero los `id` con streams (ligero) y descargan solo los que faltan, así que una alta manual deja de repetir los ≈ 7,7 MB. La histórica se carga bajo demanda y una vez. Las pantallas siguen leyendo `activity.streams_data`.
+
+### Changed — Árbol de UI visible (`fix/arbol-visible`, P2 de B8a)
+- `perf(dashboard):` `MainTabsView` monta solo la variante del viewport (móvil < 768 px o escritorio) en vez de las dos ocultas con CSS. En móvil cada pestaña se monta en su primera visita y se mantiene; la vecina se precalienta en reposo para que el swipe no entre en blanco. Nodos DOM al arrancar (datos simulados): Inicio 5610 → 837 en escritorio y 2559 → 940 en móvil.
+
+### Changed — Consulta ligera de actividades (`fix/actividades-ligeras`, P5 de B8a)
+- `perf(actividades):` la consulta de arranque ya no trae `map_polyline`, `description`, `notes`, `effort_perceived` ni `created_at` (≈ −0,33 MB medidos con datos reales: 538 filas, 295 KB de polilíneas). El detalle pide la polilínea de su actividad (`useActivityPolyline`); el mapa no cambia.
+
+### Fixed — Una sola consulta de bienestar (`fix/bienestar-una-consulta`, B8a P1/P10)
+- `fix(bienestar):` `wellness_data` se pide una vez por carga con react-query (`useWellnessQuery`, `['wellness', 180]`), con 12 columnas explícitas en lugar de `*`; Salud y Rendimiento comparten la consulta y el VO₂máx de Garmin sale de ella. Ya no depende de las actividades ni de los ajustes, y se invalida al sincronizar Intervals. Se quita la llamada directa a Intervals.icu desde el cliente. Ahorro: −5 peticiones y ≈ −0,3 MB por arranque.
+
 ### Fixed — Gráficas táctiles (`fix/graficas-tactiles`)
 - `fix(graficas):` la gráfica de evolución de Inicio se recorre deslizando en horizontal (`touch-pan-y`) y las gráficas dejan aire sobre el máximo (pistas del detalle, evolución y tendencia de Salud).
 

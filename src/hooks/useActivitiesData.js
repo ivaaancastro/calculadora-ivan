@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useAppStore } from "../store/useAppStore";
 import { useProfileQuery } from "./queries/useProfileQuery";
 import { useActivitiesQuery } from "./queries/useActivitiesQuery";
+import { useActivityStreamsQuery } from "./queries/useActivityStreamsQuery";
 import { usePlannedWorkoutsQuery } from "./queries/usePlannedWorkoutsQuery";
 import toast from "react-hot-toast";
 
@@ -29,19 +30,27 @@ export function useActivitiesData() {
     query: activitiesQuery,
     deleteActivityMutation,
     clearDbMutation,
+  } = useActivitiesQuery();
+  // Streams en su propia caché (B8a · P3): un refetch de actividades no los descarta.
+  const {
+    streamsById,
+    refreshStreams,
     loadHistoricalStreams,
     isLoadingHistoricalStreams,
-    hasLoadedHistoricalStreams
-  } = useActivitiesQuery();
+    hasLoadedHistoricalStreams,
+  } = useActivityStreamsQuery({ enabled: activitiesQuery.isSuccess });
   const { query: workoutsQuery, addWorkoutMutation, updateWorkoutMutation, deleteWorkoutMutation } = usePlannedWorkoutsQuery();
 
-  const activities      = useMemo(() => activitiesQuery.data || [], [activitiesQuery.data]);
+  const activities      = useMemo(() => {
+    const base = activitiesQuery.data || [];
+    return base.map((a) => (streamsById[a.id] ? { ...a, streams_data: streamsById[a.id] } : a));
+  }, [activitiesQuery.data, streamsById]);
   const plannedWorkouts = useMemo(() => workoutsQuery.data   || [], [workoutsQuery.data]);
   const loading         = profileQuery.isLoading || activitiesQuery.isLoading || workoutsQuery.isLoading;
 
   // ── API pública: acciones de perfil y actividades ──────────────────────
   const updateProfile       = (newSettings) => updateProfileMutation.mutateAsync(newSettings);
-  const fetchActivities     = ()            => activitiesQuery.refetch();
+  const fetchActivities     = async ()      => { await activitiesQuery.refetch(); refreshStreams(); };
   const addPlannedWorkout   = (data)        => addWorkoutMutation.mutateAsync(data);
   const deletePlannedWorkout = (id)         => deleteWorkoutMutation.mutateAsync(id);
   const updatePlannedWorkout = (id, updates) => updateWorkoutMutation.mutateAsync({ id, updates });

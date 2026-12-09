@@ -6,6 +6,7 @@ import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ProfilePage } from '../../../src/components/pages/ProfilePage';
 import { MemoryRouter } from 'react-router-dom';
 import { supabase } from '../../../src/supabase';
@@ -79,9 +80,9 @@ describe('ProfilePage - Integración', () => {
     it('debería revocar el acceso a Strava y llamar a delete_user al eliminar cuenta', async () => {
         const user = userEvent.setup();
         const { container } = render(
-            <MemoryRouter>
+            <QueryClientProvider client={new QueryClient()}><MemoryRouter>
                 <ProfilePage currentSettings={{ fcReposo: 50, ftp: 200, lthr: 170, max: 190 }} activities={[]} />
-            </MemoryRouter>
+            </MemoryRouter></QueryClientProvider>
         );
         console.log("RENDERED HTML:", container.innerHTML);
 
