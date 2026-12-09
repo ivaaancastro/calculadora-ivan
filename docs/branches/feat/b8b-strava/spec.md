@@ -5,7 +5,7 @@
 - **Título:** Sincronización con Strava robusta (webhooks, servidor, límites)
 - **Autor:** agente (sesión B8b, solo fase de especificación)
 - **Fecha:** 2026-12-09
-- **Estado:** pendiente de aprobación. **Bloqueada por la decisión D0 (§9): ver si seguir con Strava.**
+- **Estado:** pendiente de aprobación de la versión ajustada. **D0 resuelta (2026-12-09): ruta A, reducir.** Alcance vigente: RF-S1–S3 y RF-U1–U5 (versión «lite»). RF-W/L/C quedan fuera de alcance (§4.6).
 
 ## 2. Objetivo
 Que la sincronización con Strava no dependa de que el navegador esté abierto, no rompa los límites de la API y no deje tokens al alcance del cliente; y, antes de eso, decidir si los términos vigentes de Strava (acuerdo del 2026-06-01) permiten un uso como el de Forma.
@@ -48,21 +48,21 @@ Forma **guarda el historial completo y calcula carga, forma, potencia, etc.** so
 
 Los datos que el usuario sube por sí mismo (archivos FIT/GPX) o trae de otra fuente (Intervals.icu, Garmin) no están bajo estas cláusulas de Strava.
 
-## 4. Requisitos funcionales (condicionados a D0 = «seguir con Strava», en versión reducida)
-Si D0 = abandonar o pivotar, solo se ejecuta RF-S1 (§ 4.1) y el resto de la spec queda archivado.
+## 4. Requisitos funcionales
+**Ruta A (vigente):** se implementan §4.1 (RF-S1–S3) y §4.5 (RF-U1–U5, adaptados: ver nota en §4.5). Las secciones §4.2, §4.3 y §4.4 están **fuera de alcance** (§4.6) y se conservan solo como referencia.
 
 ### 4.1 Mínimo independiente de la decisión (seguridad)
 - [ ] **RF-S1.** Tokens de Strava fuera del cliente: tabla nueva `strava_connections` (clave `user_id`, `access_token`, `refresh_token`, `expires_at`, `athlete_id`, `scope`, `connected_at`, `last_sync_at`, `last_sync_status`, `rate_limited_until`), con RLS activa y **sin ninguna política ni privilegio para `anon`/`authenticated`** (solo `service_role`). El cliente nunca lee tokens: pregunta el estado a una vista/RPC `strava_status()` (`connected`, `last_sync_at`, `rate_limited_until`, `pending`) con `security definer` y `auth.uid()`.
 - [ ] **RF-S2.** Canje del código OAuth en servidor: la función guarda los tokens directamente (el cliente deja de recibirlos y de hacer `upsert` en `profiles`). Migración de datos: copiar los tokens existentes de `profiles` a `strava_connections` y borrar las columnas `strava_access_token`, `strava_refresh_token`, `strava_expires_at` de `profiles` **en una migración posterior** (expand/contract).
 - [ ] **RF-S3.** Desconexión en servidor: revoca en Strava (`POST /oauth/deauthorize`), borra la fila y los datos derivados según RF-C3.
 
-### 4.2 Sincronización en servidor (si D0 lo permite)
+### 4.2 Sincronización en servidor — FUERA DE ALCANCE (D0 = A)
 - [ ] **RF-W1.** Edge Function `strava-webhook` (sin JWT: `verify_jwt = false`, porque Strava no lo envía): `GET` valida `hub.verify_token` contra `STRAVA_WEBHOOK_VERIFY_TOKEN` y responde `{"hub.challenge"}` en < 2 s; `POST` comprueba `subscription_id` contra `STRAVA_SUBSCRIPTION_ID`, comprueba que `owner_id` existe en `strava_connections`, **encola** el evento y responde 200 sin hacer nada más (< 2 s). No se confía en el cuerpo: es un aviso.
 - [ ] **RF-W2.** Cola `strava_sync_jobs` (`id`, `user_id`, `strava_activity_id`, `kind` = `activity|streams|backfill`, `status`, `attempts`, `run_after`, `last_error`; única por `(user_id, strava_activity_id, kind)`), también con RLS y solo `service_role`. Un procesador (`strava-worker`, invocado por `pg_cron`/`pg_net` cada 5 min y tras cada evento) toma trabajos, respeta `rate_limited_until` y descarga actividad, streams y laps en servidor, guardando en `activities` con `upsert` por `(user_id, strava_id)`.
 - [ ] **RF-W3.** Eventos: `create` → encolar; `update` → actualizar título/tipo; `delete` → borrar la actividad; `athlete` con `authorized:"false"` → borrar conexión y datos (RF-C3).
 - [ ] **RF-W4.** Una sola suscripción por app: se crea, consulta y borra con un script de un solo uso (`scripts/strava-subscription.mjs`) que ejecuta el usuario (necesita el secreto).
 
-### 4.3 Límites y robustez
+### 4.3 Límites y robustez — FUERA DE ALCANCE (D0 = A; solo se aplica lo mínimo de RF-S1/proxy)
 - [ ] **RF-L1.** El servidor lee `X-RateLimit-Usage` en cada respuesta y se detiene si el uso de 15 min ≥ 80 % del límite (o ante el primer 429): `rate_limited_until` = siguiente minuto 0/15/30/45 (o medianoche UTC si es el diario). Los trabajos pendientes quedan en cola y se reintentan después. Nunca se sigue tras un 429.
 - [ ] **RF-L2.** Presupuesto: reservar al menos el 50 % de cada ventana para eventos nuevos; el backfill usa el resto.
 - [ ] **RF-L3.** Backfill inicial acotado: por defecto últimos **90 días** de resúmenes (1 petición por 200 actividades) y streams solo de las últimas 30 actividades; el resto bajo demanda al abrir el detalle (una petición). Sin pedir streams de todo el historial.
@@ -70,18 +70,25 @@ Si D0 = abandonar o pivotar, solo se ejecuta RF-S1 (§ 4.1) y el resto de la spe
 - [ ] **RF-L5.** Refresco de token en servidor con bloqueo (`select … for update` sobre la fila de `strava_connections`) para que dos procesos no rotén el refresh token a la vez; si Strava responde `invalid_grant`, marcar `status = 'reauth_required'` en vez de borrar al usuario.
 - [ ] **RF-L6.** Auto-completado de entrenos planificados al crear una actividad: se mantiene el mismo criterio de `useStravaSync` (misma fecha, misma categoría, duración 0,5–1,5×), pero ejecutado por el cliente al detectar actividades nuevas (el servidor no toca `planned_workouts`).
 
-### 4.4 Cumplimiento (si D0 = seguir)
+### 4.4 Cumplimiento — FUERA DE ALCANCE (D0 = A)
 - [ ] **RF-C1.** Caché de Strava ≤ 7 días: el servidor pone `strava_fetched_at` en cada fila de origen Strava y un trabajo diario **re-descarga o borra** lo que supere 7 días; consecuencia de producto a decidir (D3).
 - [ ] **RF-C2.** Atribución según guías de marca (por verificar en <https://developers.strava.com/guidelines/>): «Powered by Strava» y enlace «Ver en Strava» en el detalle.
 - [ ] **RF-C3.** Borrado: revocación → borrar en 30 días como máximo (se hará de inmediato) todas las actividades con `strava_id`, sus streams y la conexión; un borrado del usuario en Strava (evento `delete`) se refleja al instante.
 - [ ] **RF-C4.** Ningún dato de Strava se envía a Gemini ni a ningún servicio de IA (hoy habría que comprobar `src/services/ai*`).
 
 ### 4.5 Interfaz (sistema de diseño v2, `docs/design/forma.md`)
+*Ruta A:* la sincronización sigue siendo la actual (disparada por el cliente al pulsar o al arrastrar); `last_sync_at` lo escribe el cliente vía una RPC `strava_mark_synced()` (RLS: solo la fila propia). RF-U5 se reduce a retirar el `window.confirm` y mostrar estados; no hay llegada automática de actividades.
 - [ ] **RF-U1.** Botón «Sincronizar» en la cabecera de Actividades (y el actual del `Navbar`), con estado de carga y desactivado mientras `rate_limited_until` > ahora (texto «Strava pide esperar; vuelve a las 18:15»).
 - [ ] **RF-U2.** Texto **«Última sincronización hace 12 min»** (`formatRelativeTime` en `utils/dates.js`, reutilizando lo que exista) junto al botón y en Ajustes; «Nunca sincronizado» si no hay. Cifras con `tabular-nums`; sin repetir el dato en otro lugar (un dato, un sitio).
 - [ ] **RF-U3.** Pull-to-refresh en móvil sobre la lista de Actividades (gesto con umbral, `touch-pan-y`, alternativa visible: el botón); dispara la misma acción.
 - [ ] **RF-U4.** Estados con el lenguaje de Forma (sin jerga: «sincronizar», «pendiente», no «job»/«webhook»): «Al día», «3 actividades pendientes de descargar», «Strava pide esperar», «Hay que volver a conectar Strava».
 - [ ] **RF-U5.** Retirar las barras y mensajes de progreso por página y el `window.confirm` del deep sync; las actividades nuevas llegan solas al cliente (consulta incremental de `['activities']` al abrir y al recuperar el foco).
+
+### 4.6 Fuera de alcance y cómo se corta Strava
+- **Fuera de alcance (decisión D0 = A, 2026-12-09):** RF-W1–W4 (webhooks, cola, worker), RF-L1–L6 (límites en servidor, backfill acotado, unicidad, refresco con bloqueo), RF-C1–C4 (caché de 7 días, atribución, borrado por revocación, IA). Motivo: los términos del 2026-06-01 (§3.3) hacen arriesgado construir más sobre Strava. Se reabrirán solo si el usuario lo decide.
+- **Strava es una fuente opcional del propietario.** El respaldo es la **subida manual de FIT/GPX**, que no depende de Strava.
+- **Cómo se corta Strava si cambian los términos o la API:** (1) una bandera `VITE_STRAVA_ENABLED` (por defecto `true`) oculta «Conectar» y «Sincronizar» sin tocar datos; (2) `strava-disconnect` (RF-S3) revoca en Strava y borra `strava_connections`; (3) un script SQL documentado borra las actividades con `strava_id` si hiciera falta cumplir un plazo de borrado; (4) se retira la función `strava-proxy` y los secretos de Strava (`supabase secrets unset`), con lo que ningún token puede usarse. Los pasos 2–4 los ejecuta el usuario.
+- **Riesgo asumido:** los datos ya guardados siguen sin caducar a 7 días (§3.3, punto 1). Queda documentado y es decisión del usuario.
 
 ## 5. Criterios de aceptación
 - [ ] El bundle no contiene `client_secret` ni tokens; `strava_connections` no es legible ni escribible con la clave anónima ni con una sesión de usuario (test de RLS).
@@ -119,7 +126,7 @@ Si D0 = abandonar o pivotar, solo se ejecuta RF-S1 (§ 4.1) y el resto de la spe
 | Producción con Supabase real | Cambio irreversible de esquema | Migración idempotente; pruebas en rama de Supabase si se decide (D5) |
 
 ## 9. Decisiones que necesita del usuario
-- **D0 (bloqueante).** ¿Seguir con Strava dado el §3.3? A) **Reducir:** hacer solo RF-S1–S3 (tokens fuera del cliente) y congelar Strava como fuente opcional del propietario (**recomendado**). B) Seguir completo con RF-W/L/C, aceptando el riesgo de términos y la caché de 7 días. C) Abandonar Strava y pasar a Garmin / subida de FIT / Intervals.icu como fuentes principales.
+- **D0 — RESUELTA: ruta A (2026-12-09).** D1–D5 ya no aplican (eran de la ruta B). Texto original: ¿Seguir con Strava dado el §3.3? A) **Reducir:** hacer solo RF-S1–S3 (tokens fuera del cliente) y congelar Strava como fuente opcional del propietario (**recomendado**). B) Seguir completo con RF-W/L/C, aceptando el riesgo de términos y la caché de 7 días. C) Abandonar Strava y pasar a Garmin / subida de FIT / Intervals.icu como fuentes principales.
 - **D1.** Si B: ¿consultar a Strava (soporte/API) si el cálculo de carga sobre los datos propios cumple 5.4 antes de implementar?
 - **D2.** Ventana del backfill (90 días por defecto) y streams precargados (últimas 30).
 - **D3.** Si B: ¿caducar los datos de Strava a los 7 días (pérdida de historial) o guardar solo lo derivado propio?
