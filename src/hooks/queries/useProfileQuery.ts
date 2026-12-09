@@ -129,7 +129,7 @@ function mapSettingsToDb(s: AppSettings, userId: string) {
 
 export const useProfileQuery = () => {
     const queryClient = useQueryClient();
-    const { updateSettings, setStravaConnected } = useAppStore();
+    const { updateSettings, setStravaConnected, setStravaInfo } = useAppStore();
 
     // ── Query: leer perfil ────────────────────────────────────────────────────
     const query = useQuery({
@@ -159,6 +159,11 @@ export const useProfileQuery = () => {
                 // Marcar si Strava está conectado
                 const stravaStatus = await fetchStravaStatus(); // sin tokens: solo el estado
                 if (stravaStatus.connected) setStravaConnected(true);
+                setStravaInfo({
+                    stravaStatus: stravaStatus.status ?? null,
+                    stravaLastSyncAt: stravaStatus.last_sync_at ?? null,
+                    stravaUnavailable: !!stravaStatus.unavailable,
+                });
 
                 // Sincronizar el store con los datos del perfil
                 updateSettings(mapDbToSettings(data, userEmail));

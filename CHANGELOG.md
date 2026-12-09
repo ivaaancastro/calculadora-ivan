@@ -7,6 +7,9 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Added — Estado de la sincronización con Strava (`feat/b8b-ui-sincronizacion`, B8b PR 2-lite)
+- `feat(strava):` «Última sincronización hace X» + «Al día» en Actividades y en Ajustes → Cuentas (fila Strava con botón «Sincronizar»); `strava_mark_synced()` tras traer la lista. Tirar hacia abajo sincroniza en el móvil. Estados «Strava pide esperar; vuelve a las HH:MM» (tras un 429, hasta el siguiente cuarto de hora, en `sessionStorage`) y «Hay que volver a conectar Strava». Sin la migración 011 no se muestra «Conectar» ni se rompe nada. Se quita el `window.confirm` del deep sync. `VITE_STRAVA_ENABLED=false` oculta Strava. `formatRelativeTime` en `utils/dates.js`.
+
 ### Security — Tokens de Strava fuera del navegador (`feat/b8b-tokens-servidor`, B8b PR 1)
 - `feat(strava):` migración `011_strava_connections.sql` (RLS sin políticas, solo service role; `strava_status()`), `strava-token` guarda en servidor, `strava-proxy` (lista blanca `activities`/`streams`/`laps`) y `strava-disconnect`. El cliente ya no lee ni refresca tokens. Las columnas `profiles.strava_*` se borran en la 012 (PR aparte). Pasos del usuario en `supabase/functions/strava-token/README.md`.
 

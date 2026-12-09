@@ -82,3 +82,21 @@ export const formatWeekdayShort = (value) => {
     const d = parseDateKey(activityDayKey(value));
     return d ? capitalize(SHORT_WEEKDAYS[d.getDay()]) : '';
 };
+
+/**
+ * «hace 12 min», «hace 3 h», «hace 2 d»; a partir de una semana, la fecha corta con año.
+ * Sin fecha válida devuelve ''. `now` (ms) se inyecta para que sea determinista en tests.
+ */
+export const formatRelativeTime = (value, now = Date.now()) => {
+    if (!value) return '';
+    const t = new Date(value).getTime();
+    if (Number.isNaN(t)) return '';
+    const min = Math.floor((now - t) / 60000);
+    if (min < 1) return 'hace un momento';
+    if (min < 60) return `hace ${min} min`;
+    const h = Math.floor(min / 60);
+    if (h < 24) return `hace ${h} h`;
+    const d = Math.floor(h / 24);
+    if (d < 7) return `hace ${d} d`;
+    return formatDayShort(value, { year: true });
+};

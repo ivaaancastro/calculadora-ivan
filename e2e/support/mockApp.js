@@ -296,12 +296,21 @@ export async function mockNetwork(page, state = {}) {
     return json(route, MOCK_USER);
   });
 
-  // RPC: `strava_status` (estado sin tokens) responde según `state.stravaConnected`; el resto, vacío.
+  // RPC: `strava_status` (estado sin tokens) responde según `state.stravaConnected`; con
+  // `state.stravaUnavailable` simula producción sin la migración 011 (la RPC no existe).
+  // `strava_mark_synced` anota la hora en `state.stravaLastSync`.
   await page.route(`${SUPABASE_URL}/rest/v1/rpc/**`, (route) => {
-    if (route.request().url().includes('/rpc/strava_status')) {
+    const url = route.request().url();
+    if (url.includes('/rpc/strava_status')) {
+      if (state.stravaUnavailable) return json(route, { code: 'PGRST202', message: 'function not found' }, 404);
       return json(route, state.stravaConnected
-        ? { connected: true, status: 'active', last_sync_at: null }
+        ? { connected: true, status: state.stravaStatus || 'active', last_sync_at: state.stravaLastSync || null }
         : { connected: false, status: null, last_sync_at: null });
+    }
+    if (url.includes('/rpc/strava_mark_synced')) {
+      state.stravaLastSync = FIXED_NOW.toISOString(); // el navegador usa FIXED_NOW como «ahora»
+      state.stravaMarked = (state.stravaMarked || 0) + 1;
+      return json(route, null);
     }
     return json(route, null);
   });
@@ -324,6 +333,7 @@ export async function mockNetwork(page, state = {}) {
     const req = route.request();
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, body: '' });
     if (state.stravaProxyRequests) state.stravaProxyRequests.push(req.postDataJSON() || {});
+    if (state.stravaProxyStatus) return json(route, { error: 'Strava' }, state.stravaProxyStatus);
     return json(route, []);
   });
   await page.route(`${SUPABASE_URL}/functions/v1/strava-disconnect`, (route) =>

@@ -19,6 +19,9 @@ import { HistoryList } from './dashboard/HistoryList';
 import AddActivityModal from './modals/AddActivityModal';
 import { ErrorBoundary } from './common/ErrorBoundary';
 import { Card, EmptyState, LoadingState } from './ui';
+import { StravaSyncLine } from './common/StravaSyncLine';
+import { useStravaView } from '../hooks/useStravaView';
+import { usePullToRefresh } from '../hooks/usePullToRefresh';
 
 // Páginas cargadas bajo demanda (code splitting)
 const CalendarPage = React.lazy(() =>
@@ -76,6 +79,12 @@ const Dashboard = () => {
 
   // Gestos táctiles laterales para retroceder desde el borde en subpáginas
   useSwipeNavigation();
+
+  // Tirar hacia abajo sincroniza (solo móvil y en las pestañas principales); el botón es la alternativa.
+  const stravaView = useStravaView();
+  const canPull = isStravaConnected && stravaView.canSync && !uploading
+    && !location.pathname.startsWith('/activity/') && location.pathname !== '/profile';
+  const { pull, ready } = usePullToRefresh(handleStravaSync, canPull);
 
   const handleSelectActivity = useCallback((act) => navigate(`/activity/${act.id}`), [
     navigate,
@@ -165,7 +174,8 @@ const Dashboard = () => {
 
   const renderHistory = (
     <>
-      <div className="flex justify-end mb-3">
+      <div className="flex items-center justify-between gap-3 mb-3">
+        <StravaSyncLine className="min-w-0" />
         <button
           onClick={handleOpenModal}
           data-history="add"
@@ -199,6 +209,13 @@ const Dashboard = () => {
 
       <UploadStatusBanner uploadStatus={uploadStatus} />
 
+      {pull > 0 && (
+        <div data-strava="pull" aria-hidden="true" style={{ transform: `translateY(${pull / 2}px)` }}
+          className="fixed top-[var(--nav-h-total)] left-1/2 -translate-x-1/2 z-sticky px-3 py-1 rounded-full bg-surface shadow-md text-[12px] font-semibold text-ink-3 sm:hidden">
+          {ready ? 'Suelta para sincronizar' : 'Tira para sincronizar'}
+        </div>
+      )}
+
       <main className={`w-full max-w-[1800px] mx-auto ${isActivityPage ? 'px-2 sm:px-4 py-0 sm:py-2' : 'px-0 sm:px-6 py-2 sm:py-6'}`}>
         {activities.length === 0 ? (
           <div className="py-20 px-4">
@@ -217,6 +234,7 @@ const Dashboard = () => {
             isDeepSyncing={isDeepSyncing}
             deepSyncProgress={deepSyncProgress}
             handleDeepSync={handleDeepSync}
+            handleStravaSync={handleStravaSync}
             handleClearDb={handleClearDb}
             handleBackFromProfile={handleBackFromProfile}
             location={location}
