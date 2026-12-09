@@ -1,6 +1,7 @@
 // Supabase Edge Function: strava-token
-// Canjea el código OAuth de Strava y refresca tokens en el servidor, para que el
-// secreto de cliente (STRAVA_CLIENT_SECRET) nunca llegue al bundle del navegador.
+// Canjea el código OAuth de Strava en el servidor y GUARDA los tokens en `strava_connections`
+// (service role). El navegador no recibe ningún token (B8b): ni el secreto de cliente
+// (STRAVA_CLIENT_SECRET) ni el access/refresh token. El refresco lo hace `strava-proxy`.
 // Despliegue: supabase functions deploy strava-token (ver README.md).
 //
 // Autenticación (doble):
@@ -82,8 +83,8 @@ serve(async (req) => {
       return jsonResponse({ error: "No autorizado" }, 401, origin);
     }
 
-    // 2. Cuerpo: { grant_type: 'authorization_code', code } | { grant_type: 'refresh_token', refresh_token }
-    let body: { grant_type?: unknown; code?: unknown; refresh_token?: unknown; client_id?: unknown } | null;
+    // 2. Cuerpo: { grant_type: 'authorization_code', code } (el refresco ya no se ofrece al cliente)
+    let body: { grant_type?: unknown; code?: unknown; client_id?: unknown } | null;
     try {
       body = await req.json();
     } catch {
@@ -97,12 +98,6 @@ serve(async (req) => {
       }
       params.set("grant_type", "authorization_code");
       params.set("code", body.code);
-    } else if (body?.grant_type === "refresh_token") {
-      if (!isValidValue(body.refresh_token)) {
-        return jsonResponse({ error: "Falta o es inválido 'refresh_token'" }, 400, origin);
-      }
-      params.set("grant_type", "refresh_token");
-      params.set("refresh_token", body.refresh_token);
     } else {
       return jsonResponse({ error: "'grant_type' no permitido" }, 400, origin);
     }
@@ -163,18 +158,36 @@ serve(async (req) => {
       return jsonResponse({ error: message, detail }, stravaRes.status >= 500 ? 502 : 400, origin);
     }
 
-    // 5. Devolver solo lo que necesita el cliente
-    return jsonResponse(
-      {
-        access_token: data.access_token,
-        refresh_token: data.refresh_token,
-        expires_at: data.expires_at,
-        expires_in: data.expires_in,
-        token_type: data.token_type,
-      },
-      200,
-      origin,
+    // 5. Guardar los tokens en servidor (RLS cerrada: solo la service role escribe aquí)
+    const accessToken = data.access_token;
+    const refreshToken = data.refresh_token;
+    const expiresAt = data.expires_at;
+    if (typeof accessToken !== "string" || typeof refreshToken !== "string" || typeof expiresAt !== "number") {
+      return jsonResponse({ error: "Respuesta inválida de Strava" }, 502, origin);
+    }
+    const athleteId = (data.athlete as { id?: unknown } | undefined)?.id;
+    const admin = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+      { auth: { persistSession: false } },
     );
+    const { error: saveError } = await admin.from("strava_connections").upsert({
+      user_id: user.id,
+      access_token: accessToken,
+      refresh_token: refreshToken,
+      expires_at: expiresAt,
+      athlete_id: typeof athleteId === "number" ? athleteId : null,
+      status: "active",
+      connected_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    }, { onConflict: "user_id" });
+    if (saveError) {
+      console.error("strava-token: no se pudo guardar la conexión");
+      return jsonResponse({ error: "No se pudo guardar la conexión" }, 500, origin);
+    }
+
+    // 6. El cliente solo sabe que quedó conectado
+    return jsonResponse({ connected: true }, 200, origin);
   } catch (err) {
     console.error("strava-token error:", err instanceof Error ? err.name : "desconocido");
     return jsonResponse({ error: "Error interno del servidor" }, 500, origin);

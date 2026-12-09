@@ -62,4 +62,9 @@ describe('RLS: sin políticas abiertas', () => {
     expect(p.has('storage.objects::Anyone can upload an avatar.')).toBe(false);
     expect(p.has('storage.objects::Anyone can update an avatar.')).toBe(false);
   });
+
+  it('strava_connections (tokens) no tiene ninguna política: solo la service role la toca (B8b)', () => {
+    const keys = [...finalPolicies(readMigrations())].map(([k]) => k);
+    expect(keys.filter((k) => k.startsWith('strava_connections::'))).toEqual([]);
+  });
 });
