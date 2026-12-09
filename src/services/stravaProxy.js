@@ -44,6 +44,13 @@ export async function disconnectStravaServer() {
 /** Estado de la conexión sin tokens: `{ connected, status, last_sync_at }` (RPC `strava_status`). */
 export async function fetchStravaStatus() {
   const { data, error } = await supabase.rpc('strava_status');
-  if (error) return { connected: false, status: null, last_sync_at: null };
+  // Sin la migración 011 la RPC no existe: se marca `unavailable` para no mostrar «Conectar».
+  if (error) return { connected: false, status: null, last_sync_at: null, unavailable: true };
   return data ?? { connected: false, status: null, last_sync_at: null };
+}
+
+/** Anota en el servidor que la sincronización terminó bien; devuelve la hora o null si falla. */
+export async function markStravaSynced() {
+  const { error } = await supabase.rpc('strava_mark_synced');
+  return error ? null : new Date().toISOString();
 }

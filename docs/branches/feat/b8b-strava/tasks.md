@@ -15,8 +15,8 @@ Spec y plan aprobados (D0 = A). Una sesión por PR (AGENTS §8).
 - [ ] 012 (contract) en PR aparte, tras comprobar producción: borrar `profiles.strava_*`, y `select('*')` de `useProfileQuery` deja de traerlas.
 
 ## PR 2-lite — `feat/b8b-ui-sincronizacion`
-- [ ] `formatRelativeTime` (comprobar si existe) + textos de estado.
-- [ ] «Sincronizar» + «Última sincronización hace X» (Actividades y Ajustes) con `strava_mark_synced()`; pull-to-refresh móvil.
-- [ ] Estados: «Al día», «Strava pide esperar», «Hay que volver a conectar Strava».
-- [ ] Quitar `window.confirm` del deep sync; bandera `VITE_STRAVA_ENABLED`.
-- [ ] E2E en DOM (390 y 1440 px); capturas claro/oscuro en el PR.
+- [x] `formatRelativeTime` (comprobar si existe) + textos de estado.
+- [x] «Sincronizar» + «Última sincronización hace X» (Actividades y Ajustes) con `strava_mark_synced()`; pull-to-refresh móvil.
+- [x] Estados: «Al día», «Strava pide esperar», «Hay que volver a conectar Strava».
+- [x] Quitar `window.confirm` del deep sync; bandera `VITE_STRAVA_ENABLED`.
+- [x] E2E en DOM (390 y 1440 px); capturas claro/oscuro en el PR.

@@ -34,6 +34,7 @@ export const ProfilePage = ({
     activities, 
     isDeepSyncing,  
     onDeepSync, 
+    onStravaSync,
     onClearDb,
     onBack,
     section: propSection
@@ -389,7 +390,7 @@ export const ProfilePage = ({
                     )}
 
                     {activeSection === 'integrations' && (
-                        <IntegrationsSection formData={formData} isSyncingIntervals={isSyncingIntervals} intervalsSyncProgress={intervalsSyncProgress} handleSyncIntervals={handleSyncIntervals} syncPreview={syncPreview} setSyncPreview={setSyncPreview} handleApplySyncedProfile={handleApplySyncedProfile} handleChange={handleChange} />
+                        <IntegrationsSection formData={formData} isSyncingIntervals={isSyncingIntervals} intervalsSyncProgress={intervalsSyncProgress} handleSyncIntervals={handleSyncIntervals} syncPreview={syncPreview} setSyncPreview={setSyncPreview} handleApplySyncedProfile={handleApplySyncedProfile} handleChange={handleChange} onStravaSync={onStravaSync} />
                     )}
 
                     {activeSection === 'security' && (

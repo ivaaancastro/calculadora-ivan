@@ -5,6 +5,7 @@ import {
   Heart, Link2, Lock, ChevronDown, ChevronRight, User
 } from 'lucide-react';
 import StravaConnect from '../common/StravaConnect';
+import { useStravaView } from '../../hooks/useStravaView';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTheme } from '../../hooks/useTheme';
 import { supabase } from '../../supabase';
@@ -18,6 +19,7 @@ import { supabase } from '../../supabase';
  * igual en móvil y en escritorio.
  */
 export const Navbar = ({ settings, uploading, isStravaConnected, onSync }) => {
+  const stravaView = useStravaView();
   const menuRef = useRef(null);
   const location = useLocation();
   const navigate = useNavigate();
@@ -220,12 +222,18 @@ export const Navbar = ({ settings, uploading, isStravaConnected, onSync }) => {
             {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
           </button>
 
-          {isStravaConnected ? (
-            <button onClick={onSync} disabled={uploading} className="bg-action-bright/10 text-action hover:bg-action-bright/20 active:scale-press font-semibold py-1.5 px-3 rounded-full flex items-center gap-1.5 transition-paint text-xs">
+          {!stravaView.enabled ? null : isStravaConnected && stravaView.kind !== 'reconnect' ? (
+            <button
+              onClick={onSync}
+              disabled={uploading || !stravaView.canSync}
+              data-strava="sync"
+              title={stravaView.kind === 'wait' ? stravaView.text : undefined}
+              className="bg-action-bright/10 text-action hover:bg-action-bright/20 disabled:opacity-60 active:scale-press font-semibold py-1.5 px-3 max-sm:min-h-[44px] rounded-full flex items-center gap-1.5 transition-paint text-xs"
+            >
               <RefreshCw size={13} className={uploading ? "animate-spin" : ""} />
               <span className={uploading ? "hidden" : "hidden sm:inline"}>Sincronizar</span>
             </button>
-          ) : (
+          ) : stravaView.unavailable ? null : (
             <div className="sm:scale-100 origin-right max-sm:[&>button]:min-h-[44px]">
               <StravaConnect />
             </div>
