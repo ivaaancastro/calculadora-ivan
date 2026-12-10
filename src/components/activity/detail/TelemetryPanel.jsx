@@ -57,7 +57,7 @@ function PeakChips({ peaks, isPaceBased, segment }) {
         store.set(pt, { immediate: true });
     };
     return (
-        <div data-detail="peaks" className="flex items-center gap-2 overflow-x-auto hide-scrollbar">
+        <div data-detail="peaks" className="flex flex-wrap items-center gap-2">
             {items.map(({ id, pt, label, value }) => {
                 const on = active === pt.i;
                 return (

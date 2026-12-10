@@ -109,3 +109,28 @@ test('bici sin potenciómetro: sin Potencia; récords y VO₂max al final de Car
   await expect(panel.locator('[data-card="mmp"]')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });
+
+// fix/ui-menores PR 3: sin recortes a 320 px y héroe sin hueco a 1440 px (medidas de DOM, sin capturas).
+test('a 320 px las pestañas caben y el nombre truncado no se parte', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const tabs = page.locator('[data-stats="tabs"]');
+  await expect(tabs).toBeVisible();
+  const m = await tabs.evaluate((el) => ({ client: el.clientWidth, scroll: el.scrollWidth }));
+  expect(m.scroll, JSON.stringify(m)).toBeLessThanOrEqual(m.client);
+  const wrapped = await page.evaluate(() => [...document.querySelectorAll('p.truncate')]
+    .filter((p) => p.offsetParent && getComputedStyle(p).whiteSpace !== 'nowrap').length);
+  expect(wrapped).toBe(0);
+});
+
+test('a 1440 px el héroe pone «Carga 7 d» junto a la cifra y mide poco', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const hero = page.locator('[data-stats="hero"]:visible');
+  await expect(hero).toBeVisible();
+  const [h, f, k] = await Promise.all([
+    hero.boundingBox(),
+    hero.locator('[data-hero="figure"]').boundingBox(),
+    hero.locator('[data-stats="kpis"]').boundingBox(),
+  ]);
+  expect(k.x, 'KPI a la derecha de la cifra').toBeGreaterThan(f.x + f.width);
+  expect(h.height, 'alto del héroe').toBeLessThan(200);
+});

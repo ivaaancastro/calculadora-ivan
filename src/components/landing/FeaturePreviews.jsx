@@ -26,7 +26,7 @@ export const ZonesPreview = () => (
     <div className="grid grid-cols-3 gap-2">
       {[['NP', '218 W'], ['IF', '0,84'], ['Carga', '96']].map(([k, v]) => (
         <div key={k} className="rounded-xl border border-line-soft bg-sunken p-2.5">
-          <div className="text-[12px] font-semibold uppercase tracking-[0.05em] text-ink-3">{k}</div>
+          <div className="text-[12px] font-semibold uppercase tracking-[0.05em] text-ink-3">{k === 'FC reposo' ? <><span className="max-[359px]:hidden">FC </span>reposo</> : k}</div>
           <div className="mt-1 text-xl font-bold tabular-nums text-ink">{v}</div>
         </div>
       ))}

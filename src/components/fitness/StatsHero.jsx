@@ -21,9 +21,8 @@ export const StatsHero = ({ metrics }) => {
             label={figure && <span className="flex items-center gap-1.5">{figure.label}<GlossaryInfo id={figure.metric} /></span>}
             value={figure?.value}
             metric={figure?.metric}
-            tone={figure?.metric === 'tsb' ? 'tsb' : 'ink'}
-        >
-            <div data-stats="kpis" className="grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-5 pt-5 border-t border-line">
+            aside={(
+            <div data-stats="kpis" className="flex gap-x-8 gap-y-5 max-sm:w-full max-sm:pt-5 max-sm:border-t max-sm:border-line lg:pb-2">
                 {kpis.map((k) => (
                     <Stat
                         key={k.id}
@@ -36,6 +35,8 @@ export const StatsHero = ({ metrics }) => {
                     />
                 ))}
             </div>
-        </Hero>
+            )}
+            tone={figure?.metric === 'tsb' ? 'tsb' : 'ink'}
+        />
     );
 };
