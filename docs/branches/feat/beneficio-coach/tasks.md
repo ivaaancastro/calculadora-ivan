@@ -12,12 +12,13 @@ Decisiones: D1–D7 = A (aprobadas 2026-12-10); D8 = A asumida. Detalle de cada 
 - [x] 7. `npm run verify`
 
 ## PR 2 · Coach (`feat/coach-resumen`)
-- [ ] 1. `sessionContext.js`
-- [ ] 2. `coachSummary.js`
-- [ ] 3. Pruebas del coach (sin contradicciones, 2–4 frases ≤ 280, siempre «Para mañana»)
-- [ ] 4. `useActivityMetrics`: `fitnessAnalysis` → `{ summary, tomorrow }`
-- [ ] 5. Retirar `coachInsights.js`
-- [ ] 6. `npm run verify`
+- [x] 1. `sessionContext.js`
+- [x] 2. `coachSummary.js`
+- [x] 3. Pruebas del coach (sin contradicciones, 2–4 frases ≤ 280, siempre «Para mañana»)
+- [x] 4. `useActivityMetrics`: `fitnessAnalysis` → `{ summary, tomorrow }`
+- [x] 5. Retirar `coachInsights.js`
+- [x] 6. `npm run verify`
+- Notas: la serie del PMC y las actividades llegan al detalle (`pmcSeries`, `activities`) para el contexto; observación del coach limitada a la deriva del pulso (la caída de ritmo en la 2.ª mitad queda fuera). La tarjeta del coach se adapta lo mínimo a `{ summary, tomorrow }`; el rediseño es del PR 3.
 
 ## PR 3 · Interfaz (`feat/beneficio-ui`)
 - [ ] 1. `AnalysisSidebar.jsx`: chip, medidores, «Estimado», sin EPOC, tarjeta del coach

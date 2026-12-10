@@ -1,7 +1,9 @@
 import { useMemo } from 'react';
 import { formatPace, formatDuration, formatNumber } from '../utils/formatters';
 import { calculateTrainingEffect } from '../utils/fitnessStatsEngine';
-import { buildCoachInsights } from '../utils/coachInsights';
+import { buildCoachSummary } from '../utils/coachSummary';
+import { buildSessionContext } from '../utils/sessionContext';
+import { todayKey } from '../utils/dates';
 import { cadenceFactor, detectSportType, isPaceSport } from '../utils/activityMetricsBySport';
 import { calculateNPAndDuration } from '../utils/tssEngine';
 import { bestAverages, timeWeighted } from '../utils/streamTime';
@@ -10,7 +12,11 @@ import {
     PACE_ZONES, POWER_ZONES, paceToSec, hrSettingsFor, hrZoneMins, powerZoneMins, paceZoneMins, secondsInZones,
 } from '../utils/zones';
 
-export const useActivityMetrics = (activity, streams, settings) => {
+/**
+ * `activities` y `series` (serie del PMC) son opcionales: dan al beneficio y al coach el contexto de forma y de
+ * carga habitual. Sin ellos todo funciona con valores neutros.
+ */
+export const useActivityMetrics = (activity, streams, settings, activities, series) => {
     const sport = useMemo(() => detectSportType(activity?.type), [activity]);
     const isPaceBased = isPaceSport(sport);
 
@@ -339,10 +345,19 @@ export const useActivityMetrics = (activity, streams, settings) => {
         return { cadenceAvg, maxSpeedObj, decouplingObj, efObj, autoLaps, avgWatts, maxWatts, npWatts, vi, ifFactor, workKj, powerCurve, climbPro };
     }, [streams, sport, isPaceBased, settings]);
 
+    const sessionContext = useMemo(
+        () => buildSessionContext({ activity, activities, series, settings, today: todayKey() }),
+        [activity, activities, series, settings],
+    );
+
     const trainingEffect = useMemo(() => {
         if (!activity || !settings) return null;
-        // Sin streams se estima desde la carga (RF-7.4); el contexto de forma llega con el coach.
-        const result = calculateTrainingEffect({ ...activity, streams_data: streams && !isPartialStreams(streams) ? streams : undefined }, settings);
+        // Sin streams se estima desde la carga (RF-7.4); el Fitness de la víspera y el TSS habitual escalan el efecto.
+        const result = calculateTrainingEffect(
+            { ...activity, streams_data: streams && !isPartialStreams(streams) ? streams : undefined },
+            settings,
+            { ctl: sessionContext.ctl, typicalTss: sessionContext.typicalTss },
+        );
 
         if (!result) return null;
 
@@ -357,44 +372,22 @@ export const useActivityMetrics = (activity, streams, settings) => {
             benefitColor: result.aerobic.color,
             estimated: result.estimated,
             loadWarning: result.loadWarning,
+            tss: result.tss,
         };
-    }, [streams, activity, settings]);
+    }, [streams, activity, settings, sessionContext]);
 
     const maxHr = useMemo(() => streams?.heartrate?.data?.length > 0 ? Math.max(...streams.heartrate.data) : null, [streams]);
 
     const fitnessAnalysis = useMemo(() => {
-        if (!trainingEffect || !proMetrics) return null;
-
-        let title = "Análisis del Coach";
-        let score = 50;
-        let nextStep = "";
-
-        const { ifFactor, decouplingObj, powerCurve, npWatts } = proMetrics;
-        const { primaryBenefit } = trainingEffect;
-        const { insights, scoreDelta } = buildCoachInsights({ sport, ifFactor, decouplingObj, primaryBenefit, powerCurve, npWatts });
-        score += scoreDelta;
-
-        const tss = activity.tss || 0;
-        if (tss > 100) {
-            nextStep = "Tras una carga de más de 100, mañana es obligatorio un rodaje muy suave (Z1) o descanso total para no acumular demasiada fatiga.";
-        } else if (tss > 50) {
-            nextStep = "Carga moderada. Mañana puedes realizar un entrenamiento similar o de intensidad baja para seguir sumando.";
-        } else {
-            nextStep = "Sesión ligera. Estás listo para un bloque de intensidad mañana si el plan lo requiere.";
-        }
-
-        if (score >= 85) title = "Sesión de Máximo Rendimiento";
-        else if (score >= 60) title = "Entrenamiento Productivo";
-        else title = "Sesión de Rodaje / Mantenimiento";
-
-        return { 
-            title, 
-            insights,
-            description: insights.slice(0, 2).join(' '),
-            conclusion: insights.slice(2).join(' ') + (nextStep ? `\n\nPróximo paso: ${nextStep}` : ''),
-            score: Math.min(100, Math.max(0, score))
-        };
-    }, [trainingEffect, proMetrics, activity, sport]);
+        if (!activity || !proMetrics) return null;
+        return buildCoachSummary({
+            benefit: trainingEffect && { id: trainingEffect.benefitId, loadWarning: trainingEffect.loadWarning, tss: trainingEffect.tss },
+            sport,
+            minutes: Number(activity.duration) || 0,
+            driftPct: proMetrics.decouplingObj?.drift,
+            context: sessionContext,
+        });
+    }, [trainingEffect, proMetrics, activity, sport, sessionContext]);
 
     return {
         sport,

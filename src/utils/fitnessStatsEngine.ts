@@ -109,6 +109,8 @@ export interface TrainingEffectResult {
   estimated: boolean;
   /** La sesión supera con mucho lo habitual. */
   loadWarning: boolean;
+  /** Carga de la sesión (TSS). */
+  tss: number;
 }
 
 export interface PowerProfileAnalysis {
@@ -721,6 +723,7 @@ export function calculateTrainingEffect(
     benefitDesc: b.description,
     estimated: b.estimated,
     loadWarning: b.loadWarning,
+    tss: b.tss,
   };
 }
 

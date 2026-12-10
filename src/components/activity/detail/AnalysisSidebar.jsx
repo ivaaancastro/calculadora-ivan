@@ -2,9 +2,6 @@ import React, { memo } from 'react';
 import { Card } from '../../ui';
 import { GLOSSARY } from '../../../utils/glossary';
 
-/** ¿La frase del Coach repite el impacto del chip? Entonces no se pinta (RF-D1). */
-const repeatsImpact = (insight, te) => !!te?.primaryBenefit && insight.toLowerCase().includes(te.primaryBenefit.toLowerCase());
-
 const Meter = ({ label, value, sub, fill }) => (
     <div className="space-y-2 min-w-0">
         <div className="flex items-baseline justify-between gap-2">
@@ -24,11 +21,12 @@ const Meter = ({ label, value, sub, fill }) => (
  */
 export const AnalysisSidebar = memo(function AnalysisSidebar({ trainingEffect, fitnessAnalysis }) {
     if (!trainingEffect) return null;
-    const insights = (fitnessAnalysis?.insights || []).filter((i) => !repeatsImpact(i, trainingEffect)).slice(0, 3);
+    // El resumen del coach (`coachSummary.js`) nunca nombra el beneficio: el chip es el único sitio.
+    const hasCoach = !!(fitnessAnalysis?.summary || fitnessAnalysis?.tomorrow);
     // El nivel de un medidor que coincide con el chip no se vuelve a escribir (B6, R6).
     const level = (label) => (label === trainingEffect.primaryBenefit ? null : label);
     return (
-        <Card as="section" data-detail="sidebar" className={`grid ${insights.length ? 'md:grid-cols-2' : ''}`}>
+        <Card as="section" data-detail="sidebar" className={`grid ${hasCoach ? 'md:grid-cols-2' : ''}`}>
             <div data-detail="impact" className="p-card md:p-card-lg space-y-5 min-w-0">
                 <div className="flex items-start justify-between gap-3">
                     <div className="space-y-1 min-w-0">
@@ -46,17 +44,13 @@ export const AnalysisSidebar = memo(function AnalysisSidebar({ trainingEffect, f
                 <p className="pt-4 border-t border-hairline text-[13px] leading-relaxed text-body">{trainingEffect.description}</p>
             </div>
 
-            {insights.length > 0 && (
+            {hasCoach && (
                 <div data-detail="insights" className="p-card md:p-card-lg min-w-0 border-t md:border-t-0 md:border-l border-hairline">
                     <h3 className="text-sm font-semibold text-ink mb-4">Comentarios del entrenador</h3>
-                    <ol className="space-y-3">
-                        {insights.map((insight, idx) => (
-                            <li key={idx} className="flex gap-3">
-                                <span className="font-mono text-[12px] font-semibold text-ink-4 mt-0.5 tabular-nums">0{idx + 1}</span>
-                                <p className="text-[13px] leading-relaxed text-ink-3">{insight}</p>
-                            </li>
-                        ))}
-                    </ol>
+                    <div className="space-y-3 text-[13px] leading-relaxed">
+                        {fitnessAnalysis.summary && <p className="text-ink-3">{fitnessAnalysis.summary}</p>}
+                        {fitnessAnalysis.tomorrow && <p className="font-medium text-ink">{fitnessAnalysis.tomorrow}</p>}
+                    </div>
                 </div>
             )}
         </Card>
