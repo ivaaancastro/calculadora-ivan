@@ -88,3 +88,49 @@ test('la explicación se abre desde el «?»', async ({ page }) => {
   await map(page).getByRole('button', { name: 'Más información sobre la carga diaria' }).click();
   await expect(page.locator('[data-info-popover] [role="dialog"]')).toContainText('TSS');
 });
+
+// Visor y planificador quedan dentro de la pantalla (fix/ui-menores): el carril del pager tiene `transform`
+// y sacaba de la vista a todo lo `fixed`. Se mide a 390 y 320 px en móvil y a 1440 px en escritorio.
+const WIDTHS = [[390, 844], [320, 568]];
+const insideViewport = (dialog) => dialog.evaluate((el) => {
+  const r = el.getBoundingClientRect();
+  const body = el.querySelector('.overflow-y-auto');
+  return {
+    box: [r.left, r.top, r.right, r.bottom].map(Math.round),
+    vw: innerWidth, vh: innerHeight,
+    fits: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight,
+    scrolls: body ? body.scrollHeight >= body.clientHeight : true,
+  };
+});
+
+for (const [w, h] of WIDTHS) {
+  test(`en ${w} px el visor y el planificador caben en la pantalla`, async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'solo en el proyecto móvil');
+    await page.setViewportSize({ width: w, height: h });
+    await page.reload();
+    await gotoReady(page, '/calendar');
+    const dialog = page.getByRole('dialog');
+
+    await page.locator('[data-cal="act"][data-planned="true"]').first().tap();
+    await expect(dialog).toBeVisible();
+    const viewer = await insideViewport(dialog);
+    expect(viewer.fits, JSON.stringify(viewer)).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+
+    await page.getByRole('button', { name: /Planificar/ }).filter({ visible: true }).first().tap();
+    await expect(dialog).toBeVisible();
+    const planner = await insideViewport(dialog);
+    expect(planner.fits, JSON.stringify(planner)).toBe(true);
+    expect(planner.scrolls).toBe(true);
+  });
+}
+
+test('en escritorio el visor se centra dentro de la pantalla', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'solo en escritorio');
+  await page.locator('[data-cal="act"][data-planned="true"]').first().click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  const box = await insideViewport(dialog);
+  expect(box.fits, JSON.stringify(box)).toBe(true);
+});
