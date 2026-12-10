@@ -9,10 +9,10 @@ const Meter = ({ label, value, sub, fill }) => (
     <div className="space-y-2 min-w-0">
         <div className="flex items-baseline justify-between gap-2">
             <span className="text-[12px] font-medium text-ink-3">{label}</span>
-            <span className="text-sm font-semibold font-mono tabular-nums text-ink">{value}</span>
+            <span className="text-sm font-semibold font-mono tabular-nums text-ink">{value ?? '—'}</span>
         </div>
         <div data-detail="meter" className="h-2 bg-surface-2 [background-image:repeating-linear-gradient(90deg,transparent_0,transparent_calc(20%-1px),rgb(var(--surface))_calc(20%-1px),rgb(var(--surface))_20%)] rounded-full overflow-hidden">
-            <div className={`h-full ${fill}`} style={{ width: `${(value / 5) * 100}%` }} />
+            <div className={`h-full ${fill}`} style={{ width: `${((value ?? 0) / 5) * 100}%` }} />
         </div>
         {sub && <p className="text-[12px] text-ink-4 truncate">{sub}</p>}
     </div>

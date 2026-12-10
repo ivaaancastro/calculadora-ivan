@@ -5,6 +5,7 @@ import { buildCoachInsights } from '../utils/coachInsights';
 import { cadenceFactor, detectSportType, isPaceSport } from '../utils/activityMetricsBySport';
 import { calculateNPAndDuration } from '../utils/tssEngine';
 import { bestAverages, timeWeighted } from '../utils/streamTime';
+import { isPartialStreams } from '../utils/partialStreams';
 import {
     PACE_ZONES, POWER_ZONES, paceToSec, hrSettingsFor, hrZoneMins, powerZoneMins, paceZoneMins, secondsInZones,
 } from '../utils/zones';
@@ -339,8 +340,9 @@ export const useActivityMetrics = (activity, streams, settings) => {
     }, [streams, sport, isPaceBased, settings]);
 
     const trainingEffect = useMemo(() => {
-        if (!activity || !settings || !streams) return null;
-        const result = calculateTrainingEffect({ ...activity, streams_data: streams }, settings);
+        if (!activity || !settings) return null;
+        // Sin streams se estima desde la carga (RF-7.4); el contexto de forma llega con el coach.
+        const result = calculateTrainingEffect({ ...activity, streams_data: streams && !isPartialStreams(streams) ? streams : undefined }, settings);
 
         if (!result) return null;
 
@@ -351,8 +353,10 @@ export const useActivityMetrics = (activity, streams, settings) => {
             aerobicLabel: result.aerobic.label,
             anaerobicLabel: result.anaerobic.label,
             primaryBenefit: result.primaryBenefit,
+            benefitId: result.benefitId,
             benefitColor: result.aerobic.color,
-            peakEpoc: result.peakEpoc
+            estimated: result.estimated,
+            loadWarning: result.loadWarning,
         };
     }, [streams, activity, settings]);
 

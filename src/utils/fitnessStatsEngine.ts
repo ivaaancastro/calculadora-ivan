@@ -17,6 +17,8 @@
 import { sportOf } from './sport';
 import { formatDuration } from './formatters';
 import { bestAverage, bestAverages, bestWindow } from './streamTime';
+import { trainingBenefit } from './trainingBenefit';
+import type { BenefitContext, BenefitId } from './trainingBenefit';
 
 // ── Tipos compartidos ────────────────────────────────────────────────────────
 
@@ -97,11 +99,16 @@ export interface RacePrediction {
 }
 
 export interface TrainingEffectResult {
-  aerobic: { score: number; label: string; color: string };
-  anaerobic: { score: number; label: string; color: string };
+  /** `score` y `label` son `null` si el efecto no se mide (fuerza, o sin potencia ni ritmo en el anaeróbico). */
+  aerobic: { score: number | null; label: string | null; color: string };
+  anaerobic: { score: number | null; label: string | null; color: string };
   primaryBenefit: string;
+  benefitId: BenefitId;
   benefitDesc: string;
-  peakEpoc: number;
+  /** Calculado sin streams. */
+  estimated: boolean;
+  /** La sesión supera con mucho lo habitual. */
+  loadWarning: boolean;
 }
 
 export interface PowerProfileAnalysis {
@@ -682,167 +689,38 @@ export function predictRaceTimes(vo2max: number, activities: Activity[] = []): R
   });
 }
 
-export function calculateTrainingEffect(act: Activity, settings: UserSettings): TrainingEffectResult | null {
-  if (!act) return null;
+/** Color de texto de cada beneficio (chip y medidores). */
+const BENEFIT_COLOR: Record<BenefitId, string> = {
+  recovery: 'text-slate-500',
+  maintenance: 'text-blue-400',
+  base: 'text-blue-500',
+  tempo: 'text-emerald-500',
+  threshold: 'text-amber-500',
+  vo2: 'text-rose-500',
+  anaerobic: 'text-purple-600',
+  strength: 'text-slate-500',
+};
 
-  const sport = sportOf(act.type);
-  const isBike = sport === 'bike';
-  const profile = isBike ? settings.bike : settings.run;
-
-  const hrMax = Number(profile?.max) || 190;
-  const hrRest = Number(settings.fcReposo) || 50;
-  const lthr = Number(profile?.lthr) || 165;
-
-  let thresholdPower = 200;
-  if (isBike) {
-    thresholdPower = Number(settings.bike?.ftp) || 200;
-  } else {
-    const paceStr = settings.run?.thresholdPace || '4:30';
-    const [m, s] = paceStr.split(':');
-    const paceSecs = (parseInt(m) || 4) * 60 + (parseInt(s) || 30);
-    const weight = Number(settings.weight) || 75;
-    thresholdPower = (1000 / paceSecs) * weight * 1.05;
-  }
-
-  let aerobicScore = 0;
-  let anaerobicScore = 0;
-  let peakEpoc = 0;
-
-  if (act.streams_data?.heartrate?.data && act.streams_data?.time?.data) {
-    const hrs = act.streams_data.heartrate.data;
-    const tms = act.streams_data.time.data;
-
-    let epoc = 0;
-    const tau = 15.0;
-
-    for (let i = 1; i < hrs.length; i++) {
-      const dtMin = (tms[i] - tms[i - 1]) / 60;
-      if (dtMin > 0.5) continue;
-
-      const intensity = Math.max(0, (hrs[i] - hrRest) / (hrMax - hrRest));
-      const increment = 0.42 * Math.exp(4.5 * intensity);
-
-      epoc = epoc * Math.exp(-dtMin / tau) + (increment * dtMin);
-      if (epoc > peakEpoc) peakEpoc = epoc;
-    }
-
-    if (peakEpoc < 40) aerobicScore = peakEpoc / 40;
-    else if (peakEpoc < 100) aerobicScore = 1.0 + (peakEpoc - 40) / 60;
-    else if (peakEpoc < 200) aerobicScore = 2.0 + (peakEpoc - 100) / 100;
-    else if (peakEpoc < 350) aerobicScore = 3.0 + (peakEpoc - 200) / 150;
-    else aerobicScore = 4.0 + Math.min(1.0, (peakEpoc - 350) / 200);
-  } else {
-    const p = (act.hr_avg || 0) / hrMax;
-    const durMin = act.duration / 60;
-    const factor = p > 0.85 ? 1.4 : p > 0.75 ? 1.0 : 0.6;
-    aerobicScore = Math.min(5, (durMin / 45) * factor * (p * 4));
-  }
-
-  if (act.streams_data?.heartrate?.data) {
-    const hrs = act.streams_data.heartrate.data;
-    const tms = act.streams_data.time.data;
-    const watts = act.streams_data.watts?.data;
-    const speed = act.streams_data.velocity_smooth?.data;
-
-    let anaerobicPoints = 0;
-    let lastBurstTime = -300;
-
-    for (let i = 10; i < hrs.length; i += 5) {
-      const _dt = tms[i] - tms[i - 10];
-      const dHR = hrs[i] - hrs[i - 10];
-      const hrPct = hrs[i] / hrMax;
-
-      const fastHrRise = dHR > 5 && hrPct > 0.82;
-      const highIntense = hrPct > 0.94;
-
-      let workBurst = false;
-      if (watts) workBurst = watts[i] > thresholdPower * 1.35;
-      else if (speed) workBurst = speed[i] > 5.5;
-
-      if ((fastHrRise || highIntense || workBurst) && (tms[i] - lastBurstTime > 30)) {
-        let points = 0.5;
-        if (hrPct > 0.96) points = 1.2;
-        else if (hrPct > 0.90) points = 0.8;
-
-        anaerobicPoints += points;
-        lastBurstTime = tms[i];
-      }
-    }
-
-    if (anaerobicPoints < 2) anaerobicScore = anaerobicPoints / 2;
-    else if (anaerobicPoints < 5) anaerobicScore = 1.0 + (anaerobicPoints - 2) / 3;
-    else if (anaerobicPoints < 9) anaerobicScore = 2.0 + (anaerobicPoints - 5) / 4;
-    else if (anaerobicPoints < 15) anaerobicScore = 3.0 + (anaerobicPoints - 9) / 6;
-    else anaerobicScore = 4.0 + Math.min(1.0, (anaerobicPoints - 15) / 10);
-  }
-
-  let primaryBenefit = 'Recuperación';
-  let benefitDesc = 'Intensidad baja. Mejora la recuperación y prepara para entrenos más duros.';
-  let color = 'text-slate-500';
-
-  const aS = Number(aerobicScore.toFixed(1));
-  const anS = Number(anaerobicScore.toFixed(1));
-
-  if (aS >= 5.0 || anS >= 5.0) {
-    primaryBenefit = 'Sobre-esfuerzo';
-    benefitDesc = 'Carga extremadamente alta. Requiere descanso prolongado.';
-    color = 'text-rose-700';
-  } else if (anS > aS || (anS >= 3.0 && aS < 3.5)) {
-    if (anS >= 3.0) {
-      primaryBenefit = 'Capacidad Anaeróbica';
-      benefitDesc = 'Mejora tu capacidad de realizar y repetir esfuerzos cortos y explosivos.';
-      color = 'text-purple-600';
-    } else {
-      primaryBenefit = 'Sprint / Velocidad';
-      benefitDesc = 'Estimula las fibras rápidas y mejora la economía de esfuerzo a alta velocidad.';
-      color = 'text-purple-500';
-    }
-  } else {
-    if (aS >= 3.5) {
-      if (aS > 4.0) {
-        primaryBenefit = 'VO₂max muy alto';
-        benefitDesc = 'Mejora significativamente tu potencia aeróbica y velocidad de crucero.';
-        color = 'text-rose-600';
-      } else {
-        primaryBenefit = 'VO₂max';
-        benefitDesc = 'Estimula la capacidad de transporte de oxígeno y el consumo máximo.';
-        color = 'text-rose-500';
-      }
-    } else if (aS >= 3.0) {
-      const activityIF = parseFloat(String(act.intensity_factor)) || (act.hr_avg / lthr);
-      if (activityIF > 0.92) {
-        primaryBenefit = 'Umbral de Lactato';
-        benefitDesc = 'Fortalece tu capacidad de mantener ritmos altos durante mucho tiempo.';
-        color = 'text-amber-500';
-      } else if (activityIF > 0.82) {
-        primaryBenefit = 'Tempo';
-        benefitDesc = 'Entrenamiento de ritmo constante que mejora la eficiencia metabólica.';
-        color = 'text-emerald-500';
-      } else {
-        primaryBenefit = 'Base Aeróbica';
-        benefitDesc = 'Desarrolla resistencia a largo plazo mediante una intensidad aeróbica pura.';
-        color = 'text-blue-500';
-      }
-    } else if (aS >= 2.0) {
-      primaryBenefit = 'Mantenimiento';
-      benefitDesc = 'Carga adecuada para no perder tu nivel actual.';
-      color = 'text-blue-400';
-    }
-  }
-
-  const getFinalLabel = (s: number) =>
-    s >= 5.0 ? 'Sobre-esfuerzo' :
-    s >= 4.0 ? 'Muy alto' :
-    s >= 3.0 ? 'Alto' :
-    s >= 2.0 ? 'Mantenimiento' :
-    s >= 1.0 ? 'Ligero' : 'Sin beneficio';
-
+/**
+ * Beneficio de la sesión para la interfaz. El cálculo vive en `trainingBenefit.ts`; esto solo lo
+ * traduce a la forma que consume `useActivityMetrics`. `null` si no hay datos suficientes.
+ */
+export function calculateTrainingEffect(
+  act: Activity,
+  settings: UserSettings,
+  context?: BenefitContext,
+): TrainingEffectResult | null {
+  const b = trainingBenefit(act, settings, context);
+  if (!b || !b.id || !b.label) return null;
+  const color = BENEFIT_COLOR[b.id];
   return {
-    aerobic: { score: aS, label: getFinalLabel(aS), color },
-    anaerobic: { score: anS, label: getFinalLabel(anS), color: anS > 2 ? 'text-purple-500' : color },
-    primaryBenefit,
-    benefitDesc,
-    peakEpoc: Math.round(peakEpoc),
+    aerobic: { score: b.aerobic, label: b.aerobicBand, color },
+    anaerobic: { score: b.anaerobic, label: b.anaerobicBand, color: (b.anaerobic ?? 0) > 2 ? 'text-purple-500' : color },
+    primaryBenefit: b.label,
+    benefitId: b.id,
+    benefitDesc: b.description,
+    estimated: b.estimated,
+    loadWarning: b.loadWarning,
   };
 }
 
