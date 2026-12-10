@@ -21,11 +21,12 @@ Decisiones: D1–D7 = A (aprobadas 2026-12-10); D8 = A asumida. Detalle de cada 
 - Notas: la serie del PMC y las actividades llegan al detalle (`pmcSeries`, `activities`) para el contexto; observación del coach limitada a la deriva del pulso (la caída de ritmo en la 2.ª mitad queda fuera). La tarjeta del coach se adapta lo mínimo a `{ summary, tomorrow }`; el rediseño es del PR 3.
 
 ## PR 3 · Interfaz (`feat/beneficio-ui`)
-- [ ] 1. `AnalysisSidebar.jsx`: chip, medidores, «Estimado», sin EPOC, tarjeta del coach
-- [ ] 2. Revisión visual 390/1440 px, claro/oscuro, 5 casos de §10
-- [ ] 3. Reglas de diseño de `docs/design/forma.md`; sin tocar archivos de `ui-menores`
-- [ ] 4. E2E solo si cambian los `data-*`
-- [ ] 5. `npm run verify`
+- [x] 1. `AnalysisSidebar.jsx`: chip, medidores, «Estimado», sin EPOC, tarjeta del coach
+- [x] 2. Revisión visual 390/1440 px, claro/oscuro, 5 casos de §10
+- [x] 3. Reglas de diseño de `docs/design/forma.md`; sin tocar archivos de `ui-menores`
+- [x] 4. E2E solo si cambian los `data-*`
+- [x] 5. `npm run verify`
+- Notas: sin cambios en los `data-*` existentes (se añaden `notes`, `estimated`, `high-load`), así que no se amplían los E2E. Revisión visual con el mock de E2E en 390 y 1440 px, claro y oscuro: fuerza, sin etiqueta, chip largo y notas.
 
 ## Cierre
 - [ ] CHANGELOG.md, MEMORY.md, spec marcada como implementada
