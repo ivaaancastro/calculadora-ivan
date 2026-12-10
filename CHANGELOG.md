@@ -8,7 +8,7 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 ## [Unreleased]
 
 ### Fixed — Textos cortados a 320 px y héroe de Rendimiento (`fix/layout-320-y-hero`, PR 3 de `fix/ui-menores`)
-- `fix(layout):` `skin.css` ya no aplica `text-wrap: pretty` a los `<p>` con `truncate`/`whitespace-nowrap` (el nombre de la cabecera se partía en dos líneas); pestañas de Rendimiento, «Semana del…», «FC reposo» y los chips de picos caben a 320 px. El héroe de Rendimiento pone «Carga 7 d» a la derecha de la cifra (≈ 250 → 141 px de alto a 1440 px). E2E de DOM en `stats.spec.js`.
+- `fix(layout):` `skin.css` ya no aplica `text-wrap: pretty` a los `<p>` con `truncate`/`whitespace-nowrap` (el nombre de la cabecera se partía en dos líneas); pestañas de Rendimiento, «Semana del…» y los chips de picos caben a 320 px. El héroe de Rendimiento pone «Carga 7 d» a la derecha de la cifra (≈ 250 → 141 px de alto a 1440 px). E2E de DOM en `stats.spec.js`.
 
 ### Changed — Beneficio de la sesión y coach (`feat/beneficio-coach`, #234, #236, #238 y #239)
 - `feat(beneficio):` el beneficio sale de `utils/trainingBenefit.ts` (tiempo en 5 bandas por FC, potencia o ritmo, dosis aeróbica `5·(1−e^(−TSS/(88·f)))` escalada con el Fitness, anaeróbico solo con potencia o ritmo, tabla de reglas en orden). Etiquetas: Recuperación, Mantenimiento, Base aeróbica, Tempo, Umbral, VO₂ máx, Capacidad anaeróbica y Fuerza; «Sobre-esfuerzo» pasa a un aviso aparte («Carga muy alta»). Sin streams se estima desde TSS/IF y se marca «Estimado». Se retira el EPOC. Calibrado con datos reales (corte de Umbral en 40 %). Los 0 W cuentan como sesión; un ritmo umbral inválido anula el anaeróbico por ritmo.
