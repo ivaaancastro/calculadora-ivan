@@ -1,6 +1,6 @@
 # Backlog 2026-11 — Tablero de seguimiento
 
-Lo mantiene la sesión PM. Última actualización: 2026-12-02.
+Lo mantiene la sesión PM. Última actualización: 2026-12-10.
 **Producción:** las oleadas 1–3 (PR #166–#216) están en `main` desde el 2026-12-01 (release #213, `40a6171`). Los estados «En producción» tienen pendiente la prueba en iPhone real.
 
 Base auditada: `develop` @ `cb595b8` (igual que `main` salvo el merge de la release #165). Auditoría por lectura de código, sin ejecutar la app.
@@ -30,6 +30,8 @@ Base auditada: `develop` @ `cb595b8` (igual que `main` salvo el merge de la rele
 | B8a Recortes de arranque (P1–P5) | 4 | B8a | En producción (2026-12-09); falta medir bytes de red con sesión real | `fix/streams-columnas` (última) | #221, #222, #223, #224, #226, #227 | `b8a-p1-bienestar`, `b8a-p5-actividades`, `b8a-p2-arbol-visible`, `b8a-p3-streams`, `b8a-p4-columnas-streams` |
 | Fix seguridad: políticas RLS públicas | — | — | En producción (migraciones 009 y 010 aplicadas el 2026-12-04; código en #227) | `fix/rls-publico` | #225, #227 | `urgente-cerrar-pol-ticas` |
 | B8b Sincronización Strava (ruta A, reducida) | 4 | B8a | En producción (2026-12-10); migración 012 pendiente | `feat/b8b-ui-sincronizacion` (última) | #228, #229, #230, #231 | `b8b-strava` |
+| Beneficio de sesión (escala 0–5) y resumen del coach | 5 | B6 | En producción (2026-12-10, release #240); probado por el usuario con cuenta real | `feat/beneficio-ui` (última) | #234, #236, #238, #239, #240 | `beneficio-coach` |
+| Pendientes menores de interfaz | 5 | — | Parcial: modales del calendario (#235) y zonas de ritmo en español (#237) en producción; PR 3 (textos a 320 px y hueco del hero a 1440 px) en curso | `fix/ui-menores` | #233, #235, #237 | `ui-menores` |
 | B9 Integraciones de salud (investigación) | 4 | — | Pendiente | — | — | — |
 | B10 Marca, iOS y marketing | 5 | B9 (iOS) | Bloqueado | — | — | — |
 
@@ -83,7 +85,8 @@ Hecho en dos PR. #182: gráficas antes de Impacto y Coach, sin pestaña Detalle 
 
 ### B6 Lenguaje y no repetir
 - **Hecho:** fallos de lenguaje (#202), glosario único (#205), sin repeticiones (#208) y la Forma en panel propio con eje, línea 0 y banda óptima (#211). Revisado en navegador con datos simulados.
-- **Pendiente menor (visto al revisar):** zonas de ritmo en inglés («Zone 1…»); `coachInsights` compara beneficios que el motor no genera; a 320 px se cortan las cifras principales del detalle y la pestaña «Volumen» queda recortada (desplazable); hueco en el encabezado de Rendimiento en escritorio.
+- **Resuelto en #237 y #238 (release #240):** zonas de ritmo en español; `coachInsights` sustituido por `coachSummary`.
+- **Pendiente menor (en `ui-menores`, PR 3):** a 320 px se cortan las cifras principales del detalle y la pestaña «Volumen» queda recortada (desplazable); hueco en el encabezado de Rendimiento en escritorio.
 - **Escala del esfuerzo (resuelto, #210):** anillo, estado, banco de energía y glosario leen 0–100, la escala en la que se calcula.
 
 ### B8b Sincronización Strava
@@ -149,6 +152,9 @@ El 2026-11-28 se aprobaron las tres specs con las opciones recomendadas:
 - **#231 (2026-12-10):** B8b. Orden seguido: migración 011, `STRAVA_CLIENT_ID`, despliegue de las tres funciones y merge seguidos. El usuario confirmó que sincronizar funciona.
 - **Incidente de seguridad (2026-12-04):** las políticas `"Public Access"` dejaban `activities` y `profiles` abiertas a la clave anónima. Cerrado y verificado en producción (009, 010). Los tokens de `profiles` pudieron estar expuestos; la rotación de las claves de Intervals.icu y Strava la aplazó el usuario.
 - **Google Cloud:** proyecto suspendido por clave de Gemini filtrada (la app no usa Gemini); claves borradas y apelación enviada por el usuario. Pendiente limpiar la referencia `VITE_GEMINI_API_KEY` en `.env.example`, `src/main.jsx` y `playwright.config.js`.
+
+- **#240 (2026-12-10):** beneficio de sesión y resumen del coach, modales del calendario y zonas de ritmo. Vercel no creó el despliegue de Producción tras el merge (sin fallo registrado); se lanzó a mano desde `c89fc7c` y se verificó en producción. Si se repite, revisar la integración Git del proyecto en Vercel.
+- Pendiente aparte: traducir «Easy»/«Sprint» de `fitnessStatsEngine.ts` (solo si el usuario lo pide).
 
 ## Decisiones
 
