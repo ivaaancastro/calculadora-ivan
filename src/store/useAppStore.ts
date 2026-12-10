@@ -10,6 +10,7 @@
  */
 import { create } from 'zustand';
 import { calcZonesFromLTHR } from '../utils/zones';
+import { loadWaitUntil } from '../utils/stravaState';
 
 /**
  * Settings fisiológicos por defecto.
@@ -86,6 +87,13 @@ export interface AppStoreState {
   // ── Estado de la conexión con Strava ─────────────────────────────────────
   isStravaConnected: boolean;
   setStravaConnected: (isConnected: boolean) => void;
+  // Estado de la sincronización: última vez, aviso de reconexión, espera por límite y si el
+  // servidor aún no responde al estado (migración 011 sin aplicar).
+  stravaStatus: string | null;
+  stravaLastSyncAt: string | null;
+  stravaWaitUntil: number | null;
+  stravaUnavailable: boolean;
+  setStravaInfo: (info: Partial<Pick<AppStoreState, 'stravaStatus' | 'stravaLastSyncAt' | 'stravaWaitUntil' | 'stravaUnavailable'>>) => void;
 
   // ── Reset Global (Logout) ────────────────────────────────────────────────
   resetStore: () => void;
@@ -149,6 +157,11 @@ export const useAppStore = create<AppStoreState>((set) => ({
   // ── Estado de la conexión con Strava ─────────────────────────────────────
   isStravaConnected: false,
   setStravaConnected: (isConnected) => set({ isStravaConnected: isConnected }),
+  stravaStatus: null,
+  stravaLastSyncAt: null,
+  stravaWaitUntil: loadWaitUntil(),
+  stravaUnavailable: false,
+  setStravaInfo: (info) => set(info),
 
   // ── Reset Global (Logout) ────────────────────────────────────────────────
   resetStore: () => set({
@@ -159,5 +172,8 @@ export const useAppStore = create<AppStoreState>((set) => ({
     isDeepSyncing: false,
     deepSyncProgress: null,
     isStravaConnected: false,
+    stravaStatus: null,
+    stravaLastSyncAt: null,
+    stravaUnavailable: false,
   }),
 }));

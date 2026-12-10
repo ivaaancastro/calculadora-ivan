@@ -22,6 +22,7 @@ export function ActivitySubRoutes({
   isDeepSyncing,
   deepSyncProgress,
   handleDeepSync,
+  handleStravaSync,
   handleClearDb,
   handleBackFromProfile,
   location,
@@ -42,6 +43,7 @@ export function ActivitySubRoutes({
                 isDeepSyncing={isDeepSyncing}
                 deepSyncProgress={deepSyncProgress}
                 onDeepSync={handleDeepSync}
+                onStravaSync={handleStravaSync}
                 onClearDb={handleClearDb}
                 section={
                   new URLSearchParams(location.search).get('section') || 'general'

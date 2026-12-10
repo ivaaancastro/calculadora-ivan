@@ -19,6 +19,7 @@ vi.mock('../../../src/supabase', () => ({
         },
         from: vi.fn(),
         rpc: vi.fn(),
+        functions: { invoke: vi.fn() },
     }
 }));
 
@@ -59,6 +60,7 @@ describe('ProfilePage - Integración', () => {
         });
 
         supabase.rpc.mockResolvedValue({ error: null });
+        supabase.functions.invoke.mockResolvedValue({ data: { disconnected: true }, error: null });
 
         // Mock window.confirm
         originalConfirm = window.confirm;
@@ -98,11 +100,9 @@ describe('ProfilePage - Integración', () => {
         expect(window.confirm).toHaveBeenCalled();
 
         await waitFor(() => {
-            // Verifica que se llamó a deauthorize a Strava
-            expect(global.fetch).toHaveBeenCalledWith('https://www.strava.com/oauth/deauthorize', expect.objectContaining({
-                method: 'POST',
-                body: JSON.stringify({ access_token: 'fake-strava-token' })
-            }));
+            // La revocación va por la Edge Function (servidor); el navegador no llama a Strava ni ve el token
+            expect(supabase.functions.invoke).toHaveBeenCalledWith('strava-disconnect');
+            expect(global.fetch).not.toHaveBeenCalledWith('https://www.strava.com/oauth/deauthorize', expect.anything());
 
             // Verifica que se llamó a supabase.rpc('delete_user')
             expect(supabase.rpc).toHaveBeenCalledWith('delete_user');

@@ -4,8 +4,9 @@ import { useAppStore } from "../store/useAppStore";
 import { useQueryClient } from "@tanstack/react-query";
 import { getSportCategory } from "../utils/tssEngine";
 import toast from "react-hot-toast";
-// Refresco del token vía Edge Function `strava-token` (sin secreto en el cliente).
-import { refreshStravaToken } from "../services/stravaToken";
+// Strava vía Edge Functions: el navegador no ve ni el secreto ni el access token (B8b).
+import { stravaProxy, disconnectStravaServer, markStravaSynced, StravaApiError } from "../services/stravaProxy";
+import { nextQuarterHour, saveWaitUntil } from "../utils/stravaState";
 import { activityDayKey, planDayKey } from '../utils/dates';
 import { POWER_METER_KEY } from './useSportPresence';
 import { setActivityStreams, refreshRecentStreams } from './queries/useActivityStreamsQuery';
@@ -13,9 +14,9 @@ import { setActivityStreams, refreshRecentStreams } from './queries/useActivityS
 /**
  * useStravaSync — Sincronización con Strava.
  *
- * Responsabilidad única: gestión de tokens de Strava (obtención, refresco,
- * desconexión), descarga de resúmenes de actividades paginada, descarga de
- * streams/telemetría y deep sync (manual y automático).
+ * Responsabilidad única: desconexión de Strava, descarga de resúmenes de actividades
+ * paginada, descarga de streams/telemetría y deep sync (manual y automático). Los tokens
+ * viven en el servidor (`strava-proxy`); aquí no se leen ni se refrescan.
  *
  * Recibe `activities` y `plannedWorkouts` de useActivitiesData para calcular
  * existingIds y auto-completar workouts planificados.
@@ -23,55 +24,32 @@ import { setActivityStreams, refreshRecentStreams } from './queries/useActivityS
 export function useStravaSync({ activities, plannedWorkouts, deletePlannedWorkout }) {
   const {
     isStravaConnected, setStravaConnected,
-    setUploadState, setDeepSyncState,
+    setUploadState, setDeepSyncState, setStravaInfo,
   } = useAppStore();
+
+  // Tras un 429 se espera al siguiente cuarto de hora (las ventanas de Strava son de 15 min).
+  const startWait = useCallback(() => {
+    const until = nextQuarterHour();
+    saveWaitUntil(until);
+    setStravaInfo({ stravaWaitUntil: until });
+  }, [setStravaInfo]);
+
+  const needReconnect = useCallback(() => {
+    setStravaConnected(false);
+    setStravaInfo({ stravaStatus: 'reauth_required' });
+  }, [setStravaConnected, setStravaInfo]);
   const queryClient = useQueryClient();
 
-  // ── Strava: token management ─────────────────────────────────────────────
+  // ── Strava: desconexión ──────────────────────────────────────────────────
 
   const disconnectStrava = useCallback(async () => {
-    const { data: { session } } = await supabase.auth.getSession();
-    const userId = session?.user?.id;
-    if (!userId) return;
-    await supabase.from('profiles').update({
-      strava_access_token:  null,
-      strava_refresh_token: null,
-      strava_expires_at:    null,
-    }).eq('user_id', userId);
+    try {
+      await disconnectStravaServer();
+    } catch (e) {
+      console.error('Error al desconectar Strava:', e);
+    }
     setStravaConnected(false);
   }, [setStravaConnected]);
-
-  /** Devuelve un access token válido, refrescándolo automáticamente si ha caducado. */
-  const getValidStravaToken = useCallback(async () => {
-    const { data: { session } } = await supabase.auth.getSession();
-    const userId = session?.user?.id;
-
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('strava_access_token, strava_refresh_token, strava_expires_at')
-      .eq('user_id', userId)
-      .single();
-
-    if (!profile?.strava_access_token) throw new Error('No conectado a Strava.');
-
-    // Refrescar si caduca en menos de 5 minutos
-    const nowSeconds = Math.floor(Date.now() / 1000);
-    if (profile.strava_expires_at && nowSeconds >= profile.strava_expires_at - 300) {
-      try {
-        const newTokens = await refreshStravaToken(profile.strava_refresh_token);
-        await supabase.from('profiles').update({
-          strava_access_token:  newTokens.access_token,
-          strava_refresh_token: newTokens.refresh_token,
-          strava_expires_at:    newTokens.expires_at,
-        }).eq('user_id', userId);
-        return newTokens.access_token;
-      } catch {
-        await disconnectStrava();
-        throw new Error('Sesión de Strava caducada. Reconecta tu cuenta.');
-      }
-    }
-    return profile.strava_access_token;
-  }, [disconnectStrava]);
 
   // ── Strava: descarga de telemetría ───────────────────────────────────────
 
@@ -94,29 +72,26 @@ export function useStravaSync({ activities, plannedWorkouts, deletePlannedWorkou
       }
 
       if (!stravaId) return null;
-      const token = await getValidStravaToken();
 
-      const [streamsRes, lapsRes] = await Promise.all([
-        fetch(
-          `https://www.strava.com/api/v3/activities/${stravaId}/streams?keys=time,heartrate,watts,velocity_smooth,altitude,cadence,latlng&key_by_type=true`,
-          { headers: { Authorization: `Bearer ${token}` } }
-        ),
-        fetch(
-          `https://www.strava.com/api/v3/activities/${stravaId}/laps`,
-          { headers: { Authorization: `Bearer ${token}` } }
-        ),
+      const [streamsRes, lapsRes] = await Promise.allSettled([
+        stravaProxy('streams', { id: stravaId }),
+        stravaProxy('laps', { id: stravaId }),
       ]);
 
-      if (streamsRes.status === 429) {
-        toast.error('Límite de peticiones de Strava alcanzado (100 peticiones / 15 min). Inténtalo más tarde.');
-        return { error: 'rate_limit' };
+      if (streamsRes.status === 'rejected') {
+        const err = streamsRes.reason;
+        if (err instanceof StravaApiError && err.status === 429) {
+          startWait();
+          toast.error('Strava pide esperar unos minutos antes de seguir descargando. Inténtalo más tarde.');
+          return { error: 'rate_limit' };
+        }
+        if (err instanceof StravaApiError && err.status === 401) needReconnect();
+        return null;
       }
 
-      if (!streamsRes.ok) return null;
-
-      const streams         = await streamsRes.json();
-      const laps            = lapsRes.ok ? await lapsRes.json() : [];
-      const enrichedStreams  = { ...streams, laps };
+      const streams = streamsRes.value;
+      const laps = lapsRes.status === 'fulfilled' && Array.isArray(lapsRes.value) ? lapsRes.value : [];
+      const enrichedStreams = { ...streams, laps };
 
       await supabase.from('activities')
         .update({ streams_data: enrichedStreams })
@@ -129,7 +104,7 @@ export function useStravaSync({ activities, plannedWorkouts, deletePlannedWorkou
       console.error('Error descargando telemetría:', e);
       return null;
     }
-  }, [getValidStravaToken, queryClient]);
+  }, [queryClient, startWait, needReconnect]);
 
   // ── Strava: sincronización de resúmenes + auto-completado de planes ──────
 
@@ -155,7 +130,6 @@ export function useStravaSync({ activities, plannedWorkouts, deletePlannedWorkou
       if (!userId) throw new Error('Sesión no válida');
 
       setUploadState(true, 'Buscando historial...');
-      const accessToken = await getValidStravaToken();
 
       let page       = 1;
       let hasMore    = true;
@@ -163,33 +137,35 @@ export function useStravaSync({ activities, plannedWorkouts, deletePlannedWorkou
       const existingIds = new Set(activities.map((a) => String(a.strava_id)));
 
       // Optimización: sólo pedir actividades posteriores a la última registrada
-      let afterParam = '';
+      let afterEpoch;
       const stravaActs = activities.filter(a => a.strava_id);
       if (stravaActs.length > 0) {
         const latest = stravaActs.reduce((latest, curr) =>
           new Date(curr.date) > new Date(latest.date) ? curr : latest
         );
         const epoch = Math.floor(new Date(latest.date).getTime() / 1000) - 86400;
-        afterParam  = `&after=${epoch}`;
+        afterEpoch  = Math.max(0, epoch);
       }
 
       // ── Fase 1: Descarga de resúmenes (paginada) ────────────────────
       while (hasMore) {
         setUploadState(true, `Sincronizando pág. ${page}...`);
 
-        const response = await fetch(
-          `https://www.strava.com/api/v3/athlete/activities?per_page=200&page=${page}${afterParam}`,
-          { headers: { Authorization: `Bearer ${accessToken}` } }
-        );
-
-        if (response.status === 401) {
-          await disconnectStrava();
-          throw new Error('Sesión de Strava caducada. Reconecta tu cuenta.');
+        let stravaActivities;
+        try {
+          stravaActivities = await stravaProxy('activities', { page, per_page: 200, after: afterEpoch });
+        } catch (err) {
+          if (err instanceof StravaApiError && err.status === 401) {
+            needReconnect();
+            throw new Error('Hay que volver a conectar Strava.');
+          }
+          if (err instanceof StravaApiError && err.status === 429) {
+            startWait();
+            throw new Error('Strava pide esperar unos minutos. Vuelve a sincronizar más tarde.');
+          }
+          throw new Error('Error conectando con Strava');
         }
-        if (!response.ok) throw new Error('Error conectando con Strava');
-
-        const stravaActivities = await response.json();
-        if (stravaActivities.length === 0) { hasMore = false; break; }
+        if (!Array.isArray(stravaActivities) || stravaActivities.length === 0) { hasMore = false; break; }
 
         const newRows = stravaActivities
           .filter((act) => !existingIds.has(String(act.id)))
@@ -255,6 +231,10 @@ export function useStravaSync({ activities, plannedWorkouts, deletePlannedWorkou
         refreshRecentStreams(queryClient); // solo los streams que falten (consulta incremental)
       }
 
+      // La lista ya está al día: se anota aquí, sin esperar a la telemetría (fase 2, más lenta).
+      const syncedAt = await markStravaSynced();
+      if (syncedAt) setStravaInfo({ stravaLastSyncAt: syncedAt, stravaStatus: 'active' });
+
       // ── Fase 2: Deep Sync automático (telemetría de nuevas actividades) ──
       const { data: { session: sess } } = await supabase.auth.getSession();
       const { data: withoutStreams } = await supabase
@@ -291,7 +271,7 @@ export function useStravaSync({ activities, plannedWorkouts, deletePlannedWorkou
     }
   }, [
     activities, plannedWorkouts, deletePlannedWorkout,
-    getValidStravaToken, disconnectStrava,
+    startWait, needReconnect, setStravaInfo,
     setUploadState, setDeepSyncState, queryClient, fetchActivityStreams,
   ]);
 
@@ -317,10 +297,7 @@ export function useStravaSync({ activities, plannedWorkouts, deletePlannedWorkou
       return;
     }
 
-    if (!window.confirm(
-      `Se van a descargar los datos milimétricos de ${toSync.length} actividades.\n\n¿Empezamos?`
-    )) return;
-
+    toast(`Descargando datos de ${toSync.length} actividades…`);
     setDeepSyncState(true, { current: 1, total: toSync.length });
 
     try {
@@ -335,7 +312,7 @@ export function useStravaSync({ activities, plannedWorkouts, deletePlannedWorkou
         await new Promise(r => setTimeout(r, 100));
       }
       if (hitRateLimit) {
-        toast.info('Sincronización pausada por límite de peticiones de Strava (100 req/15 min). Puedes continuar más tarde.');
+        toast('Sincronización pausada: Strava pide esperar unos minutos. Puedes continuar más tarde.');
       } else {
         toast.success('Datos y mapas completados.');
       }

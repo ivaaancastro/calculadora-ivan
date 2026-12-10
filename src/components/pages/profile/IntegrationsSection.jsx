@@ -1,11 +1,31 @@
 import React from 'react';
-import { Link2, Cloud, Loader2, Hash, KeyRound } from 'lucide-react';
+import { Link2, Cloud, Loader2, Hash, KeyRound, RefreshCw } from 'lucide-react';
+import { useAppStore } from '../../../store/useAppStore';
+import { useStravaView } from '../../../hooks/useStravaView';
+import StravaConnect from '../../common/StravaConnect';
 import { SettingsGroup, SettingsRow, SettingsBlock, ROW_BUTTON, ROW_INPUT } from './SettingsSection';
 
-export const IntegrationsSection = ({ formData, isSyncingIntervals, intervalsSyncProgress, handleSyncIntervals, syncPreview, setSyncPreview, handleApplySyncedProfile, handleChange }) => {
+export const IntegrationsSection = ({ formData, isSyncingIntervals, intervalsSyncProgress, handleSyncIntervals, syncPreview, setSyncPreview, handleApplySyncedProfile, handleChange, onStravaSync }) => {
     const connected = !!(formData.intervalsId && formData.intervalsKey);
+    const stravaConnected = useAppStore((st) => st.isStravaConnected);
+    const uploading = useAppStore((st) => st.uploading);
+    const stravaView = useStravaView();
     return (
         <div className="space-y-8">
+            {stravaView.enabled && !stravaView.unavailable && (
+                <SettingsGroup title="Strava">
+                    <SettingsRow icon={RefreshCw} title="Sincronización" hint={stravaConnected || stravaView.kind === 'reconnect' ? stravaView.text : 'Conecta Strava para traer tus actividades'} data-strava="settings-row">
+                        {stravaConnected && stravaView.kind !== 'reconnect' ? (
+                            <>
+                                {stravaView.badge && <span data-strava="badge" className="text-[12px] font-semibold text-positive-ink whitespace-nowrap">{stravaView.badge}</span>}
+                                <button type="button" data-strava="sync" onClick={onStravaSync} disabled={!onStravaSync || uploading || !stravaView.canSync} className={ROW_BUTTON}>
+                                    <RefreshCw size={14} className={uploading ? 'animate-spin' : ''} /> Sincronizar
+                                </button>
+                            </>
+                        ) : <StravaConnect />}
+                    </SettingsRow>
+                </SettingsGroup>
+            )}
             <SettingsGroup title="Servicios conectados">
                 <SettingsRow icon={Link2} title="Intervals.icu" hint="Métricas de Garmin, Oura y Whoop">
                     <span

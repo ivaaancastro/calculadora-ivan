@@ -7,6 +7,12 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Added — Estado de la sincronización con Strava (`feat/b8b-ui-sincronizacion`, B8b PR 2-lite)
+- `feat(strava):` «Última sincronización hace X» + «Al día» en Actividades y en Ajustes → Cuentas (fila Strava con botón «Sincronizar»); `strava_mark_synced()` tras traer la lista. Tirar hacia abajo sincroniza en el móvil. Estados «Strava pide esperar; vuelve a las HH:MM» (tras un 429, hasta el siguiente cuarto de hora, en `sessionStorage`) y «Hay que volver a conectar Strava». Sin la migración 011 no se muestra «Conectar» ni se rompe nada. Se quita el `window.confirm` del deep sync. `VITE_STRAVA_ENABLED=false` oculta Strava. `formatRelativeTime` en `utils/dates.js`.
+
+### Security — Tokens de Strava fuera del navegador (`feat/b8b-tokens-servidor`, B8b PR 1)
+- `feat(strava):` migración `011_strava_connections.sql` (RLS sin políticas, solo service role; `strava_status()`), `strava-token` guarda en servidor, `strava-proxy` (lista blanca `activities`/`streams`/`laps`) y `strava-disconnect`. El cliente ya no lee ni refresca tokens. Las columnas `profiles.strava_*` se borran en la 012 (PR aparte). Pasos del usuario en `supabase/functions/strava-token/README.md`.
+
 ### Security — Cierre de las políticas RLS públicas (`fix/rls-publico`)
 - `fix(seguridad):` migración `009_drop_public_rls.sql`. Elimina las políticas `"Public Access"` (`activities`) y `"Public Access Profiles"` (`profiles`), `USING (true)` para `public`, que con la clave anónima permitían leer, editar y borrar datos de todos los usuarios, incluidos los tokens de integraciones de `profiles`. Revoca los privilegios de `anon` sobre las tablas y `TRUNCATE/TRIGGER/REFERENCES` de `authenticated`, restringe `delete_user()` a usuarios con sesión y limita la subida de avatares a usuarios con sesión, a su carpeta `<uid>/` y a 2 MB de imagen. Test `rlsPolicies.test.js` (falla si una migración deja una política abierta) y `scripts/check-rls.mjs` (comprobación manual con la clave anónima). Migraciones 009 y 010 (`schema_migrations` cerrada) ya aplicadas en producción el 2026-12-04.
 
