@@ -131,7 +131,7 @@ Marcadas con la opción recomendada primero.
 | 0b | Deporte = fuerza (si D4 = A) | **Fuerza** (sin medidores) |
 | 1 | Anaeróbico medido ≥ 2,5 **y** ≥ 4 esfuerzos cortos de ≥ 120 % del FTP / ≥ 110 % velocidad umbral | **Capacidad anaeróbica** |
 | 2 | Tiempo ≥ 103 % LTHR (o ≥ 106 % FTP) ≥ 6 min **y** ≥ 15 % de la sesión | **VO₂ máx** |
-| 3 | Z4 + Z5 (94–102 % LTHR / 91–105 % FTP) ≥ 10 min **y** ≥ 30 % de la sesión | **Umbral** |
+| 3 | Z4 + Z5 (94–102 % LTHR / 91–105 % FTP) ≥ 10 min **y** ≥ 40 % de la sesión | **Umbral** |
 | 4 | Z3 y superiores ≥ 20 min **y** ≥ 30 % de la sesión | **Tempo** |
 | 5 | Aeróbico ≥ 1,5 | **Base aeróbica** |
 | 6 | 1,0 ≤ aeróbico < 1,5 | **Mantenimiento** |

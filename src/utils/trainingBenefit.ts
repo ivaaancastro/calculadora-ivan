@@ -42,7 +42,7 @@ export const HR_MAX_JUMP = 40;
 export const VO2_MIN_MIN = 6;
 export const VO2_MIN_SHARE = 0.15;
 export const THRESHOLD_MIN_MIN = 10;
-export const THRESHOLD_MIN_SHARE = 0.30;
+export const THRESHOLD_MIN_SHARE = 0.40;
 export const TEMPO_MIN_MIN = 20;
 export const TEMPO_MIN_SHARE = 0.30;
 
