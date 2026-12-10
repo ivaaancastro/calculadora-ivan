@@ -5,7 +5,7 @@
 - **Título:** Cuatro pendientes menores de interfaz: modales del Calendario, textos cortados a 320 px, textos en inglés y hueco del encabezado de Rendimiento.
 - **Autor:** agente (sesión `ui-menores`)
 - **Fecha:** 2026-12-10
-- **Estado:** pendiente de aprobación (solo especificación; sin código)
+- **Estado:** aprobada por el usuario (2026-12-10), decisiones D1–D5 = A; en implementación
 
 ## 2. Objetivo
 Corregir cuatro defectos visibles de la interfaz, cada uno en un PR pequeño a `develop`, sin cambiar cifras ni comportamiento de datos, y dejar pruebas de DOM (basadas en esperas, sin comparar capturas) que los vigilen.
@@ -82,3 +82,6 @@ Los datos de entrada que vienen de fuera (nombres de actividades de Strava/Inter
 - **Decisiones del usuario:** D1 reparto en PR; D2 préstamos («Fitness», siglas); D3 nombres de las zonas de ritmo; D4 forma del héroe. Ver `plan.md`.
 - **Riesgos.** Portal: cualquier CSS que dependiera de estar dentro de la página (p. ej. `.glass-nav` o escalas) debe revisarse; los tests con `renderToStaticMarkup` fallan hasta migrarlos. Teclado iOS: no reproducible en Playwright; se simula con `visualViewport` y se anota como pendiente de prueba en iPhone real.
 - Fuera de alcance, para un PR posterior de otra sesión: «Easy» y «Sprint» de `fitnessStatsEngine.ts`.
+
+## 9. Decisiones aprobadas (2026-12-10)
+D1 = A: 3 PR (modales / lenguaje / 320 px + héroe). D2 = A: «Fitness» y CTL/ATL/TSB se quedan. D3 = A: zonas de ritmo con los 7 nombres de FC. D4 = A: héroe con Forma a la izquierda y «Carga 7 d» a la derecha. D5 = A: «Easy»/«Sprint» de `fitnessStatsEngine.ts` en un PR posterior.
