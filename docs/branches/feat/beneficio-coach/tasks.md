@@ -29,4 +29,4 @@ Decisiones: D1–D7 = A (aprobadas 2026-12-10); D8 = A asumida. Detalle de cada 
 - Notas: sin cambios en los `data-*` existentes (se añaden `notes`, `estimated`, `high-load`), así que no se amplían los E2E. Revisión visual con el mock de E2E en 390 y 1440 px, claro y oscuro: fuerza, sin etiqueta, chip largo y notas.
 
 ## Cierre
-- [ ] CHANGELOG.md, MEMORY.md, spec marcada como implementada
+- [x] CHANGELOG.md, MEMORY.md, spec marcada como implementada
