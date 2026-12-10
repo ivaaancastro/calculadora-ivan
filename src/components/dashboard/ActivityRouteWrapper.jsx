@@ -11,7 +11,7 @@ const ActivityDetailPage = React.lazy(() =>
  * Wrapper para inyectar la actividad basada en el ID de la URL.
  * Extraído de Dashboard.jsx para cumplir SRP.
  */
-export function ActivityRouteWrapper({ activities, settings, fetchActivityStreams, deleteActivity }) {
+export function ActivityRouteWrapper({ activities, settings, fetchActivityStreams, deleteActivity, pmcSeries }) {
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -46,6 +46,8 @@ export function ActivityRouteWrapper({ activities, settings, fetchActivityStream
           fetchStreams={fetchActivityStreams}
           onBack={handleBack}
           onDelete={handleDelete}
+          activities={activities}
+          pmcSeries={pmcSeries}
         />
         </>
       </Suspense>

@@ -23,7 +23,7 @@ import { ClimbsCard } from '../activity/detail/ClimbsCard';
 import { getBlocksForSport, getTabsForSport, getZoneOptions, getMetricsForSport } from '../../utils/activityMetricsBySport';
 import { formatDayShort } from '../../utils/dates';
 
-export const ActivityDetailPage = ({ activity, settings, fetchStreams, onBack, onDelete }) => {
+export const ActivityDetailPage = ({ activity, settings, fetchStreams, onBack, onDelete, activities, pmcSeries }) => {
     const ct = useChartTheme();
     const del = useConfirmDeleteActivity(onDelete, onBack);
     const { streams, loadingStreams } = useActivityStreams(activity, fetchStreams);
@@ -50,7 +50,7 @@ export const ActivityDetailPage = ({ activity, settings, fetchStreams, onBack, o
         proMetrics,
         trainingEffect,
         fitnessAnalysis
-    } = useActivityMetrics(activity, streams, settings);
+    } = useActivityMetrics(activity, streams, settings, activities, pmcSeries);
 
     const blocks = getBlocksForSport(sport);
     const route = useMemo(() => routeOf(streams, sport), [streams, sport]);

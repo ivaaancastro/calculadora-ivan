@@ -37,6 +37,13 @@ describe('secciones de Ajustes', () => {
     expect(screen.getByText('Auto-Detectar LTHR')).toBeInTheDocument();
     expect(screen.getByText('Zonas de Carrera')).toBeInTheDocument();
   });
+  it('las zonas de ritmo salen en español, también con etiquetas inglesas ya guardadas', () => {
+    const guardadas = form.run.paceZones.map((z, i) => ({ ...z, label: i < 4 ? `Zone ${i + 1}` : `Zone 5${'abc'[i - 4]}` }));
+    const viejo = { ...form, run: { ...form.run, paceZones: guardadas } };
+    const { container } = render(<ZonesSection formData={viejo} activeTab="run" setActiveTab={noop} isScanning={false} pureActs={[]} handleAutoDetectLTHR={noop} handleChange={noop} handleZoneChange={noop} handleZonesMode={noop} />);
+    expect(container.textContent).not.toMatch(/Zone \d/);
+    expect(screen.getAllByText('Supraumbral').length).toBeGreaterThanOrEqual(2);
+  });
   it('Integraciones indica no configurado', () => {
     render(<IntegrationsSection formData={form} isSyncingIntervals={false} intervalsSyncProgress="" handleSyncIntervals={noop} syncPreview={null} setSyncPreview={noop} handleApplySyncedProfile={noop} handleChange={noop} />);
     expect(screen.getByText('No configurado')).toBeInTheDocument();

@@ -230,6 +230,7 @@ const Dashboard = () => {
             fetchActivityStreams={fetchActivityStreams}
             deleteActivity={deleteActivity}
             currentMetrics={currentMetrics}
+            pmcSeries={pmcSeries}
             updateProfile={updateProfile}
             isDeepSyncing={isDeepSyncing}
             deepSyncProgress={deepSyncProgress}

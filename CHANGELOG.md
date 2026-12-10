@@ -7,6 +7,17 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Changed — Beneficio de la sesión y coach (`feat/beneficio-coach`, #234, #236, #238 y #239)
+- `feat(beneficio):` el beneficio sale de `utils/trainingBenefit.ts` (tiempo en 5 bandas por FC, potencia o ritmo, dosis aeróbica `5·(1−e^(−TSS/(88·f)))` escalada con el Fitness, anaeróbico solo con potencia o ritmo, tabla de reglas en orden). Etiquetas: Recuperación, Mantenimiento, Base aeróbica, Tempo, Umbral, VO₂ máx, Capacidad anaeróbica y Fuerza; «Sobre-esfuerzo» pasa a un aviso aparte («Carga muy alta»). Sin streams se estima desde TSS/IF y se marca «Estimado». Se retira el EPOC. Calibrado con datos reales (corte de Umbral en 40 %). Los 0 W cuentan como sesión; un ritmo umbral inválido anula el anaeróbico por ritmo.
+- `feat(coach):` `coachSummary.js` y `sessionContext.js` sustituyen a `coachInsights.js`: 2–4 frases deterministas en tuteo, sin nombrar el beneficio ni repetir cifras, ≤ 280 caracteres, con «Para mañana» solo en sesiones de ayer u hoy. Usan el Fitness de la víspera, la Forma, la carga de 7 días, el TSS habitual y los días duros seguidos.
+- `feat(beneficio):` la tarjeta del detalle muestra escala «x / 5», «—» con motivo, notas «Estimado» y «Carga muy alta», chip «Fuerza» sin medidores y un estado sin etiqueta.
+
+### Fixed — Zonas de ritmo en español (`fix/lenguaje-zonas-ritmo`, PR 2 de `fix/ui-menores`)
+- `fix(zonas):` las 7 zonas de ritmo se llamaban «Zone 1…5c». Ahora usan los nombres de las zonas de FC (Recuperación … Anaeróbico) y Ajustes → Zonas los pinta por posición, así que también se corrigen los perfiles que ya guardaron las etiquetas en inglés. Barrido de inglés visible: sin más casos (quedan «Easy»/«Sprint» de `fitnessStatsEngine.ts`, en PR aparte).
+
+### Fixed — Modales del Calendario dentro de la pantalla (`fix/modales-portal`, PR 1 de `fix/ui-menores`)
+- `fix(calendario):` el visor y el planificador se abrían fuera de pantalla en móvil (el carril del pager tiene `transform`). `Modal` va ahora en un portal a `document.body`; `planner` y `viewer` usan `dvh`, zona segura y la altura visible del teclado (`--vv-h`). E2E a 390, 320 y 1440 px.
+
 ### Added — Estado de la sincronización con Strava (`feat/b8b-ui-sincronizacion`, B8b PR 2-lite)
 - `feat(strava):` «Última sincronización hace X» + «Al día» en Actividades y en Ajustes → Cuentas (fila Strava con botón «Sincronizar»); `strava_mark_synced()` tras traer la lista. Tirar hacia abajo sincroniza en el móvil. Estados «Strava pide esperar; vuelve a las HH:MM» (tras un 429, hasta el siguiente cuarto de hora, en `sessionStorage`) y «Hay que volver a conectar Strava». Sin la migración 011 no se muestra «Conectar» ni se rompe nada. Se quita el `window.confirm` del deep sync. `VITE_STRAVA_ENABLED=false` oculta Strava. `formatRelativeTime` en `utils/dates.js`.
 
