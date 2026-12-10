@@ -5,7 +5,7 @@
 - **Título:** Beneficio principal de la sesión (estilo Garmin) y resumen del coach, recalculados con tiempo en zonas y carga
 - **Autor:** agente (sesión `beneficio-coach`)
 - **Fecha:** 2026-12-10
-- **Estado:** decisiones D1–D7 aprobadas (opción A) el 2026-12-10; D8 sin respuesta explícita, se asume A (recomendada) hasta que el usuario diga otra cosa. Implementación pendiente por PR (ver `tasks.md`).
+- **Estado:** implementada (PR #236 cálculo, #238 coach, #239 interfaz). Decisiones D1–D7 aprobadas (opción A) el 2026-12-10; D8 = A confirmada. Pendiente menor: caída de ritmo en la segunda mitad (§8.1, frase 3).
 
 ## 2. Objetivo
 Que el beneficio de cada sesión («Base aeróbica», «Umbral», «VO₂ máx»…) salga de reglas comprobables sobre el tiempo en zonas y la carga relativa a la forma del usuario, y que el resumen del coach sea corto, útil, coherente con ese beneficio y con una recomendación para mañana. Todo con reglas deterministas: sin IA generativa ni llamadas externas.
@@ -208,23 +208,23 @@ Además: una prueba de **coherencia de nombres** entre el beneficio, el glosario
 - Se elimina el código muerto (`title`, `score`, `conclusion`) o se usa.
 
 ## 9. Requisitos funcionales
-- [ ] RF-1: el beneficio se calcula con el modelo de §7 y devuelve etiqueta, medidores (o `null`), aviso de carga y nivel de confianza («medido» / «estimado» / «sin datos»).
-- [ ] RF-2: la dosis aeróbica sale del TSS de `calculateActivityTSS` y se escala con el CTL del usuario.
-- [ ] RF-3: el medidor anaeróbico solo se calcula con vatios o ritmo; sin ellos es `null` y la interfaz muestra «—».
-- [ ] RF-4: las etiquetas salen de la tabla de §7.3 (primera regla que se cumple) sobre minutos en zonas.
-- [ ] RF-5: el modo sin streams usa TSS/IF, en minutos, y se marca como estimado.
-- [ ] RF-6: nombres y explicaciones de etiquetas, solo desde `utils/glossary.js`.
-- [ ] RF-7: el coach genera 2–4 frases deterministas, coherentes con la etiqueta, sin repetir cifras visibles, con «Para mañana».
-- [ ] RF-8: el coach usa Fitness, Fatiga, Forma y carga de 7 días de los datos ya cargados, y funciona sin ellos.
-- [ ] RF-9: la interfaz del detalle muestra el chip, los medidores (con «—» si no se miden), la nota «Estimado» y el resumen del coach, en 390 y 1440 px, claro y oscuro, sin desbordes.
+- [x] RF-1: el beneficio se calcula con el modelo de §7 y devuelve etiqueta, medidores (o `null`), aviso de carga y nivel de confianza («medido» / «estimado» / «sin datos»).
+- [x] RF-2: la dosis aeróbica sale del TSS de `calculateActivityTSS` y se escala con el CTL del usuario.
+- [x] RF-3: el medidor anaeróbico solo se calcula con vatios o ritmo; sin ellos es `null` y la interfaz muestra «—».
+- [x] RF-4: las etiquetas salen de la tabla de §7.3 (primera regla que se cumple) sobre minutos en zonas.
+- [x] RF-5: el modo sin streams usa TSS/IF, en minutos, y se marca como estimado.
+- [x] RF-6: nombres y explicaciones de etiquetas, solo desde `utils/glossary.js`.
+- [x] RF-7: el coach genera 2–4 frases deterministas, coherentes con la etiqueta, sin repetir cifras visibles, con «Para mañana».
+- [x] RF-8: el coach usa Fitness, Fatiga, Forma y carga de 7 días de los datos ya cargados, y funciona sin ellos.
+- [x] RF-9: la interfaz del detalle muestra el chip, los medidores (con «—» si no se miden), la nota «Estimado» y el resumen del coach, en 390 y 1440 px, claro y oscuro, sin desbordes.
 
 ## 10. Criterios de aceptación
-- [ ] Las 15 pruebas fijas de §7.5 pasan y cubren los fallos F1, F2, F4, F5, F8.
-- [ ] Sobre la muestra real (misma consulta en solo lectura, con más actividades), ninguna etiqueta supera el 35 % de las carreras y «Mantenimiento» no supera el 25 %; **cero** bicis suaves con «Sobre-esfuerzo» ni «Capacidad anaeróbica»; el senderismo de 3 h no es «Recuperación».
-- [ ] No existe ninguna cadena de etiqueta repetida a mano fuera de `glossary.js` (trinquete).
-- [ ] El texto del coach nunca contradice la etiqueta (batería de pruebas por etiqueta × contexto) y respeta §8.4.
-- [ ] `npm run verify` en verde y el CI < 5 min.
-- [ ] Capturas antes/después en 390 y 1440 px, claro y oscuro, de: chip largo («Capacidad anaeróbica»), medidor con «—», sesión «Estimado», coach con 4 frases, sin streams.
+- [x] Las 15 pruebas fijas de §7.5 pasan y cubren los fallos F1, F2, F4, F5, F8.
+- [ ] Sobre la muestra real (misma consulta en solo lectura, con más actividades), ninguna etiqueta supera el 35 % de las carreras y «Mantenimiento» no supera el 25 %; **cero** bicis suaves con «Sobre-esfuerzo» ni «Capacidad anaeróbica»; el senderismo de 3 h no es «Recuperación». — **Parcial:** calibrado con 30 carreras (Base 11/30 ≈ 37 %, aceptado por revisión); no se repitió con una muestra mayor.
+- [x] No existe ninguna cadena de etiqueta repetida a mano fuera de `glossary.js` (trinquete).
+- [x] El texto del coach nunca contradice la etiqueta (batería de pruebas por etiqueta × contexto) y respeta §8.4.
+- [x] `npm run verify` en verde y el CI < 5 min.
+- [ ] Capturas antes/después en 390 y 1440 px, claro y oscuro, de: chip largo («Capacidad anaeróbica»), medidor con «—», sesión «Estimado», coach con 4 frases, sin streams. — **Parcial:** capturas del después en 390 y 1440 px, claro y oscuro (fuerza, sin etiqueta, chip largo, notas); sin «antes» ni caso «sin streams» real.
 
 ## 11. Diseño técnico
 - **Utilidades:** nuevo `src/utils/trainingBenefit.ts` (modelo puro y constantes); `calculateTrainingEffect` pasa a ser un envoltorio o se elimina (sin usos fuera de `useActivityMetrics`); nuevo `src/utils/coachSummary.js` (sustituye a `coachInsights.js`) y `src/utils/sessionContext.js` (Fitness/Fatiga/Forma y carga de 7 días a partir de `calculatePMC`/`load.js`, sin consulta nueva).
