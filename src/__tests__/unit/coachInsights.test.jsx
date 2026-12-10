@@ -41,7 +41,7 @@ describe('buildCoachInsights', () => {
 
 describe('AnalysisSidebar · Comentarios del entrenador', () => {
     const base = { showMap: false, activity: {}, streams: null, themeColor: '#000', activePayload: null };
-    const te = { primaryBenefit: 'Mantenimiento', benefitColor: 'text-slate-500', aerobic: 1, anaerobic: 0, aerobicLabel: 'a', anaerobicLabel: 'b', description: 'd', peakEpoc: 0 };
+    const te = { primaryBenefit: 'Mantenimiento', benefitColor: 'text-slate-500', aerobic: 1, anaerobic: 0, aerobicLabel: 'a', anaerobicLabel: 'b', description: 'd' };
 
     it('no pinta la tarjeta sin frases', () => {
         render(<AnalysisSidebar {...base} trainingEffect={te} fitnessAnalysis={{ insights: [] }} />);

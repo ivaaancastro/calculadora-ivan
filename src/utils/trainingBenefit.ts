@@ -218,15 +218,25 @@ const cleanHr = (hr: number[], time: number[]): number[] =>
     return v;
   });
 
-const bandsFrom = (values: number[], time: number[], mins: number[], scale: number): Bands => {
+/**
+ * Tiempo por banda. `zeroIsData`: con potencia, 0 W (sin pedalear) es dato y cuenta como Z1, para que
+ * los porcentajes sean sobre la sesión y no sobre el tiempo pedaleando. En FC y ritmo, 0 es «sin dato».
+ */
+const bandsFrom = (values: number[], time: number[], mins: number[], scale: number, zeroIsData = false): Bands => {
   const sec = secondsInZones(values, time, mins.map((m) => m * scale), {
-    ignore: (v: number) => !(v > 0),
+    ignore: zeroIsData ? (v: number) => !(v >= 0) : (v: number) => !(v > 0),
     maxGap: pauseThreshold(time),
   });
   return { minutes: sec.map((s) => s / 60), totalSec: sec.reduce((a, b) => a + b, 0) };
 };
 
-const paceThresholdSpeed = (settings: UserSettings): number => 1000 / paceToSec(settings.run?.thresholdPace ?? '4:30');
+/** Velocidad umbral (m/s) desde el ritmo del perfil; `null` si el ritmo no es válido. Sin ritmo, 4:30. */
+export const paceThresholdSpeed = (settings: UserSettings): number | null => {
+  const raw = settings.run?.thresholdPace;
+  if (raw != null && raw !== '' && !/^\d{1,2}:[0-5]\d$/.test(String(raw).trim())) return null;
+  const sec = paceToSec(raw ? String(raw).trim() : '4:30');
+  return sec > 0 ? 1000 / sec : null;
+};
 
 // ── Modelo ───────────────────────────────────────────────────────────────────
 const decide = (
@@ -303,11 +313,13 @@ export function trainingBenefit(
   // Canal de intensidad: potencia (bici) → FC → ritmo (carrera).
   let bands: Bands | null = null;
   if (time?.length) {
-    const hasPower = !!watts?.length && ftp > 0;
+    // Un medidor roto (todo 0 W) no sirve: se usa la FC.
+    const hasPower = !!watts?.some((w) => w > 0) && ftp > 0;
+    const thrSpeed = paceThresholdSpeed(settings);
     const hr = hrRaw?.length ? cleanHr(hrRaw, time) : null;
-    if (hasPower) bands = bandsFrom(watts as number[], time, POWER_BAND_MINS, ftp);
+    if (hasPower) bands = bandsFrom(watts as number[], time, POWER_BAND_MINS, ftp, true);
     else if (hr) bands = bandsFrom(hr, time, HR_BAND_MINS, lthr);
-    else if (speed?.length) bands = bandsFrom(speed, time, PACE_BAND_MINS, paceThresholdSpeed(settings));
+    else if (speed?.length && thrSpeed) bands = bandsFrom(speed, time, PACE_BAND_MINS, thrSpeed);
     if (bands && bands.totalSec / 60 < 1) bands = null;
   }
 
@@ -338,10 +350,10 @@ export function trainingBenefit(
   let efforts = 0;
   if (time) {
     let result: EffortsResult | null = null;
-    if (watts?.length && ftp > 0) {
+    if (watts?.some((w) => w > 0) && ftp > 0) {
       result = detectEfforts(rolling(perSecond(watts, time), EFFORT_SMOOTH_POWER_SEC), ftp * EFFORT_POWER_RATIO);
-    } else if (speed?.length) {
-      result = detectEfforts(rolling(perSecond(speed, time), EFFORT_SMOOTH_SPEED_SEC), paceThresholdSpeed(settings) * EFFORT_SPEED_RATIO);
+    } else if (speed?.length && paceThresholdSpeed(settings)) {
+      result = detectEfforts(rolling(perSecond(speed, time), EFFORT_SMOOTH_SPEED_SEC), (paceThresholdSpeed(settings) as number) * EFFORT_SPEED_RATIO);
     }
     if (result) {
       anaerobic = round1(anaerobicFromPoints(result.points));

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { trainingBenefit, aerobicEffect, formFactor, BENEFIT_IDS, benefitLabel } from '../../utils/trainingBenefit';
+import { trainingBenefit, aerobicEffect, formFactor, BENEFIT_IDS, benefitLabel, paceThresholdSpeed } from '../../utils/trainingBenefit';
 import { GLOSSARY } from '../../utils/glossary';
 import { settings, activity, build, min, thresholdSpeed } from './fixtures/sessions';
 
@@ -155,6 +155,33 @@ describe('trainingBenefit — reglas', () => {
         expect(aerobicEffect(0)).toBe(0);
         expect(formFactor(null)).toBe(1);
         expect(formFactor(400)).toBe(2);
+    });
+});
+
+describe('trainingBenefit — potencia y ritmo', () => {
+    it('los 0 W (paradas sin pausar la grabación) cuentan como sesión: los % no suben por pedalear menos', () => {
+        // 20 min a umbral de 60 min grabados, la mitad de ellos rodando a 0 W.
+        const segs = [{ sec: min(30), watts: 0, hr: Z1 }, { sec: min(10), watts: 240, hr: THR }, { sec: min(10), watts: 120, hr: Z1 }, { sec: min(10), watts: 240, hr: THR }];
+        const r = trainingBenefit(activity('Ride', segs), settings);
+        expect(r.minutes[0]).toBeGreaterThanOrEqual(39);
+        expect(r.id).not.toBe('threshold');
+    });
+
+    it('con el medidor roto (todo 0 W) usa las bandas por FC, no el modo estimado', () => {
+        const r = trainingBenefit(activity('Ride', [{ sec: min(60), watts: 0, hr: Z2 }]), settings);
+        expect(r.estimated).toBe(false);
+        expect(r.minutes).not.toBeNull();
+        expect(r.id).toBe('base');
+    });
+
+    it('un ritmo umbral inválido no da Infinity: anaeróbico null', () => {
+        expect(paceThresholdSpeed({ run: { thresholdPace: 'abc' } })).toBeNull();
+        expect(paceThresholdSpeed({ run: { thresholdPace: '' } })).toBeCloseTo(thresholdSpeed, 5);
+        expect(paceThresholdSpeed({ run: {} })).toBeCloseTo(thresholdSpeed, 5);
+        const bad = { ...settings, run: { ...settings.run, thresholdPace: 'xx' } };
+        const r = trainingBenefit(activity('Run', [{ sec: min(40), hr: Z2, speed: 3 }]), bad);
+        expect(r.anaerobic).toBeNull();
+        expect(Number.isFinite(r.aerobic)).toBe(true);
     });
 });
 

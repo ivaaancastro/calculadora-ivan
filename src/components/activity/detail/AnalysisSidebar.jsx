@@ -33,10 +33,7 @@ export const AnalysisSidebar = memo(function AnalysisSidebar({ trainingEffect, f
                 <div className="flex items-start justify-between gap-3">
                     <div className="space-y-1 min-w-0">
                         <h3 className="text-sm font-semibold text-ink">{GLOSSARY.impact.name}</h3>
-                        <p className="text-[12px] text-ink-4">
-                            Efecto aeróbico y anaeróbico
-                            {trainingEffect.peakEpoc > 0 && <span className="font-mono tabular-nums"> · EPOC {trainingEffect.peakEpoc} ml</span>}
-                        </p>
+                        <p className="text-[12px] text-ink-4">Efecto aeróbico y anaeróbico</p>
                     </div>
                     <span data-metric="impact" className={`shrink-0 px-2.5 py-1 rounded-full text-[12px] font-semibold bg-surface-2 border ${trainingEffect.benefitColor.replace('text-', 'border-').replace('dark:', '')} ${trainingEffect.benefitColor}`}>
                         {trainingEffect.primaryBenefit}

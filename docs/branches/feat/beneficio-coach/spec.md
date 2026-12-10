@@ -119,6 +119,7 @@ Marcadas con la opción recomendada primero.
 
 ### 7.2 Entradas y cálculo
 - **Canal de intensidad** (primero el disponible): bici con vatios → % del FTP (`POWER_ZONES`); resto → % del LTHR (`LTHR_ZONE_PCT`) con los umbrales del deporte. Con vatios o ritmo en carrera se usan además para detectar esfuerzos.
+- **Los porcentajes son sobre la sesión grabada** (sin pausas): con potencia, los 0 W cuentan como Z1; si todo es 0 W (medidor roto) se usan las bandas por FC. Un ritmo umbral inválido anula el efecto anaeróbico por ritmo.
 - **Tiempo por zona**, ponderado por tiempo real (`streamTime.js`; pausas fuera, huecos > 30 s no cuentan): minutos en Z1, Z2, Z3, Z4 (+Z5a), Z5b+ (≥ 103 % LTHR o ≥ 106 % FTP).
 - **Efecto aeróbico (0–5)** `= 5·(1 − e^(−carga / (L0·f)))`, con carga = TSS de la sesión, `L0 = 88` (valor inicial) y `f = clamp(CTL/40, 0,6; 2,0)` (forma del usuario; `f = 1` sin historial). Valores de partida: 20 TSS ≈ 1,0 · 31 ≈ 1,5 · 45 ≈ 2,0 · 90 ≈ 3,2 · 140 ≈ 4,1 · 200 ≈ 4,7. Crece con la duración (arregla F4) y baja si el usuario está más en forma (arregla F5).
 - **Efecto anaeróbico (0–5)** solo con vatios o ritmo: esfuerzos de 10 s a 3 min con potencia ≥ 120 % del FTP (o velocidad ≥ 110 % de la umbral, solo si el ritmo viene de GPS fiable) y recuperación posterior; puntos por esfuerzo según su duración y exceso; mapa 0–5 con corte de 4 esfuerzos para ≥ 2,5. **Sin vatios ni ritmo → no medido (`null`)**, no 0 ni 5 (arregla F1 y F2).
