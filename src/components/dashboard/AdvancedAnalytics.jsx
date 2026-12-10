@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { 
     estimateFTP, estimateCyclingVO2max, estimateRunningVO2max, predictRaceTimes, 
-    calculateTrainingEffect, analyzePowerProfile, calculateDanielsPaces 
+    analyzePowerProfile, calculateDanielsPaces 
 } from '../../utils/fitnessStatsEngine';
 import { SPORT_LOAD_CONFIG, getSportCategory } from '../../utils/tssEngine';
 import { EvolutionChart } from './EvolutionChart';

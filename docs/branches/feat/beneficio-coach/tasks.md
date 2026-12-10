@@ -4,12 +4,12 @@ Decisiones: D1–D7 = A (aprobadas 2026-12-10); D8 = A asumida. Detalle de cada 
 
 ## PR 1 · Cálculo (`feat/beneficio-calculo`)
 - [ ] 1. Línea base del diagnóstico con más actividades (solo lectura, sin datos personales)
-- [ ] 2. Pruebas T1–T15 con fixtures sintéticas; verlas fallar contra el motor actual
-- [ ] 3. `src/utils/trainingBenefit.ts` (timeInZones, aerobicEffect, anaerobicEffect, classifyBenefit, loadWarning, modo estimado en minutos)
-- [ ] 4. Adaptador en `calculateTrainingEffect` / `useActivityMetrics`; eliminar EPOC y `peakEpoc`
-- [ ] 5. Glosario: 7 etiquetas, «Estimado», «Carga muy alta» + trinquete
-- [ ] 6. Calibración manual contra los criterios de §10
-- [ ] 7. `npm run verify`
+- [x] 2. Pruebas T1–T15 con fixtures sintéticas; verlas fallar contra el motor actual
+- [x] 3. `src/utils/trainingBenefit.ts` (timeInZones, aerobicEffect, anaerobicEffect, classifyBenefit, loadWarning, modo estimado en minutos)
+- [x] 4. Adaptador en `calculateTrainingEffect` / `useActivityMetrics`; eliminar EPOC y `peakEpoc`
+- [x] 5. Glosario: 7 etiquetas, «Estimado», «Carga muy alta» + trinquete
+- [x] 6. Calibración manual contra los criterios de §10 (solo lectura; corte de Umbral subido de 30 % a 40 %; ver PR #236)
+- [x] 7. `npm run verify`
 
 ## PR 2 · Coach (`feat/coach-resumen`)
 - [ ] 1. `sessionContext.js`

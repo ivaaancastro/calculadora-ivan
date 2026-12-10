@@ -9,10 +9,10 @@ const Meter = ({ label, value, sub, fill }) => (
     <div className="space-y-2 min-w-0">
         <div className="flex items-baseline justify-between gap-2">
             <span className="text-[12px] font-medium text-ink-3">{label}</span>
-            <span className="text-sm font-semibold font-mono tabular-nums text-ink">{value}</span>
+            <span className="text-sm font-semibold font-mono tabular-nums text-ink">{value ?? '—'}</span>
         </div>
         <div data-detail="meter" className="h-2 bg-surface-2 [background-image:repeating-linear-gradient(90deg,transparent_0,transparent_calc(20%-1px),rgb(var(--surface))_calc(20%-1px),rgb(var(--surface))_20%)] rounded-full overflow-hidden">
-            <div className={`h-full ${fill}`} style={{ width: `${(value / 5) * 100}%` }} />
+            <div className={`h-full ${fill}`} style={{ width: `${((value ?? 0) / 5) * 100}%` }} />
         </div>
         {sub && <p className="text-[12px] text-ink-4 truncate">{sub}</p>}
     </div>
@@ -33,10 +33,7 @@ export const AnalysisSidebar = memo(function AnalysisSidebar({ trainingEffect, f
                 <div className="flex items-start justify-between gap-3">
                     <div className="space-y-1 min-w-0">
                         <h3 className="text-sm font-semibold text-ink">{GLOSSARY.impact.name}</h3>
-                        <p className="text-[12px] text-ink-4">
-                            Efecto aeróbico y anaeróbico
-                            {trainingEffect.peakEpoc > 0 && <span className="font-mono tabular-nums"> · EPOC {trainingEffect.peakEpoc} ml</span>}
-                        </p>
+                        <p className="text-[12px] text-ink-4">Efecto aeróbico y anaeróbico</p>
                     </div>
                     <span data-metric="impact" className={`shrink-0 px-2.5 py-1 rounded-full text-[12px] font-semibold bg-surface-2 border ${trainingEffect.benefitColor.replace('text-', 'border-').replace('dark:', '')} ${trainingEffect.benefitColor}`}>
                         {trainingEffect.primaryBenefit}
