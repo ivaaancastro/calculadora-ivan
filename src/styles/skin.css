@@ -41,7 +41,7 @@
 :root :is(h1, h2, h3, h4, .section-header) {
   text-wrap: balance;
 }
-:root p:not(pre *, code *) {
+:root p:not(pre *, code *, .truncate, .whitespace-nowrap) {
   text-wrap: pretty;
 }
 
