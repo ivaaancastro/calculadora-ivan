@@ -26,8 +26,10 @@ Base auditada: `develop` @ `cb595b8` (igual que `main` salvo el merge de la rele
 | Fix zona segura de la portada (iPhone) | — | — | En producción | — | #214 | — |
 | Fix barra de estado (iPhone) | — | #214 | En producción; probado en Simulador | `fix/barra-estado-ios` | #215 | — |
 | Fix cifras del detalle | — | B5 | En producción | `fix/cifras-detalle` | #216 | — |
-| Fix gráficas táctiles | — | B2 | En `develop`; falta probar en iPhone | `fix/graficas-tactiles` | #218 | — |
-| B8b Sincronización Strava | 4 | B8a | Pendiente | — | — | — |
+| Fix gráficas táctiles | — | B2 | En producción; probado en iPhone | `fix/graficas-tactiles` | #218, #220 | — |
+| B8a Recortes de arranque (P1–P5) | 4 | B8a | En producción (2026-12-09); falta medir bytes de red con sesión real | `fix/streams-columnas` (última) | #221, #222, #223, #224, #226, #227 | `b8a-p1-bienestar`, `b8a-p5-actividades`, `b8a-p2-arbol-visible`, `b8a-p3-streams`, `b8a-p4-columnas-streams` |
+| Fix seguridad: políticas RLS públicas | — | — | En producción (migraciones 009 y 010 aplicadas el 2026-12-04; código en #227) | `fix/rls-publico` | #225, #227 | `urgente-cerrar-pol-ticas` |
+| B8b Sincronización Strava (ruta A, reducida) | 4 | B8a | En producción (2026-12-10); migración 012 pendiente | `feat/b8b-ui-sincronizacion` (última) | #228, #229, #230, #231 | `b8b-strava` |
 | B9 Integraciones de salud (investigación) | 4 | — | Pendiente | — | — | — |
 | B10 Marca, iOS y marketing | 5 | B9 (iOS) | Bloqueado | — | — | — |
 
@@ -85,9 +87,10 @@ Hecho en dos PR. #182: gráficas antes de Impacto y Coach, sin pestaña Detalle 
 - **Escala del esfuerzo (resuelto, #210):** anillo, estado, banco de energía y glosario leen 0–100, la escala en la que se calcula.
 
 ### B8b Sincronización Strava
-- **Existe:** sync manual con botón en cabecera; canje de token en Edge Function.
-- **Falta:** webhooks, sync en servidor, «Última sincronización», deslizar para recargar, cabeceras de límite y backoff.
-- **A confirmar:** `MEMORY.md` anota que Strava se replantea por sus límites de API.
+- **Decisión D0 (2026-12-09): ruta A, reducir.** Los términos de Strava vigentes desde 2026-06-01 (caché de 7 días, restricción de «análisis», 1 a 10 atletas) chocan con el modelo de Forma. Strava queda como fuente opcional del propietario; sin webhooks ni worker. Respaldo: subida manual de FIT/GPX. Interruptor de emergencia: `VITE_STRAVA_ENABLED=false`.
+- **Hecho y en producción:** tokens en `strava_connections` (RLS cerrada, migración 011 aplicada el 2026-12-10); `strava-token`, `strava-proxy` (lista blanca) y `strava-disconnect`; «Sincronizar», «Última sincronización hace X», tirar para actualizar y estados de espera y reconexión. Probado por el usuario con su cuenta real.
+- **Pendiente:** migración 012 (borrar `profiles.strava_*`), en PR aparte tras verificar una semana que nada las lee.
+- **Fuera de alcance (archivado en la spec):** webhooks, cola, backfill acotado, caché de 7 días, atribución.
 
 ### B9 Integraciones de salud
 - **Existe:** sueño, VFC, FC en reposo, peso, VO2max, pasos y SpO2 vía intervals.icu a `wellness_data`. Sin integración directa. `intervals-proxy` desplegable pero sin llamadas desde `src`.
@@ -140,6 +143,13 @@ El 2026-11-28 se aprobaron las tres specs con las opciones recomendadas:
 - **Prueba en iPhone (2026-12-02):** gráficas poco amigables (Inicio no se recorre con el dedo; líneas pegadas arriba) → #218. La barra superior solo falla la primera vez tras añadir el icono; no reproducible en el Simulador.
 - Sin probar en iOS: login, modales, pestañas Mapa e Intervalos y teclado.
 
+## Release a producción (2026-12-09 y 2026-12-10)
+
+- **#227 (2026-12-09):** B8a P1–P5 y el código de seguridad de avatares. Falta medir los bytes de red con sesión real.
+- **#231 (2026-12-10):** B8b. Orden seguido: migración 011, `STRAVA_CLIENT_ID`, despliegue de las tres funciones y merge seguidos. El usuario confirmó que sincronizar funciona.
+- **Incidente de seguridad (2026-12-04):** las políticas `"Public Access"` dejaban `activities` y `profiles` abiertas a la clave anónima. Cerrado y verificado en producción (009, 010). Los tokens de `profiles` pudieron estar expuestos; la rotación de las claves de Intervals.icu y Strava la aplazó el usuario.
+- **Google Cloud:** proyecto suspendido por clave de Gemini filtrada (la app no usa Gemini); claves borradas y apelación enviada por el usuario. Pendiente limpiar la referencia `VITE_GEMINI_API_KEY` en `.env.example`, `src/main.jsx` y `playwright.config.js`.
+
 ## Decisiones
 
 | # | Decisión | Recomendación | Estado |
@@ -147,6 +157,7 @@ El 2026-11-28 se aprobaron las tres specs con las opciones recomendadas:
 | D1 | TSB «hoy» o «ayer» | Hoy; redondear CTL y ATL y restar los enteros | Aprobada (2026-11-27) |
 | D2 | ¿Los tooltips de gráfica entran en B5? | No: van en B2 | Aprobada (2026-11-27) |
 | D3 | Posible bucle de auto-sync de Intervals | Que B8a lo mida primero y, si se confirma, `fix` propio | Aprobada (2026-11-27) |
+| D0 (B8b) | ¿Seguir con Strava dados sus términos? | Ruta A: reducir | Aprobada (2026-12-09) |
 
 **B7 (2026-11-30):** enfoque automático por datos, sin ajuste de deporte principal; la cifra se llama «Carga» sin unidad; en bici, IF, VI, EF y trabajo van en «Más métricas»; un deporte o potenciómetro cuenta si hay actividad en los últimos 90 días. Spec aprobada con la opción A en D1–D5. Paso 0 de D3 verificado con recuentos en Supabase (solo lectura, con permiso): las salidas anteriores al potenciómetro no traen serie `watts`.
 
