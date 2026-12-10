@@ -90,7 +90,7 @@ export const SportZonesSection = ({ sport, sportLabel, icon: Icon, showPace, sho
             {showPace && (
                 <SettingsGroup title="Zonas de ritmo" action={<span className="inline-flex items-center gap-1 text-[12px] text-ink-4"><Timer size={13} aria-hidden="true" /> por km</span>}>
                     {(data?.paceZones || calcPaceZones(data?.thresholdPace) || []).map((zone, i) => (
-                        <ZoneRow key={i} index={i} name={HR_LABELS[i]} label={zone.label} pct={`${(zone.pctMin * 100).toFixed(0)}–${(zone.pctMax * 100).toFixed(0)} %`}>
+                        <ZoneRow key={i} index={i} name={HR_LABELS[i]} label={HR_ZONE_NAMES[i]} pct={`${(zone.pctMin * 100).toFixed(0)}–${(zone.pctMax * 100).toFixed(0)} %`}>
                             <Range unit="/km">{zone.min}–{zone.max}</Range>
                         </ZoneRow>
                     ))}

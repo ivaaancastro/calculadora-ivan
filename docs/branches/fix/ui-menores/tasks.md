@@ -10,8 +10,8 @@
 - [ ] CHANGELOG, MEMORY; PR a `develop`
 
 ## PR 2 · `fix/lenguaje-zonas-ritmo`
-- [ ] `zones.js` y `SportZonesSection.jsx` (nombres por índice)
-- [ ] Tests y E2E; CHANGELOG, MEMORY; PR
+- [x] `zones.js` y `SportZonesSection.jsx` (nombres por índice)
+- [x] Tests (unit + integración, con etiquetas guardadas en inglés); CHANGELOG; PR
 
 ## PR 3 · `fix/layout-320-y-hero`
 - [ ] 2.1–2.6 (`skin.css`, WeekHeader, pestañas, landing, TelemetryPanel)
