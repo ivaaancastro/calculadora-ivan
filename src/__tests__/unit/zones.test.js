@@ -1,11 +1,16 @@
 import { describe, it, expect } from 'vitest';
 import {
     LTHR_ZONE_PCT, FCMAX_PCT, POWER_ZONES, PACE_ZONES, ZONE_PACE,
-    calcZonesFromLTHR, calcZonesFromFCMax, calcPaceZones, paceToSec, secToPace,
+    calcZonesFromLTHR, calcZonesFromFCMax, HR_ZONE_NAMES, calcPaceZones, paceToSec, secToPace,
     zoneIndex, secondsInZones, hrSettingsFor, hrZoneMins, powerZoneMins, paceZoneMins,
 } from '../../utils/zones';
 
 describe('zones — definiciones', () => {
+    it('las zonas de ritmo se llaman como las de FC, sin inglés', () => {
+        expect(PACE_ZONES.map((z) => z.label)).toEqual(HR_ZONE_NAMES);
+        expect(calcPaceZones('4:30').map((z) => z.label)).toEqual(HR_ZONE_NAMES);
+    });
+
     it('hay 7 zonas de FC, potencia y ritmo', () => {
         for (const z of [LTHR_ZONE_PCT, FCMAX_PCT, POWER_ZONES, PACE_ZONES]) expect(z).toHaveLength(7);
     });

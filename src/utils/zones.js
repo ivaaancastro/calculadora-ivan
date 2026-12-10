@@ -43,15 +43,18 @@ export const POWER_RAMPS = {
     R34: { label: 'Progresivo Z3→Z4', pMin: 0.83, pMax: 1.05 },
 };
 
+/** Nombres de las 7 zonas (FC y ritmo comparten orden y nombres: Z4 = subumbral, Z5a/b/c = supraumbral, VO₂max, anaeróbico). */
+export const HR_ZONE_NAMES = ['Recuperación', 'Aeróbico', 'Tempo', 'Subumbral', 'Supraumbral', 'VO₂max', 'Anaeróbico'];
+
 /** 7 zonas de ritmo como % de la velocidad umbral (estilo intervals.icu). */
 export const PACE_ZONES = [
-    { label: 'Zone 1', sMin: 0, sMax: 0.775 },
-    { label: 'Zone 2', sMin: 0.785, sMax: 0.877 },
-    { label: 'Zone 3', sMin: 0.887, sMax: 0.943 },
-    { label: 'Zone 4', sMin: 0.953, sMax: 1.00 },
-    { label: 'Zone 5a', sMin: 1.01, sMax: 1.034 },
-    { label: 'Zone 5b', sMin: 1.044, sMax: 1.115 },
-    { label: 'Zone 5c', sMin: 1.125, sMax: 1.30 },
+    { label: HR_ZONE_NAMES[0], sMin: 0, sMax: 0.775 },
+    { label: HR_ZONE_NAMES[1], sMin: 0.785, sMax: 0.877 },
+    { label: HR_ZONE_NAMES[2], sMin: 0.887, sMax: 0.943 },
+    { label: HR_ZONE_NAMES[3], sMin: 0.953, sMax: 1.00 },
+    { label: HR_ZONE_NAMES[4], sMin: 1.01, sMax: 1.034 },
+    { label: HR_ZONE_NAMES[5], sMin: 1.044, sMax: 1.115 },
+    { label: HR_ZONE_NAMES[6], sMin: 1.125, sMax: 1.30 },
 ];
 
 /** Ritmo estimado por zona para planificar (min/km en carrera, min/km en bici, min/100 m nadando). */
@@ -61,7 +64,6 @@ export const ZONE_PACE = {
     Swim: { Z1: 3.0, R12: 2.75, Z2: 2.5, R23: 2.35, Z3: 2.2, R34: 2.1, Z4: 2.0, R45: 1.85, Z5: 1.7, Z6: 1.5 },
 };
 
-export const HR_ZONE_NAMES = ['Recuperación', 'Aeróbico', 'Tempo', 'Subumbral', 'Supraumbral', 'VO₂max', 'Anaeróbico'];
 /** Rótulos cortos del planificador, en el mismo orden que `HR_ZONE_NAMES`. */
 export const HR_ZONE_SHORT = ['Rec', 'Aer', 'Tempo', 'SubU', 'SupraU', 'VO₂', 'AnC'];
 export const HR_ZONE_LABELS = HR_ZONE_NAMES.map((name, i) => `Z${i + 1} ${name}`);

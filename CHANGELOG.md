@@ -7,6 +7,9 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Fixed — Zonas de ritmo en español (`fix/lenguaje-zonas-ritmo`, PR 2 de `fix/ui-menores`)
+- `fix(zonas):` las 7 zonas de ritmo se llamaban «Zone 1…5c». Ahora usan los nombres de las zonas de FC (Recuperación … Anaeróbico) y Ajustes → Zonas los pinta por posición, así que también se corrigen los perfiles que ya guardaron las etiquetas en inglés. Barrido de inglés visible: sin más casos (quedan «Easy»/«Sprint» de `fitnessStatsEngine.ts`, en PR aparte).
+
 ### Fixed — Modales del Calendario dentro de la pantalla (`fix/modales-portal`, PR 1 de `fix/ui-menores`)
 - `fix(calendario):` el visor y el planificador se abrían fuera de pantalla en móvil (el carril del pager tiene `transform`). `Modal` va ahora en un portal a `document.body`; `planner` y `viewer` usan `dvh`, zona segura y la altura visible del teclado (`--vv-h`). E2E a 390, 320 y 1440 px.
 
