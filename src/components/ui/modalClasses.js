@@ -26,7 +26,7 @@ const MODAL = {
   planner: {
     backdrop: 'fixed inset-0 bg-scrim-3 backdrop-blur-sm z-sheet flex items-center justify-center p-4',
     panel:
-      'bg-surface rounded-2xl max-w-3xl w-full shadow-card overflow-hidden animate-in zoom-in-95 duration-200 border border-line flex flex-col max-h-[90vh]',
+      'bg-surface rounded-2xl max-w-3xl w-full shadow-card overflow-hidden animate-in zoom-in-95 duration-200 border border-line flex flex-col max-h-[calc(min(100dvh,var(--vv-h,100dvh))-2rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))]',
   },
   confirm: {
     backdrop: 'fixed inset-0 z-sheet flex items-center justify-center p-4 bg-scrim backdrop-blur-sm overscroll-contain',
@@ -36,7 +36,7 @@ const MODAL = {
     backdrop: 'fixed inset-0 bg-scrim-4 backdrop-blur-sm z-modal flex items-center justify-center p-4 sm:p-8',
     style: { overscrollBehavior: 'contain' },
     panel:
-      'bg-surface rounded-lg w-full max-w-4xl shadow-card overflow-hidden border border-line max-h-[90vh] flex flex-col animate-in zoom-in-95 duration-200',
+      'bg-surface rounded-lg w-full max-w-4xl shadow-card overflow-hidden border border-line max-h-[calc(min(100dvh,var(--vv-h,100dvh))-2rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))] flex flex-col animate-in zoom-in-95 duration-200',
   },
 };
 

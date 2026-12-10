@@ -1,5 +1,10 @@
-/** Modal (spec-rediseno-02-c2, 6.2; PR 6). Las recetas están en modalClasses.js. Sin portal (RF5). */
+/**
+ * Modal (spec-rediseno-02-c2, 6.2; PR 6). Las recetas están en modalClasses.js. Va en un portal a `document.body`:
+ * un ancestro con `transform` (el carril de MobileSwipePager) haría de bloque contenedor del `fixed` y lo sacaría
+ * de la pantalla (fix/ui-menores). Sin `document` (render de servidor y pruebas estáticas) se pinta en línea.
+ */
 import { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { modalRecipe } from './modalClasses.js';
 
 /** Modales abiertos, del más antiguo al más reciente: Escape solo cierra el de arriba. */
@@ -83,8 +88,28 @@ export function Modal({ open, onClose, variant, labelledBy, closeOnBackdrop = fa
     };
   }, [open, trapFocus]);
 
+  // Teclado en móvil: la altura visible (visualViewport) limita el panel y el campo enfocado se centra.
+  useEffect(() => {
+    if (!open) return undefined;
+    const root = document.documentElement;
+    const vv = window.visualViewport;
+    const sync = () => { if (vv) root.style.setProperty('--vv-h', `${Math.round(vv.height)}px`); };
+    const onFocusIn = (e) => {
+      if (!panelRef.current?.contains(e.target) || !e.target.matches?.('input,select,textarea')) return;
+      setTimeout(() => e.target.scrollIntoView?.({ block: 'center' }), 250);
+    };
+    sync();
+    vv?.addEventListener('resize', sync);
+    document.addEventListener('focusin', onFocusIn);
+    return () => {
+      vv?.removeEventListener('resize', sync);
+      document.removeEventListener('focusin', onFocusIn);
+      root.style.removeProperty('--vv-h');
+    };
+  }, [open]);
+
   if (!open) return null;
-  return (
+  const node = (
     <div className={r.backdrop} style={r.style} onClick={closeOnBackdrop ? onClose : undefined}>
       {r.layer && <div className={r.layer} />}
       <div
@@ -99,4 +124,5 @@ export function Modal({ open, onClose, variant, labelledBy, closeOnBackdrop = fa
       </div>
     </div>
   );
+  return typeof document === 'undefined' ? node : createPortal(node, document.body);
 }
