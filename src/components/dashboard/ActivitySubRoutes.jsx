@@ -18,6 +18,7 @@ export function ActivitySubRoutes({
   fetchActivityStreams,
   deleteActivity,
   currentMetrics,
+  pmcSeries,
   updateProfile,
   isDeepSyncing,
   deepSyncProgress,
@@ -61,6 +62,7 @@ export function ActivitySubRoutes({
             settings={settings}
             fetchActivityStreams={fetchActivityStreams}
             deleteActivity={deleteActivity}
+            pmcSeries={pmcSeries}
           />
         }
       />
