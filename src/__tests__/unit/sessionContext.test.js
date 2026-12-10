@@ -11,7 +11,7 @@ const run = (id, date, tss) => ({ id, type: 'Run', date: `${date}T07:00:00Z`, du
 
 describe('buildSessionContext', () => {
     it('sin datos devuelve todo neutro', () => {
-        expect(buildSessionContext({ activity: null })).toEqual({ ctl: null, fatigue: null, form: null, load7: null, typicalTss: null, hardBefore: 0, isRecent: false });
+        expect(buildSessionContext({ activity: null })).toEqual({ ctl: null, fatigue: null, form: null, eveForm: null, load7: null, typicalTss: null, hardBefore: 0, isRecent: false });
         const c = buildSessionContext({ activity: run(1, '2026-12-08', 50), settings, today: '2026-12-09' });
         expect(c.ctl).toBeNull();
         expect(c.form).toBeNull();
@@ -23,6 +23,7 @@ describe('buildSessionContext', () => {
         expect(c.ctl).toBe(42);
         expect(c.fatigue).toBe(70);
         expect(c.form).toBe(-27);
+        expect(c.eveForm).toBe(-10);
         expect(c.load7).toBe(50 * 7);
     });
 

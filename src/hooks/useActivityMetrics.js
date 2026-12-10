@@ -346,7 +346,7 @@ export const useActivityMetrics = (activity, streams, settings, activities, seri
     }, [streams, sport, isPaceBased, settings]);
 
     const sessionContext = useMemo(
-        () => buildSessionContext({ activity, activities, series, settings, today: todayKey() }),
+        () => buildSessionContext({ activity, activities, series, settings: settings ?? {}, today: todayKey() }),
         [activity, activities, series, settings],
     );
 

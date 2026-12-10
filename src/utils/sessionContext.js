@@ -52,11 +52,11 @@ const hardDaysBefore = (day, activities, settings) => {
 
 /**
  * @param {{ activity: object, activities?: object[], series?: object[], settings?: object, today?: string }} input
- * `series` es `fullSeries` del PMC. Devuelve `ctl` (víspera), `fatigue` y `form` (al acabar el día),
+ * `series` es `fullSeries` del PMC. Devuelve `ctl` (víspera), `fatigue` y `form` (al acabar el día, ya con la sesión), `eveForm` (de la víspera: con la que se llegó),
  * `load7` (TSS de los 7 días previos), `typicalTss`, `hardBefore` e `isRecent` (ayer u hoy: «mañana» tiene sentido).
  */
 export function buildSessionContext({ activity, activities = [], series = [], settings = {}, today = '' }) {
-    const empty = { ctl: null, fatigue: null, form: null, load7: null, typicalTss: null, hardBefore: 0, isRecent: false };
+    const empty = { ctl: null, fatigue: null, form: null, eveForm: null, load7: null, typicalTss: null, hardBefore: 0, isRecent: false };
     const day = activity ? activityDayKey(activity.date) : '';
     if (!day) return empty;
 
@@ -74,6 +74,7 @@ export function buildSessionContext({ activity, activities = [], series = [], se
         ctl: eve ? eve.ctl : null,
         fatigue: end ? end.atl : null,
         form: end ? end.tsb : null,
+        eveForm: eve ? eve.tsb : null,
         load7,
         typicalTss: typicalTssFor(activity, activities, day),
         hardBefore: hardDaysBefore(day, activities, settings),

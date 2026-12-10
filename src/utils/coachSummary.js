@@ -26,21 +26,26 @@ const WHAT = Object.freeze({
     base: 'De las que suman sin gastar demasiado: tu cuerpo la asimila rápido.',
     tempo: 'Mucho rato a buen nivel sin pasarte: se nota, pero se recupera bien.',
     threshold: 'Una sesión exigente que empuja tu límite: pide estar fresco para repetirla.',
-    vo2: 'Una sesión dura, de las que cuestan: aquí se gana techo y se paga en fatiga.',
-    anaerobic: 'Mucha chispa en poco tiempo: cansa más los músculos que el corazón.',
-    strength: 'Sesión con cargas: el pulso no mide bien su efecto, así que no la valoro por intensidad.',
+    vo2: 'Una sesión dura, de las que cuestan: sube tu capacidad máxima y se paga en cansancio.',
+    anaerobic: 'Esfuerzos cortos y explosivos: cansan más los músculos que el corazón.',
+    strength: 'Sesión con cargas: el pulso no refleja bien su efecto, así que no se valora por intensidad.',
 });
 /** Senderismo y caminata: volumen y desnivel, no calidad (§8.3). */
 const WHAT_HIKE = Object.freeze({
     recovery: 'Un paseo tranquilo que mueve las piernas sin cargarlas.',
     maintenance: 'Un día de monte ligero: mantiene el volumen sin pasar factura.',
     base: 'Un día largo de monte: suma volumen y resistencia más que intensidad.',
+    tempo: 'Un día de monte con ritmo fuerte: pesa más el desnivel que la distancia.',
+    threshold: 'Un día de monte muy exigente: mucho desnivel a un ritmo que cuesta sostener.',
+    vo2: 'Un día de monte muy duro: subidas intensas que se pagan en cansancio.',
+    anaerobic: 'Un día de monte con tramos explosivos: cuestas cortas y fuertes.',
 });
+/** Con aviso de carga la frase de «qué ha sido» es esta, para no contradecirla (vale para cualquier etiqueta). */
+const WHAT_HIGH_LOAD = 'Te ha exigido bastante más de lo habitual.';
 const WHAT_SHORT = 'Es demasiado corta para valorar su efecto.';
-const WHAT_NO_DATA = 'Sin pulso ni potencia no puedo valorar el esfuerzo de esta sesión.';
+const WHAT_NO_DATA = 'Sin pulso ni potencia no se puede valorar el esfuerzo de esta sesión.';
 
 const FIT = Object.freeze({
-    highLoad: 'Te ha exigido bastante más de lo habitual.',
     tired: 'Llegas con la fatiga alta.',
     fresh: 'Llegas fresco, con margen para cargar.',
     moreLoad: 'Ha tenido más carga que tus salidas recientes.',
@@ -56,27 +61,28 @@ const OBSERVATION = Object.freeze({
 
 const TOMORROW = Object.freeze({
     rest: 'Para mañana: descanso o algo muy suave de 30–40 min.',
-    hardStreak: 'Para mañana: suave o descanso; ya llevas dos días de calidad.',
-    hard: 'Para mañana: suave o descanso; la sesión de calidad ya ha hecho su trabajo.',
-    tempo: 'Para mañana: algo moderado o descanso, mejor sin otra sesión de calidad.',
+    hardStreak: 'Para mañana: suave o descanso; ya llevas dos días intensos.',
+    hard: 'Para mañana: suave o descanso; la sesión intensa de hoy ya ha hecho su trabajo.',
+    tempo: 'Para mañana: algo moderado o descanso, mejor sin otra sesión intensa.',
     base: 'Para mañana: puedes repetir o subir un punto si te encuentras bien.',
-    easy: 'Para mañana: estás listo para calidad si el plan lo pide.',
+    easy: 'Para mañana: estás listo para una sesión intensa si el plan lo pide.',
     strength: 'Para mañana: algo suave y deja descansar el grupo muscular trabajado.',
     unknown: 'Para mañana: elige según cómo te encuentres.',
 });
 
-const whatSentence = ({ id, sport, short }) => {
+const whatSentence = ({ id, sport, short, loadWarning }) => {
     if (!id) return short ? WHAT_SHORT : WHAT_NO_DATA;
+    if (loadWarning && id !== 'strength') return WHAT_HIGH_LOAD;
     if (sport === 'hike' && WHAT_HIKE[id]) return WHAT_HIKE[id];
     return WHAT[id];
 };
 
 /** Una frase sobre cómo encaja con lo habitual, por prioridad; `null` si no hay nada que decir. */
-const fitSentence = ({ loadWarning, tss }, ctx) => {
-    if (loadWarning) return FIT.highLoad;
-    if (ctx.isRecent && ctx.form != null) {
-        if (ctx.form <= FORM_LOW) return FIT.tired;
-        if (ctx.form >= FORM_HIGH) return FIT.fresh;
+const fitSentence = ({ tss }, ctx) => {
+    // Con la forma de la víspera: la de fin de día ya incluye la sesión.
+    if (ctx.isRecent && ctx.eveForm != null) {
+        if (ctx.eveForm <= FORM_LOW) return FIT.tired;
+        if (ctx.eveForm >= FORM_HIGH) return FIT.fresh;
     }
     if (ctx.typicalTss > 0 && tss > 0) {
         const ratio = tss / ctx.typicalTss;
@@ -102,6 +108,8 @@ const observationSentence = ({ id, sport, minutes, driftPct }) => {
 
 /** «Para mañana», tabla de §8.2. */
 const tomorrowLine = ({ id, loadWarning }, ctx) => {
+    // Solo tiene sentido en una sesión de ayer u hoy.
+    if (!ctx.isRecent) return '';
     if (loadWarning || (ctx.isRecent && ctx.form != null && ctx.form <= FORM_VERY_LOW)) return TOMORROW.rest;
     if (HARD_IDS.includes(id)) return ctx.hardBefore + 1 >= 2 ? TOMORROW.hardStreak : TOMORROW.hard;
     if (id === 'tempo') return TOMORROW.tempo;
@@ -115,21 +123,21 @@ const tomorrowLine = ({ id, loadWarning }, ctx) => {
  * @param {{ benefit?: {id?: string|null, loadWarning?: boolean, tss?: number}|null, sport?: string,
  *   minutes?: number, driftPct?: number|null, context?: object }} input
  * `benefit` es `null` si no hay etiqueta; `minutes` es la duración de la sesión. Devuelve `summary` (1–3 frases),
- * `tomorrow` («Para mañana: …») y `sentences` (todas juntas, para pruebas).
+ * `tomorrow` («Para mañana: …», vacío si la sesión no es reciente) y `sentences` (todas juntas, para pruebas).
  */
 export function buildCoachSummary({ benefit = null, sport = 'generic', minutes = 0, driftPct = null, context = {} } = {}) {
-    const ctx = { ctl: null, form: null, load7: null, typicalTss: null, hardBefore: 0, isRecent: false, ...context };
+    const ctx = { ctl: null, form: null, eveForm: null, load7: null, typicalTss: null, hardBefore: 0, isRecent: false, ...context };
     const b = { id: benefit?.id ?? null, loadWarning: !!benefit?.loadWarning, tss: benefit?.tss ?? 0 };
 
-    const what = whatSentence({ id: b.id, sport, short: minutes < 10 });
+    const what = whatSentence({ id: b.id, sport, short: minutes > 0 && minutes < 10, loadWarning: b.loadWarning });
     const tomorrow = tomorrowLine(b, ctx);
     const optional = [fitSentence(b, ctx), observationSentence({ id: b.id, sport, minutes, driftPct })].filter(Boolean);
 
     // Si no cabe, se quitan primero la observación y luego el encaje (§8.4: ≤ 280 caracteres).
     let kept = optional;
-    const total = (extra) => [what, ...extra, tomorrow].join(' ').length;
+    const total = (extra) => [what, ...extra, tomorrow].filter(Boolean).join(' ').length;
     while (kept.length && total(kept) > MAX_CHARS) kept = kept.slice(0, -1);
 
     const summarySentences = [what, ...kept];
-    return { summary: summarySentences.join(' '), tomorrow, sentences: [...summarySentences, tomorrow] };
+    return { summary: summarySentences.join(' '), tomorrow, sentences: [...summarySentences, tomorrow].filter(Boolean) };
 }

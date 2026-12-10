@@ -5,12 +5,13 @@ import { GLOSSARY } from '../../utils/glossary';
 
 const SPORTS = ['bike', 'run', 'hike', 'strength', 'generic'];
 const CONTEXTS = [
-    {},
-    { isRecent: true, form: -35, ctl: 40, load7: 400, typicalTss: 60, hardBefore: 2 },
-    { isRecent: true, form: -22, ctl: 40, load7: 150, typicalTss: 60, hardBefore: 1 },
-    { isRecent: true, form: 20, ctl: 40, load7: 280, typicalTss: 60, hardBefore: 0 },
+    { isRecent: true },
+    { isRecent: true, form: -35, eveForm: -10, ctl: 40, load7: 400, typicalTss: 60, hardBefore: 2 },
+    { isRecent: true, form: -22, eveForm: -25, ctl: 40, load7: 150, typicalTss: 60, hardBefore: 1 },
+    { isRecent: true, form: 20, eveForm: 18, ctl: 40, load7: 280, typicalTss: 60, hardBefore: 0 },
     { isRecent: false, form: -40, ctl: 40, load7: 400, typicalTss: 60, hardBefore: 0 },
-    { ctl: 40, load7: 400, typicalTss: 30 },
+    { isRecent: true, ctl: 40, load7: 400, typicalTss: 30 },
+    { isRecent: false, ctl: 40 },
 ];
 const DRIFTS = [null, 12, 1];
 
@@ -24,14 +25,15 @@ for (const id of [...BENEFIT_IDS, null]) {
 const run = (c, minutes = 90) => buildCoachSummary({ benefit: c.id ? { id: c.id, loadWarning: c.loadWarning, tss: c.tss } : null, sport: c.sport, minutes, driftPct: c.driftPct, context: c.context });
 
 describe('coachSummary · calidad (§8.4)', () => {
-    it('2–4 frases, ≤ 280 caracteres y siempre «Para mañana»', () => {
+    it('2–4 frases (1 si es antigua), ≤ 280 caracteres y «Para mañana» solo si es reciente', () => {
         for (const c of cases) {
             const r = run(c);
             const total = [r.summary, r.tomorrow].join(' ');
-            expect(r.sentences.length, JSON.stringify(c)).toBeGreaterThanOrEqual(2);
+            expect(r.sentences.length, JSON.stringify(c)).toBeGreaterThanOrEqual(c.context.isRecent ? 2 : 1);
             expect(r.sentences.length, JSON.stringify(c)).toBeLessThanOrEqual(4);
             expect(total.length, JSON.stringify(c)).toBeLessThanOrEqual(MAX_CHARS);
-            expect(r.tomorrow).toMatch(/^Para mañana: /);
+            if (c.context.isRecent) expect(r.tomorrow).toMatch(/^Para mañana: /);
+            else expect(r.tomorrow).toBe('');
         }
     });
 
@@ -56,7 +58,7 @@ describe('coachSummary · coherencia con la etiqueta', () => {
 
     it('«Recuperación» y «Mantenimiento» no dicen intensidad alta ni sesión dura', () => {
         for (const id of ['recovery', 'maintenance']) for (const c of sample(id)) {
-            expect(textOf(c), `${id}`).not.toMatch(/intensidad alta|exigente|dura\b|explosiv|calidad ya/);
+            expect(textOf(c), `${id}`).not.toMatch(/intensidad alta|exigente|dura\b|explosiv|intensa ya/);
         }
     });
 
@@ -67,21 +69,47 @@ describe('coachSummary · coherencia con la etiqueta', () => {
     });
 
     it('«Base aeróbica» no promete calidad ni dice que fue dura', () => {
-        for (const c of sample('base')) expect(textOf(c)).not.toMatch(/sesión dura|sesión exigente|llevas dos días de calidad/);
+        for (const c of sample('base')) expect(textOf(c)).not.toMatch(/sesión dura|sesión exigente|dos días intensos/);
     });
 
     it('«Para mañana» sigue la tabla de §8.2', () => {
-        const t = (id, context = {}, loadWarning = false) => buildCoachSummary({ benefit: { id, loadWarning, tss: 60 }, minutes: 60, context }).tomorrow;
+        const t = (id, context = {}, loadWarning = false) => buildCoachSummary({ benefit: { id, loadWarning, tss: 60 }, minutes: 60, context: { isRecent: true, ...context } }).tomorrow;
         expect(t('base', {}, true)).toMatch(/descanso o algo muy suave/);
-        expect(t('base', { isRecent: true, form: -31 })).toMatch(/descanso o algo muy suave/);
-        expect(t('threshold', { hardBefore: 1 })).toMatch(/ya llevas dos días de calidad/);
+        expect(t('base', { form: -31 })).toMatch(/descanso o algo muy suave/);
+        expect(t('threshold', { hardBefore: 1 })).toMatch(/dos días intensos/);
         expect(t('vo2', { hardBefore: 0 })).toMatch(/ya ha hecho su trabajo/);
-        expect(t('tempo')).toMatch(/sin otra sesión de calidad/);
+        expect(t('tempo')).toMatch(/sin otra sesión intensa/);
         expect(t('base')).toMatch(/subir un punto/);
-        expect(t('recovery')).toMatch(/listo para calidad/);
-        expect(t('maintenance')).toMatch(/listo para calidad/);
+        expect(t('recovery')).toMatch(/listo para una sesión intensa/);
+        expect(t('maintenance')).toMatch(/listo para una sesión intensa/);
         // Forma baja de una sesión antigua no cuenta para «mañana».
-        expect(t('base', { isRecent: false, form: -50 })).toMatch(/subir un punto/);
+        expect(t('base', { form: -50 })).toMatch(/descanso o algo muy suave/);
+        expect(buildCoachSummary({ benefit: { id: 'base', tss: 60 }, minutes: 60, context: { isRecent: false, form: -50 } }).tomorrow).toBe('');
+    });
+});
+
+describe('coachSummary · aviso de carga y forma de la víspera', () => {
+    it('con aviso de carga ninguna etiqueta dice que fue cómoda o casi gratis', () => {
+        for (const c of cases.filter((x) => x.loadWarning && x.id)) {
+            const r = run(c);
+            const text = `${r.summary} ${r.tomorrow}`.toLowerCase();
+            expect(text, JSON.stringify(c)).not.toMatch(/suman sin gastar|casi no cuesta|sin pretender|se recupera bien|asimila rápido|paseo tranquilo|ligero/);
+            if (c.id !== 'strength') expect(text).toMatch(/exigido bastante más/);
+        }
+    });
+
+    it('«llegas con fatiga/fresco» usa la forma de la víspera, no la de fin de día', () => {
+        const b = { benefit: { id: 'base', tss: 60 }, sport: 'run', minutes: 60 };
+        const fit = (context) => buildCoachSummary({ ...b, context: { isRecent: true, ...context } }).summary;
+        expect(fit({ eveForm: 5, form: -40 })).not.toMatch(/fatiga alta/);
+        expect(fit({ eveForm: -25, form: 0 })).toMatch(/fatiga alta/);
+        expect(fit({ eveForm: 20, form: -5 })).toMatch(/fresco/);
+    });
+
+    it('senderismo intenso habla de monte y desnivel, no de calidad', () => {
+        for (const id of ['tempo', 'threshold', 'vo2', 'anaerobic']) {
+            expect(buildCoachSummary({ benefit: { id, tss: 90 }, sport: 'hike', minutes: 150 }).summary, id).toMatch(/monte/);
+        }
     });
 });
 
@@ -92,7 +120,7 @@ describe('coachSummary · por deporte y sin datos', () => {
     });
 
     it('fuerza: no valora por intensidad y sugiere algo suave', () => {
-        const r = buildCoachSummary({ benefit: { id: 'strength' }, sport: 'strength', minutes: 40 });
+        const r = buildCoachSummary({ benefit: { id: 'strength' }, sport: 'strength', minutes: 40, context: { isRecent: true } });
         expect(r.summary).toMatch(/con cargas/);
         expect(r.tomorrow).toMatch(/suave/);
     });
@@ -100,10 +128,13 @@ describe('coachSummary · por deporte y sin datos', () => {
     it('sin etiqueta: sesión corta o sin pulso ni potencia', () => {
         expect(buildCoachSummary({ benefit: null, minutes: 6 }).summary).toMatch(/demasiado corta/);
         expect(buildCoachSummary({ benefit: null, minutes: 60 }).summary).toMatch(/Sin pulso ni potencia/);
+        // Sin duración no es «corta».
+        expect(buildCoachSummary({ benefit: null, minutes: 0 }).summary).toMatch(/Sin pulso ni potencia/);
+        expect(buildCoachSummary({ benefit: null }).summary).toMatch(/Sin pulso ni potencia/);
     });
 
     it('funciona sin contexto de Fitness y Fatiga', () => {
-        const r = buildCoachSummary({ benefit: { id: 'base', tss: 60 }, sport: 'run', minutes: 60 });
+        const r = buildCoachSummary({ benefit: { id: 'base', tss: 60 }, sport: 'run', minutes: 60, context: { isRecent: true } });
         expect(r.sentences).toHaveLength(2);
     });
 
