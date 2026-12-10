@@ -5,7 +5,7 @@
 - **Título:** Beneficio principal de la sesión (estilo Garmin) y resumen del coach, recalculados con tiempo en zonas y carga
 - **Autor:** agente (sesión `beneficio-coach`)
 - **Fecha:** 2026-12-10
-- **Estado:** pendiente de aprobación (solo especificación; sin código de producción)
+- **Estado:** decisiones D1–D7 aprobadas (opción A) el 2026-12-10; D8 sin respuesta explícita, se asume A (recomendada) hasta que el usuario diga otra cosa. Implementación pendiente por PR (ver `tasks.md`).
 
 ## 2. Objetivo
 Que el beneficio de cada sesión («Base aeróbica», «Umbral», «VO₂ máx»…) salga de reglas comprobables sobre el tiempo en zonas y la carga relativa a la forma del usuario, y que el resumen del coach sea corto, útil, coherente con ese beneficio y con una recomendación para mañana. Todo con reglas deterministas: sin IA generativa ni llamadas externas.
@@ -94,6 +94,8 @@ Fuentes consultadas, sin copiar texto con derechos:
 | Esfuerzo excesivo (5,0) | Como **aviso aparte** | Carga muy alta frente a lo habitual, no como beneficio. |
 
 ## 6. Decisiones que necesito del usuario
+**Resuelto 2026-12-10:** D1–D7 = A. D8 = A asumida (sin respuesta explícita).
+
 Marcadas con la opción recomendada primero.
 
 | # | Decisión | Opciones |
