@@ -34,7 +34,7 @@ Base auditada: `develop` @ `cb595b8` (igual que `main` salvo el merge de la rele
 | Beneficio de sesión (escala 0–5) y resumen del coach | 5 | B6 | En producción (2026-12-10, release #240); probado por el usuario con cuenta real | `feat/beneficio-ui` (última) | #234, #236, #238, #239, #240 | `beneficio-coach` |
 | Pendientes menores de interfaz | 5 | — | PR 1 y 2 en producción; PR 3 (textos a 320 px y hueco del hero) en producción (#247) | `fix/ui-menores` | #233, #235, #237, #242 | `ui-menores` |
 | B9 Integraciones de salud (investigación) | 4 | — | Investigado; decisión: seguir como ahora (2026-12) | `docs/b9-salud-investigacion-2` (última) | #243, #244 | `b9-salud` |
-| B10 Marca y marketing (iOS aparte) | 5 | `feat/marca` | Marca «A · Cuesta» implementada, PR a `develop` en revisión | — | — | — |
+| B10 Marca (iOS aparte) | 5 | — | Marca «A · Cuesta» en `develop`; falta publicar en `main` | `feat/marca` | #249 | `b10-marca` |
 
 ## Estado actual por bloque
 
@@ -103,8 +103,9 @@ Hecho en dos PR. #182: gráficas antes de Impacto y Coach, sin pestaña Detalle 
 - **Decisión (2026-12):** tras la investigación (#243, #244) se sigue como ahora (intervals.icu); se revisará si hace falta migrar.
 
 ### B10 Marca, iOS y marketing
-- **Existe:** PWA instalable, iconos y favicon.
-- **Falta:** identidad única (favicon y icono PWA no coinciden), logo en cabecera, `og:image`, `robots.txt`, Capacitor o iOS.
+- **Hecho (#249, en `develop`):** símbolo «A · Cuesta» en favicon, iconos PWA (con maskable propio), portada, acceso y cabecera; `og:image` y `robots.txt`.
+- **Sin comprobar:** icono instalado en un móvil real, favicon en Safari y vista previa al compartir (solo tras publicar en `main`).
+- **Falta:** publicar en `main`; Capacitor o iOS; marketing. Sin búsqueda en registros de marcas.
 
 ## Plan de la Oleada 1 (aprobado y lanzado el 2026-11-27)
 
