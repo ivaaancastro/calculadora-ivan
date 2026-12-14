@@ -12,10 +12,11 @@ import {
 } from 'lucide-react';
 import { 
     estimateFTP, estimateCyclingVO2max, estimateRunningVO2max, predictRaceTimes, 
-    analyzePowerProfile, calculateDanielsPaces 
+    analyzePowerProfile 
 } from '../../utils/fitnessStatsEngine';
 import { SPORT_LOAD_CONFIG, getSportCategory } from '../../utils/tssEngine';
 import { EvolutionChart } from './EvolutionChart';
+import { DataOrigin } from '../common/DataOrigin';
 import { FormHero } from './FormHero';
 import { KpiCard } from './KpiCard';
 import { useChartTheme } from '../charts/useChartTheme';
@@ -134,7 +135,7 @@ export const AdvancedAnalytics = React.memo(({ activities, settings, timeRange, 
     const ledger = [
         model.rampRate != null && { label: GLOSSARY.ramp.name, metric: 'ramp', value: `${model.rampRate > 0 ? '+' : ''}${formatNumber(model.rampRate, 1)}`, sub: GLOSSARY.ramp.unit },
         model.monotony > 0 && { label: 'Monotonía', value: formatNumber(model.monotony, 2), sub: 'uniformidad de 7 días' },
-        primaryVo2.value && { label: primaryVo2.source ? VO2_SOURCES[primaryVo2.source].label : 'VO₂max', metric: 'vo2max', value: formatNumber(primaryVo2.value, 1), sub: primaryVo2.source ? VO2_SOURCES[primaryVo2.source].source : '' },
+        primaryVo2.value && { label: primaryVo2.source ? VO2_SOURCES[primaryVo2.source].label : 'VO₂max', metric: 'vo2max', value: formatNumber(primaryVo2.value, 1), sub: primaryVo2.source && primaryVo2.source !== 'device' ? VO2_SOURCES[primaryVo2.source].source : '', origin: primaryVo2.source === 'device' },
     ].filter(Boolean);
 
     return (
@@ -169,7 +170,10 @@ export const AdvancedAnalytics = React.memo(({ activities, settings, timeRange, 
                 <dl id="dash-secondary-grid" data-dash="secondary-grid" data-open={showMore ? 'true' : 'false'} className="divide-y divide-hairline max-md:mt-2 max-md:data-[open=false]:hidden">
                     {ledger.map((kpi) => (
                         <div key={kpi.label} data-dash="ledger-row" className="flex items-center justify-between gap-3 min-h-14 min-w-0">
-                            <dt className="text-sm text-ink-2-soft truncate">{kpi.label}<span className="ml-2 text-xs text-ink-4">{kpi.sub}</span></dt>
+                            <dt className="min-w-0 text-sm text-ink-2-soft">
+                                <span className="block truncate">{kpi.label}<span className="ml-2 text-xs text-ink-4">{kpi.sub}</span></span>
+                                {kpi.origin && <DataOrigin settings={settings} hasData />}
+                            </dt>
                             <dd data-metric={kpi.metric} className="text-lg font-semibold tabular-nums text-ink shrink-0">{kpi.value}</dd>
                         </div>
                     ))}

@@ -3,6 +3,7 @@ import { Link2, Cloud, Loader2, Hash, KeyRound, RefreshCw } from 'lucide-react';
 import { useAppStore } from '../../../store/useAppStore';
 import { useStravaView } from '../../../hooks/useStravaView';
 import StravaConnect from '../../common/StravaConnect';
+import { DataOrigin } from '../../common/DataOrigin';
 import { SettingsGroup, SettingsRow, SettingsBlock, ROW_BUTTON, ROW_INPUT } from './SettingsSection';
 
 export const IntegrationsSection = ({ formData, isSyncingIntervals, intervalsSyncProgress, handleSyncIntervals, syncPreview, setSyncPreview, handleApplySyncedProfile, handleChange, onStravaSync }) => {
@@ -10,6 +11,8 @@ export const IntegrationsSection = ({ formData, isSyncingIntervals, intervalsSyn
     const stravaConnected = useAppStore((st) => st.isStravaConnected);
     const uploading = useAppStore((st) => st.uploading);
     const stravaView = useStravaView();
+    // Las credenciales guardadas, no las del formulario a medio escribir.
+    const settings = useAppStore((st) => st.settings);
     return (
         <div className="space-y-8">
             {stravaView.enabled && !stravaView.unavailable && (
@@ -36,6 +39,7 @@ export const IntegrationsSection = ({ formData, isSyncingIntervals, intervalsSyn
                         {connected ? 'Conectado' : 'No configurado'}
                     </span>
                 </SettingsRow>
+                <DataOrigin settings={settings} hasData={!!(settings?.intervalsId && settings?.intervalsKey)} className="px-4 sm:px-5 py-3" />
                 <SettingsRow icon={Hash} title="Athlete ID" stack data-profile="field-row">
                     <input
                         type="text"
