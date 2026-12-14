@@ -12,6 +12,7 @@ Un solo PR a `develop`. `tasks.md` se crea tras la aprobación.
    (`og:image`, ancho/alto/alt, `og:url`, `summary_large_image`). La `og:image` queda fuera del precache.
 4. **Interfaz:** `common/BrandMark.jsx` (símbolo + nombre, con tokens) en `landing/Header.jsx`,
    `landing/Sections.jsx`, `landing/AuthModal.jsx` (si cabe) y `dashboard/Navbar.jsx` (D2, D3).
+   Si D2 = (a), el menú del avatar se abre alineado a la derecha.
 5. **Documentar:** apartado «Marca» en `docs/design/forma.md`; `CHANGELOG.md`, `MEMORY.md` y tablero.
 6. **Verificar:** `npm run verify`, E2E de cabecera y portada, capturas antes/después.
 
