@@ -13,34 +13,9 @@
 import { useState, useCallback } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../supabase';
+import { callIntervalsProxy } from '../services/intervalsApi';
 import { WELLNESS_KEY } from './queries/useWellnessQuery';
 import toast from 'react-hot-toast';
-
-/**
- * Calls Intervals.icu API directly.
- */
-async function callIntervalsProxy({ endpoint, athleteId, apiKey, params = {} }) {
-  const pathDetail = endpoint ? `/${endpoint}` : '';
-  const queryUrl = new URL(`https://intervals.icu/api/v1/athlete/${athleteId}${pathDetail}`);
-  Object.keys(params).forEach(key => queryUrl.searchParams.append(key, params[key]));
-
-  const authString = 'Basic ' + window.btoa(`API_KEY:${apiKey}`);
-
-  const res = await fetch(queryUrl.toString(), {
-    method: 'GET',
-    headers: {
-      'Authorization': authString,
-      'Accept': 'application/json'
-    }
-  });
-
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`Error ${res.status} Intervals.icu: ${text}`);
-  }
-
-  return res.json();
-}
 
 export function useIntervalsSync() {
   const queryClient = useQueryClient();

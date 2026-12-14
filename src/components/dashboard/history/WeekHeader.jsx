@@ -17,7 +17,7 @@ export const WeekHeader = ({ group, refYear }) => {
     const sports = summarizeBySport(group.items);
     return (
         <div data-history="week" className="h-full px-4 bg-sunken border-b border-line flex items-center justify-between gap-3 text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3">
-            <span className="truncate">Semana del {start.toLocaleDateString('es-ES', opts)}</span>
+            <span className="truncate"><span className="max-[359px]:hidden">Semana del </span>{start.toLocaleDateString('es-ES', opts)}</span>
             <span className="shrink-0 flex items-center gap-1.5 tabular-nums normal-case tracking-normal font-medium">
                 <span className="whitespace-nowrap">{count} act · {formatMinutes(minutes)}</span>
                 <SportSplit

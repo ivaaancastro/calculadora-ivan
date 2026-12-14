@@ -350,6 +350,13 @@ export async function mockNetwork(page, state = {}) {
     route.request().method() === 'GET' ? respondRows(route, MOCK_WELLNESS) : json(route, []),
   );
 
+  // Atleta de Intervals.icu (atribución del origen): solo si la prueba pasa `state.athlete`.
+  if (state.athlete) {
+    await page.route('https://intervals.icu/api/v1/athlete/**', (route) =>
+      route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, body: JSON.stringify(state.athlete) }),
+    );
+  }
+
   await page.route(`${SUPABASE_URL}/rest/v1/planned_workouts*`, (route) =>
     route.request().method() === 'GET' ? respondRows(route, MOCK_PLANNED) : json(route, []),
   );

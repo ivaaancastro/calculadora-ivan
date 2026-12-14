@@ -67,7 +67,7 @@ const RECIPES = {
   rail: {
     md: {
       container: 'flex bg-sunken shadow-inset-line rounded-xl p-[3px] gap-[2px] hide-scrollbar',
-      option: 'flex-[1_0_auto] min-h-[44px] px-3 sm:px-4 py-1 text-xs font-semibold rounded-lg whitespace-nowrap shrink-0 transition-paint duration-200 select-none active:scale-press',
+      option: 'flex-[1_0_auto] min-h-[44px] px-2 min-[360px]:px-3 sm:px-4 py-1 text-xs font-semibold rounded-lg whitespace-nowrap shrink-0 transition-paint duration-200 select-none active:scale-press',
       on: 'bg-surface-4 shadow-xs font-bold',
       off: 'text-ink-3 hover:text-ink-2-soft',
     },

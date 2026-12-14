@@ -14,9 +14,9 @@
 - [x] Tests (unit + integración, con etiquetas guardadas en inglés); CHANGELOG; PR
 
 ## PR 3 · `fix/layout-320-y-hero`
-- [ ] 2.1–2.6 (`skin.css`, WeekHeader, pestañas, landing, TelemetryPanel)
-- [ ] `StatsHero` (puntos 4)
-- [ ] E2E 320 px y héroe; verify; PR
+- [x] 2.1–2.6 (`skin.css`, WeekHeader, pestañas, landing, TelemetryPanel)
+- [x] `StatsHero` (puntos 4)
+- [x] E2E 320 px y héroe; verify; PR
 
 ## Después
 - [ ] «Easy»/«Sprint» (`fitnessStatsEngine.ts`) en PR aparte

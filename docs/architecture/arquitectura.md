@@ -3,8 +3,7 @@
 ## 1. Visión general
 
 Aplicación PWA de rendimiento deportivo/triatlón. Arquitectura de frontend monolítica separada por
-capas, con Supabase como backend (Auth, DB, RLS, Edge Functions) y Google Gemini para el asistente
-de IA.
+capas, con Supabase como backend (Auth, DB, RLS, Edge Functions).
 
 ## 2. Capas del frontend (`src/`)
 
@@ -14,7 +13,7 @@ de IA.
 | Cliente BaaS | `supabase.js` | Cliente Supabase (instancia única) |
 | UI / Componentes | `components/` | Dashboard, páginas, modals, layout, comunes, auth |
 | Lógica de presentación | `hooks/` | Custom hooks (actividades, métricas, planner, swipe, tema, etc.) |
-| Servicios externos | `services/` | IA (Gemini) |
+| Servicios externos | `services/` | Strava (`stravaProxy.js`, `stravaToken.js`) |
 | Estado global | `store/` | Zustand (`useAppStore`) |
 | Utilidades / motores | `utils/` | TSS, fitness stats, parser, formatters. Fórmulas en [`metricas.md`](metricas.md) |
 | Pruebas | `__tests__/` | Unit (node) e integración (jsdom) |
@@ -32,7 +31,6 @@ de IA.
 2. `useActivities` carga actividades vía React Query + Supabase.
 3. Los datos fluyen a componentes de dashboard (`AdvancedAnalytics`, `HistoryList`, `CalendarPage`, etc.).
 4. `useAppStore` (Zustand) guarda configuración global y estado de sincronización.
-5. `ai.js` consulta a Gemini con métricas actuales y actividades recientes.
 
 ## 5. Pruebas
 

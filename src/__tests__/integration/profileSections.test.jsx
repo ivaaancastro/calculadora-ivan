@@ -6,6 +6,7 @@ import { GeneralSection } from '../../components/pages/profile/GeneralSection';
 import { ZonesSection } from '../../components/pages/profile/ZonesSection';
 import { IntegrationsSection } from '../../components/pages/profile/IntegrationsSection';
 import { SecuritySection } from '../../components/pages/profile/SecuritySection';
+vi.mock('../../hooks/queries/useGarminWellnessQuery', () => ({ useGarminWellnessQuery: () => ({ data: false }) }));
 
 const noop = () => {};
 const form = {
