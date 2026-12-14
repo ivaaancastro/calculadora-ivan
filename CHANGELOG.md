@@ -7,6 +7,11 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Changed — Cierre de pendientes previos a B10 (`fix/cierre-pendientes`)
+- `fix(salud):` atribución del origen del bienestar en texto bajo el título de Salud, en la fila «VO₂max del dispositivo» y en la tarjeta de intervals.icu: «Incluye datos de Garmin vía intervals.icu» solo si la cuenta de intervals.icu tiene `icu_garmin_download_wellness`; si no, «Datos vía intervals.icu». Nada con datos de demostración. Sin logotipos.
+- `fix(rendimiento):` categorías del perfil de potencia en español (Clase mundial, Cat. 1 / Élite … Sin entrenar); se borra `calculateDanielsPaces`, que no se mostraba.
+- `chore(config):` se quitan `VITE_GEMINI_API_KEY` y las referencias a Gemini de código, configuración y documentación vigente.
+
 ### Fixed — Textos cortados a 320 px y héroe de Rendimiento (`fix/layout-320-y-hero`, PR 3 de `fix/ui-menores`)
 - `fix(layout):` `skin.css` ya no aplica `text-wrap: pretty` a los `<p>` con `truncate`/`whitespace-nowrap` (el nombre de la cabecera se partía en dos líneas); pestañas de Rendimiento, «Semana del…» y los chips de picos caben a 320 px. El héroe de Rendimiento pone «Carga 7 d» a la derecha de la cifra (≈ 250 → 141 px de alto a 1440 px). E2E de DOM en `stats.spec.js`.
 

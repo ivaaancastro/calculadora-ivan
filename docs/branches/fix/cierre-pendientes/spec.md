@@ -3,7 +3,7 @@
 - **ID:** `fix-cierre-pendientes`
 - **Rama:** `fix/cierre-pendientes` (desde `origin/develop` @ `27538c9`)
 - **Fecha:** 2026-12-14
-- **Estado:** pendiente de aprobación (D1–D6)
+- **Estado:** implementada (D1–D3 = A, D4 = B, D5 = B, D6 = A; confirmadas el 2026-12-14). Falta comprobar `icu_garmin_download_wellness` con la cuenta del propietario
 
 ## 1. Objetivo
 
@@ -51,7 +51,7 @@ No existe `src/services/ai`. `VITE_GEMINI_API_KEY` solo se lee en `src/main.jsx`
 - **RF3:** Ningún texto en inglés visible del motor de estadísticas (D4, D5).
 - **RF4:** Ninguna referencia a `VITE_GEMINI_API_KEY` ni a Gemini como servicio en código, configuración y documentación vigente (D6).
 
-## 4. Decisiones pendientes
+## 4. Decisiones (D1 = A, D2 = A, D3 = A, D4 = B, D5 = B, D6 = A)
 
 ### D1 — Cómo saber que es Garmin
 - **A (recomendada):** consultar el perfil de atleta de intervals.icu y atribuir solo si la cuenta tiene activada la descarga de bienestar de Garmin (`icu_garmin_download_wellness`). Una consulta en caché al abrir Salud; sin migración. Si el dato falta o falla: «Datos vía intervals.icu», sin nombrar a Garmin. Primer paso: comprobar el valor con tu cuenta.
@@ -82,7 +82,7 @@ Texto: **«Incluye datos de Garmin vía intervals.icu»**, visible, nunca en too
 ## 5. Criterios de aceptación
 - Con cuenta Garmin (simulada en tests): atribución visible en los sitios de D2; sin Garmin, con datos demo o sin datos: no aparece «Garmin».
 - A 320 px no se corta ni desborda.
-- Perfil de potencia sin texto en inglés (salvo «Cat»).
+- Perfil de potencia sin texto en inglés (salvo «Sprint», préstamo que se mantiene, y «Cat.»).
 - `grep -ri gemini` sin resultados en los ficheros de D6.
 - `npm run verify` en verde; CI por debajo de 5 minutos; sin migraciones ni capturas de regresión.
 
