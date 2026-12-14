@@ -8,11 +8,10 @@
  *  4.  predictRaceTimes          — Pronóstico de carrera (Daniels VDOT + penalización volumen)
  *  5.  calculateTrainingEffect   — Efecto aeróbico / anaeróbico de la última sesión
  *  6.  analyzePowerProfile        — Perfil sprint/anaeróbico desde eFTP + W'
- *  7.  calculateDanielsPaces      — Ritmos Daniels E/M/T/I/R desde VO2max
- *  8.  estimateThresholdPace      — Ritmo umbral estimado
- *  9.  calculateFTPHistory        — Evolución del eFTP en los últimos meses
- * 10. calculateFitnessScore      — Score global 0-100 (VO2max + W/kg + CTL)
- * 11. getPowerProfileBenchmarks  — Comparación W/kg vs nivel Coggan
+ *  7.  estimateThresholdPace      — Ritmo umbral estimado
+ *  8.  calculateFTPHistory        — Evolución del eFTP en los últimos meses
+ *  9.  calculateFitnessScore      — Score global 0-100 (VO2max + W/kg + CTL)
+ * 10. getPowerProfileBenchmarks  — Comparación W/kg vs nivel Coggan
  */
 import { sportOf } from './sport';
 import { formatDuration } from './formatters';
@@ -117,16 +116,6 @@ export interface PowerProfileAnalysis {
   sprint: string;
   anaerobic: number;
   strengths: { area: string; desc: string; level: 'elite' | 'good' | 'weak' }[];
-}
-
-export interface DanielsPaceZone {
-  name: string;
-  label: string;
-  pctVo2: number;
-  desc: string;
-  pace: string;
-  paceDecimal: number;
-  speedKmh: number;
 }
 
 export interface ThresholdPaceResult {
@@ -747,30 +736,6 @@ export function analyzePowerProfile(ftpResult: FtpResult): PowerProfileAnalysis 
   return { sprint: sprint.toFixed(1), anaerobic: Math.round(anaerobic), strengths };
 }
 
-export function calculateDanielsPaces(vo2max: number): DanielsPaceZone[] | null {
-  if (!vo2max || vo2max <= 0) return null;
-
-  const zones = [
-    { name: 'E', label: 'Easy', pctVo2: 0.65, desc: 'Recuperación y base aeróbica' },
-    { name: 'M', label: 'Maratón', pctVo2: 0.79, desc: 'Ritmo específico maratón' },
-    { name: 'T', label: 'Umbral', pctVo2: 0.88, desc: 'Umbral de lactato (~60min race pace)' },
-    { name: 'I', label: 'Intervalos', pctVo2: 0.98, desc: 'VO₂max (3-5min esfuerzos)' },
-    { name: 'R', label: 'Repeticiones', pctVo2: 1.05, desc: 'Velocidad y economía (<2min)' },
-  ];
-
-  return zones.map((z) => {
-    const effectiveVo2 = vo2max * z.pctVo2;
-    const speed = vo2ToSpeed(effectiveVo2);
-    const paceMinPerKm = speed > 0 ? 1000 / speed : 0;
-    return {
-      ...z,
-      pace: fmtPace(paceMinPerKm),
-      paceDecimal: paceMinPerKm,
-      speedKmh: speed > 0 ? Number((speed * 60 / 1000).toFixed(1)) : 0,
-    };
-  });
-}
-
 export function estimateThresholdPace(
   vo2max: number,
   settings: UserSettings
@@ -939,13 +904,13 @@ export function getPowerProfileBenchmarks(
   });
 
   const references = [
-    { category: 'World Class', '5s': 24.0, '15s': 18.0, '30s': 14.5, '60s': 11.5, '2m': 9.2, '3m': 8.5, '5m': 7.6, '10m': 6.8, '15m': 6.6, '20m': 6.4, '60m': 6.0, '90m': 5.6, '2h': 5.2, '3h': 4.8, '4h': 4.5 },
-    { category: 'Cat 1 / Elite', '5s': 19.5, '15s': 14.5, '30s': 12.0, '60s': 9.5, '2m': 7.5, '3m': 6.8, '5m': 6.2, '10m': 5.5, '15m': 5.3, '20m': 5.2, '60m': 4.8, '90m': 4.5, '2h': 4.1, '3h': 3.8, '4h': 3.6 },
-    { category: 'Cat 2', '5s': 17.0, '15s': 12.5, '30s': 10.5, '60s': 8.5, '2m': 6.8, '3m': 6.1, '5m': 5.5, '10m': 4.8, '15m': 4.6, '20m': 4.5, '60m': 4.2, '90m': 3.9, '2h': 3.6, '3h': 3.4, '4h': 3.2 },
-    { category: 'Cat 3', '5s': 14.5, '15s': 11.0, '30s': 9.2, '60s': 7.4, '2m': 6.0, '3m': 5.3, '5m': 4.8, '10m': 4.2, '15m': 4.0, '20m': 3.9, '60m': 3.6, '90m': 3.3, '2h': 3.1, '3h': 2.9, '4h': 2.7 },
-    { category: 'Cat 4', '5s': 12.5, '15s': 9.5, '30s': 8.1, '60s': 6.5, '2m': 5.2, '3m': 4.7, '5m': 4.1, '10m': 3.6, '15m': 3.4, '20m': 3.3, '60m': 3.1, '90m': 2.8, '2h': 2.6, '3h': 2.4, '4h': 2.2 },
-    { category: 'Cat 5', '5s': 10.5, '15s': 8.0, '30s': 6.8, '60s': 5.5, '2m': 4.4, '3m': 4.0, '5m': 3.5, '10m': 3.1, '15m': 2.9, '20m': 2.8, '60m': 2.6, '90m': 2.3, '2h': 2.1, '3h': 1.9, '4h': 1.7 },
-    { category: 'Untrained', '5s': 8.5, '15s': 6.2, '30s': 5.0, '60s': 4.0, '2m': 3.2, '3m': 3.0, '5m': 2.8, '10m': 2.3, '15m': 2.2, '20m': 2.1, '60m': 1.9, '90m': 1.6, '2h': 1.5, '3h': 1.4, '4h': 1.3 },
+    { category: 'Clase mundial', '5s': 24.0, '15s': 18.0, '30s': 14.5, '60s': 11.5, '2m': 9.2, '3m': 8.5, '5m': 7.6, '10m': 6.8, '15m': 6.6, '20m': 6.4, '60m': 6.0, '90m': 5.6, '2h': 5.2, '3h': 4.8, '4h': 4.5 },
+    { category: 'Cat. 1 / Élite', '5s': 19.5, '15s': 14.5, '30s': 12.0, '60s': 9.5, '2m': 7.5, '3m': 6.8, '5m': 6.2, '10m': 5.5, '15m': 5.3, '20m': 5.2, '60m': 4.8, '90m': 4.5, '2h': 4.1, '3h': 3.8, '4h': 3.6 },
+    { category: 'Cat. 2', '5s': 17.0, '15s': 12.5, '30s': 10.5, '60s': 8.5, '2m': 6.8, '3m': 6.1, '5m': 5.5, '10m': 4.8, '15m': 4.6, '20m': 4.5, '60m': 4.2, '90m': 3.9, '2h': 3.6, '3h': 3.4, '4h': 3.2 },
+    { category: 'Cat. 3', '5s': 14.5, '15s': 11.0, '30s': 9.2, '60s': 7.4, '2m': 6.0, '3m': 5.3, '5m': 4.8, '10m': 4.2, '15m': 4.0, '20m': 3.9, '60m': 3.6, '90m': 3.3, '2h': 3.1, '3h': 2.9, '4h': 2.7 },
+    { category: 'Cat. 4', '5s': 12.5, '15s': 9.5, '30s': 8.1, '60s': 6.5, '2m': 5.2, '3m': 4.7, '5m': 4.1, '10m': 3.6, '15m': 3.4, '20m': 3.3, '60m': 3.1, '90m': 2.8, '2h': 2.6, '3h': 2.4, '4h': 2.2 },
+    { category: 'Cat. 5', '5s': 10.5, '15s': 8.0, '30s': 6.8, '60s': 5.5, '2m': 4.4, '3m': 4.0, '5m': 3.5, '10m': 3.1, '15m': 2.9, '20m': 2.8, '60m': 2.6, '90m': 2.3, '2h': 2.1, '3h': 1.9, '4h': 1.7 },
+    { category: 'Sin entrenar', '5s': 8.5, '15s': 6.2, '30s': 5.0, '60s': 4.0, '2m': 3.2, '3m': 3.0, '5m': 2.8, '10m': 2.3, '15m': 2.2, '20m': 2.1, '60m': 1.9, '90m': 1.6, '2h': 1.5, '3h': 1.4, '4h': 1.3 },
   ];
 
   return {
