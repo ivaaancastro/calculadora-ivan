@@ -64,3 +64,11 @@ test.describe('Páginas públicas', () => {
     await expect(page.getByRole('button', { name: 'Iniciar Sesión' }).first()).toBeVisible();
   });
 });
+
+test('la marca se sirve: robots, og:image y favicon', async ({ request }) => {
+  for (const [path, type] of [['/robots.txt', 'text/plain'], ['/og-image.png', 'image/png'], ['/favicon.svg', 'image/svg+xml']]) {
+    const res = await request.get(path);
+    expect(res.status(), path).toBe(200);
+    expect(res.headers()['content-type'], path).toContain(type);
+  }
+});

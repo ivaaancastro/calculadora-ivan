@@ -116,6 +116,12 @@ volumen sigue la regla: barras = horas, línea = carga (eje propio).
   existe si el historial completo tiene varios deportes: filtrar o buscar no cambia la rejilla.
 - Las cifras de tiempo no se parten (`whitespace-nowrap`).
 
+### Marca
+Siempre `common/BrandMark` (símbolo + «Forma»; `symbolOnly` donde el título ya nombra la pantalla).
+El símbolo usa `--brand`, `--brand-ink` y `--brand-accent`, iguales en claro y oscuro; no se recolorea
+ni se sustituye por un icono. En la cabecera de la app, a la izquierda, y en móvil solo el símbolo.
+Los ficheros de `public/` no se editan a mano: `node scripts/brand-assets.mjs`.
+
 ## 6. Movimiento
 
 - Nunca `transition-all` (trinquete `npm run lint:motion`, línea base 0). Se anima solo

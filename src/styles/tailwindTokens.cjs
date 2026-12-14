@@ -48,6 +48,7 @@ const colors = {
     'dot-ring': token('chart-dot-ring'),
   },
   'on-action': token('on-action'), // texto sobre fondos de acción (landing v2)
+  brand: { DEFAULT: token('brand'), ink: token('brand-ink'), accent: token('brand-accent') },
   ...familyColors,
 };
 

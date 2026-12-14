@@ -205,3 +205,30 @@ test.describe('Tema del sistema', () => {
     await expect.poll(() => stored(page)).toBeNull();
   });
 });
+
+test('cabecera a 320 px: marca, acciones y avatar caben y se pueden tocar', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await setupApp(page, { authenticated: true });
+  await page.goto('/');
+
+  const nav = page.locator('nav').first();
+  const targets = [
+    nav.getByRole('link', { name: 'Forma' }),
+    nav.getByRole('button', { name: 'Cambiar tema' }),
+    nav.getByRole('button', { name: 'Menú de configuración y perfil' }),
+  ];
+  let previousRight = 0;
+  for (const target of targets) {
+    const box = await target.boundingBox();
+    expect(box.width).toBeGreaterThanOrEqual(44);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.x).toBeGreaterThanOrEqual(previousRight);
+    previousRight = box.x + box.width;
+  }
+  expect(previousRight).toBeLessThanOrEqual(320);
+
+  await targets[2].click();
+  const menu = await page.getByRole('button', { name: 'Cerrar Sesión' }).boundingBox();
+  expect(menu.x).toBeGreaterThanOrEqual(0);
+  expect(menu.x + menu.width).toBeLessThanOrEqual(320);
+});

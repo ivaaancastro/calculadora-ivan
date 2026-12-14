@@ -26,8 +26,9 @@ const config = {
           name: 'Forma - Rendimiento Deportivo',
           short_name: 'Forma',
           description: 'Dashboard de rendimiento deportivo y salud',
-          theme_color: '#06080f',
-          background_color: '#06080f',
+          // --canvas oscuro de tokens.css (lo vigila brandAssets.test.js)
+          theme_color: '#000000',
+          background_color: '#000000',
           display: 'standalone',
           orientation: 'portrait',
           icons: [
@@ -43,7 +44,7 @@ const config = {
               purpose: 'any'
             },
             {
-              src: 'pwa-512x512.png',
+              src: 'pwa-maskable-512x512.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable'

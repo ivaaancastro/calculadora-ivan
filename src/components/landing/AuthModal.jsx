@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { supabase } from '../../supabase';
 import { Button, IconButton, Input, Modal } from '../ui';
-import { Activity, Loader2, Mail, Lock, ArrowLeft, ArrowRight, X } from 'lucide-react';
+import { BrandMark } from '../common/BrandMark';
+import { Loader2, Mail, Lock, ArrowLeft, ArrowRight, X } from 'lucide-react';
 
 /* ─── Auth Modal ─── */
 export const AuthModal = ({ open, onClose }) => {
@@ -63,9 +64,7 @@ export const AuthModal = ({ open, onClose }) => {
       )}
 
       <div className="flex flex-col items-center gap-2 mb-6 text-center">
-        <div className="bg-action-solid text-on-action p-2.5 rounded-xl">
-          <Activity size={24} strokeWidth={2.5} />
-        </div>
+        <BrandMark size="lg" symbolOnly />
         <h2 id="auth-modal-title" className="text-xl font-bold text-ink tracking-tight">{title}</h2>
         <p className="text-sm text-ink-3 font-medium">{subtitle}</p>
       </div>
