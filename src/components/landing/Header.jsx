@@ -1,16 +1,11 @@
 import React from 'react';
-import { Activity } from 'lucide-react';
+import { BrandMark } from '../common/BrandMark';
 
 /** Cabecera de la landing: la misma altura que la de la app (--nav-h) más la zona segura, y capa `z-nav`. */
 export const Header = ({ onOpenAuth, onFeatures }) => (
   <nav className="fixed inset-x-0 top-0 z-nav border-b border-line bg-surface-card pt-[env(safe-area-inset-top,0px)]">
     <div className="mx-auto flex h-[var(--nav-h)] max-w-6xl items-center justify-between px-4 sm:px-6">
-      <div className="flex items-center gap-2.5">
-        <div className="rounded-lg bg-action-solid p-1.5 text-on-action">
-          <Activity size={18} strokeWidth={2.5} />
-        </div>
-        <span className="text-base font-bold uppercase tracking-tight text-ink">Forma</span>
-      </div>
+      <BrandMark nameClassName="max-[359px]:sr-only" />
       <div className="hidden items-center gap-8 md:flex">
         <button onClick={onFeatures} className="min-h-[44px] text-sm font-medium text-ink-3 transition-colors hover:text-ink">
           Funciones

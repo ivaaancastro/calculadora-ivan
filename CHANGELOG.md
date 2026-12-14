@@ -7,6 +7,9 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Changed — Marca de Forma (`feat/marca`, B10)
+- `feat(marca):` un solo símbolo («A · Cuesta») en favicon, iconos de la PWA (con maskable propio), portada, pie, acceso, correo confirmado y cabecera de la app (`common/BrandMark`, tokens `--brand*`). En la cabecera la marca va a la izquierda y enlaza a Inicio; el avatar pasa a la derecha y en móvil solo se ve el símbolo. `og:image` 1200×630, `twitter:card` grande, `robots.txt` y `theme_color` del manifest igualado a `--canvas`. Los ficheros de `public/` salen de `node scripts/brand-assets.mjs`.
+
 ### Changed — Cierre de pendientes previos a B10 (`fix/cierre-pendientes`)
 - `fix(salud):` atribución del origen del bienestar en texto bajo el título de Salud, en la fila «VO₂max del dispositivo» y en la tarjeta de intervals.icu: «Incluye datos de Garmin vía intervals.icu» solo si la cuenta de intervals.icu tiene `icu_garmin_download_wellness`; si no, «Datos vía intervals.icu». Nada con datos de demostración. Sin logotipos.
 - `fix(rendimiento):` categorías del perfil de potencia en español (Clase mundial, Cat. 1 / Élite … Sin entrenar); se borra `calculateDanielsPaces`, que no se mostraba.

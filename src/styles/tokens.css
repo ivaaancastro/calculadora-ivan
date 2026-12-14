@@ -16,6 +16,11 @@
   --landing-particle: 96 130 255; /* partículas del hero de la landing (rgb(96, 130, 255)) */
   --on-action: 255 255 255; /* texto sobre bg-action-solid */
 
+  /* Marca (B10): el símbolo no cambia con el tema; los ficheros de public/ salen de aquí. */
+  --brand: 36 87 255;
+  --brand-ink: 255 255 255;
+  --brand-accent: 197 244 50;
+
   /* Métricas de carga (valores del Dashboard, EvolutionChart) */
   --metric-ctl: 36 87 255;
   --metric-atl: 209 15 88;
@@ -67,6 +72,9 @@
 .dark {
   --landing-particle: 96 130 255;
   --on-action: 255 255 255;
+  --brand: 36 87 255; /* igual que en claro */
+  --brand-ink: 255 255 255;
+  --brand-accent: 197 244 50;
   --metric-ctl: 77 141 255;
   --metric-atl: 255 61 139;
   --metric-tsb: 197 244 50;

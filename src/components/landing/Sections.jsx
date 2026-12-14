@@ -1,5 +1,6 @@
 import React from 'react';
-import { Activity, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { BrandMark } from '../common/BrandMark';
 import { Reveal } from './Reveal';
 
 /** Cifras = hechos del código: 7 zonas (zones LTHR_ZONE_PCT), PMC, NP/IF/TSS, Strava y CSV. */
@@ -44,10 +45,7 @@ export const Cta = ({ onOpenAuth }) => (
 export const Footer = ({ onFeatures }) => (
   <footer className="border-t border-line">
     <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-8 text-xs font-medium text-ink-3 sm:flex-row sm:px-6">
-      <span className="flex items-center gap-2">
-        <Activity size={14} className="text-action" aria-hidden="true" />
-        <span className="font-bold uppercase tracking-[0.05em] text-ink">Forma</span>
-      </span>
+      <BrandMark size="sm" />
       <button onClick={onFeatures} className="min-h-[44px] px-2 hover:text-ink">Funciones</button>
       <span>© {new Date().getFullYear()} Forma</span>
     </div>

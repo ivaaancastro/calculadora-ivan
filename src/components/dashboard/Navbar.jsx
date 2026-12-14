@@ -2,9 +2,10 @@ import React, { useState, useRef, useEffect } from 'react';
 import {
   RefreshCw, Activity, Moon, Sun, LogOut,
   LayoutDashboard, Calendar, List, HeartPulse, BarChart3,
-  Heart, Link2, Lock, ChevronDown, ChevronRight, User
+  Heart, Link2, Lock, ChevronRight, User
 } from 'lucide-react';
 import StravaConnect from '../common/StravaConnect';
+import { BrandMark } from '../common/BrandMark';
 import { useStravaView } from '../../hooks/useStravaView';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTheme } from '../../hooks/useTheme';
@@ -13,7 +14,8 @@ import { supabase } from '../../supabase';
 /**
  * Cabecera de la aplicación (spec-rediseno-02-c3, RF5).
  *
- * Solo lleva la identidad con el menú, las pestañas de escritorio, el tema y Strava.
+ * A la izquierda la marca (enlace a Inicio); después las pestañas de escritorio y, a la derecha,
+ * el tema, Strava y el avatar con el menú de ajustes (B10).
  * Importar CSV se retiró (D3), añadir manual vive en Actividades, borrar actividades en
  * Ajustes → Seguridad y Datos y cerrar sesión solo en el menú, el único sitio donde se ve
  * igual en móvil y en escritorio.
@@ -79,12 +81,63 @@ export const Navbar = ({ settings, uploading, isStravaConnected, onSync }) => {
     <nav className="glass-nav flex items-center px-3.5 sm:px-6 sticky top-0 z-nav h-[calc(var(--nav-h)+env(safe-area-inset-top,0px))] pt-[env(safe-area-inset-top,0px)] transition-paint duration-300">
       <div className="flex justify-between items-center w-full max-w-[1800px] mx-auto">
 
-        {/* FOTO DE PERFIL / TRIGGER MENÚ CONFIGURACIÓN */}
-        <div className="relative" ref={menuRef}>
+        {/* MARCA: en móvil solo el símbolo; el nombre sigue en el árbol de accesibilidad */}
+        <h1 className="flex">
+          <Link to="/" className="flex items-center min-h-[44px] min-w-[44px] max-sm:justify-center active:scale-press transition-paint">
+            <BrandMark nameClassName="max-sm:sr-only" />
+          </Link>
+        </h1>
+
+        {/* PAGE TABS — Desktop Segmented Control */}
+        <div className="hidden md:flex items-center">
+          <div data-shell="tabs" className="flex items-center gap-1 bg-sunken shadow-inset-line rounded-xl p-1">
+            {tabs.map(tab => {
+              const Icon = tab.icon;
+              const isActive = currentPath === tab.path || (tab.path === '/' && currentPath === '');
+              return (
+                <Link key={tab.path} to={tab.path}
+                  className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-paint ${isActive
+                    ? 'bg-surface-4 text-ink shadow-xs'
+                    : 'text-ink-3 hover:text-ink-2-soft'
+                    }`}>
+                  <Icon size={14} strokeWidth={isActive ? 2.5 : 2} />
+                  <span className="hidden lg:inline">{tab.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* ACTIONS */}
+        <div className="flex items-center gap-1.5 sm:gap-2">
+
+          <button type="button" aria-label="Cambiar tema" onClick={toggleTheme} data-shell="icon-btn" className="w-9 h-9 max-sm:w-11 max-sm:h-11 flex items-center justify-center rounded-lg text-ink-3 hover:text-ink-2 bg-surface shadow-inset-line active:scale-press transition-paint" title="Cambiar tema">
+            {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+          </button>
+
+          {!stravaView.enabled ? null : isStravaConnected && stravaView.kind !== 'reconnect' ? (
+            <button
+              onClick={onSync}
+              disabled={uploading || !stravaView.canSync}
+              data-strava="sync"
+              title={stravaView.kind === 'wait' ? stravaView.text : undefined}
+              className="bg-action-bright/10 text-action hover:bg-action-bright/20 disabled:opacity-60 active:scale-press font-semibold py-1.5 px-3 max-sm:min-h-[44px] rounded-full flex items-center gap-1.5 transition-paint text-xs"
+            >
+              <RefreshCw size={13} className={uploading ? "animate-spin" : ""} />
+              <span className={uploading ? "hidden" : "hidden sm:inline"}>Sincronizar</span>
+            </button>
+          ) : stravaView.unavailable ? null : (
+            <div className="sm:scale-100 origin-right max-sm:[&>button]:min-h-[44px]">
+              <StravaConnect />
+            </div>
+          )}
+
+          {/* AVATAR: abre el menú de configuración y perfil */}
+          <div className="relative" ref={menuRef}>
           <button
             type="button"
             onClick={() => setIsMenuOpen(prev => !prev)}
-            className="flex items-center gap-2 sm:gap-2.5 max-sm:min-h-[44px] hover:opacity-90 active:scale-press transition-paint group select-none touch-manipulation text-left"
+            className="flex items-center justify-center max-sm:min-h-[44px] max-sm:min-w-[44px] hover:opacity-90 active:scale-press transition-paint group select-none touch-manipulation"
             aria-label="Menú de configuración y perfil"
             aria-expanded={isMenuOpen}
           >
@@ -104,27 +157,11 @@ export const Navbar = ({ settings, uploading, isStravaConnected, onSync }) => {
                 <User size={19} className="text-body-soft-2" />
               )}
             </div>
-
-            {/* MARCA / NOMBRE Y CHEVRON */}
-            <div className="flex flex-col justify-center text-left">
-              <div className="flex items-center gap-1">
-                <h1 className="text-sm sm:text-base font-bold text-ink tracking-tight leading-none">
-                  Forma
-                </h1>
-                <ChevronDown 
-                  size={13} 
-                  className={`text-ink-4 transition-transform duration-200 ${isMenuOpen ? 'rotate-180 text-action-bright' : 'group-hover:text-body'}`} 
-                />
-              </div>
-              <p className="text-2xs font-medium text-ink-4 truncate max-w-[110px] sm:max-w-[160px] leading-tight mt-0.5">
-                {settings?.fullName || 'Ajustes'}
-              </p>
-            </div>
           </button>
 
           {/* LIQUID GLASS APPLE CONFIGURATION POPOVER */}
           {isMenuOpen && (
-            <div className="absolute left-0 top-full mt-2.5 w-72 sm:w-80 bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl rounded-2xl border border-black/[0.08] dark:border-white/[0.12] shadow-2xl overflow-hidden z-nav-menu animate-in fade-in zoom-in-95 duration-150">
+            <div className="absolute right-0 top-full mt-2.5 w-72 sm:w-80 bg-white/95 dark:bg-[#1C1C1E]/95 backdrop-blur-2xl rounded-2xl border border-black/[0.08] dark:border-white/[0.12] shadow-2xl overflow-hidden z-nav-menu animate-in fade-in zoom-in-95 duration-150">
               {/* CABECERA CON PERFIL */}
               <div className="p-3.5 border-b border-hairline-4 flex items-center gap-3">
                 <div 
@@ -194,50 +231,6 @@ export const Navbar = ({ settings, uploading, isStravaConnected, onSync }) => {
             </div>
           )}
         </div>
-
-        {/* PAGE TABS — Desktop Segmented Control */}
-        <div className="hidden md:flex items-center">
-          <div data-shell="tabs" className="flex items-center gap-1 bg-sunken shadow-inset-line rounded-xl p-1">
-            {tabs.map(tab => {
-              const Icon = tab.icon;
-              const isActive = currentPath === tab.path || (tab.path === '/' && currentPath === '');
-              return (
-                <Link key={tab.path} to={tab.path}
-                  className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-paint ${isActive
-                    ? 'bg-surface-4 text-ink shadow-xs'
-                    : 'text-ink-3 hover:text-ink-2-soft'
-                    }`}>
-                  <Icon size={14} strokeWidth={isActive ? 2.5 : 2} />
-                  <span className="hidden lg:inline">{tab.label}</span>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* ACTIONS */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
-
-          <button type="button" aria-label="Cambiar tema" onClick={toggleTheme} data-shell="icon-btn" className="w-9 h-9 max-sm:w-11 max-sm:h-11 flex items-center justify-center rounded-lg text-ink-3 hover:text-ink-2 bg-surface shadow-inset-line active:scale-press transition-paint" title="Cambiar tema">
-            {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
-          </button>
-
-          {!stravaView.enabled ? null : isStravaConnected && stravaView.kind !== 'reconnect' ? (
-            <button
-              onClick={onSync}
-              disabled={uploading || !stravaView.canSync}
-              data-strava="sync"
-              title={stravaView.kind === 'wait' ? stravaView.text : undefined}
-              className="bg-action-bright/10 text-action hover:bg-action-bright/20 disabled:opacity-60 active:scale-press font-semibold py-1.5 px-3 max-sm:min-h-[44px] rounded-full flex items-center gap-1.5 transition-paint text-xs"
-            >
-              <RefreshCw size={13} className={uploading ? "animate-spin" : ""} />
-              <span className={uploading ? "hidden" : "hidden sm:inline"}>Sincronizar</span>
-            </button>
-          ) : stravaView.unavailable ? null : (
-            <div className="sm:scale-100 origin-right max-sm:[&>button]:min-h-[44px]">
-              <StravaConnect />
-            </div>
-          )}
         </div>
       </div>
     </nav>
