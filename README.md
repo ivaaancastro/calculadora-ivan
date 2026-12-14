@@ -2,8 +2,7 @@
 
 Aplicación web PWA de entrenamiento y rendimiento deportivo enfocada en triatlón,
 ciclismo y carrera. Permite conectar Strava, analizar actividades, métricas de
-fitness/fatiga (CTL/ATL/TSB), planificar entrenamientos y consultar un entrenador
-IA basado en Google Gemini.
+fitness/fatiga (CTL/ATL/TSB) y planificar entrenamientos.
 
 ## 🚀 Stack tecnológico
 
@@ -12,7 +11,6 @@ IA basado en Google Gemini.
 | Frontend | React 19, Vite 7, Tailwind CSS |
 | Ruteo | React Router DOM 7 |
 | Estado global | Zustand, TanStack React Query |
-| IA | Google Gemini (`gemini-1.5-flash`) |
 | Backend / BaaS | Supabase (Auth, DB, RLS, Edge Functions) |
 | Pruebas | Vitest (unit/integration), MSW, Playwright (E2E) |
 | Calidad | ESLint flat config, PWA (`vite-plugin-pwa`), TypeScript (devDep) |
@@ -39,7 +37,6 @@ Archivos clave del sistema SDD:
 ### Requisitos
 - Node.js 20+
 - Cuenta de Supabase (URL y clave pública)
-- Clave de API de Google Gemini
 
 ### Instalación
 ```bash
@@ -51,7 +48,7 @@ cd calculadora-ivan
 npm install
 
 # Configurar variables de entorno
-cp .env.example .env  # editar con VITE_SUPABASE_URL, VITE_SUPABASE_KEY, VITE_GEMINI_API_KEY
+cp .env.example .env  # editar con VITE_SUPABASE_URL, VITE_SUPABASE_KEY
 
 # Entorno de desarrollo
 npm run dev
@@ -73,7 +70,6 @@ npm run dev
 ```
 VITE_SUPABASE_URL=https://tu-proyecto.supabase.co
 VITE_SUPABASE_KEY=tu-clave-publica-de-supabase
-VITE_GEMINI_API_KEY=tu-clave-de-gemini
 ```
 
 ## 📁 Estructura de carpetas
@@ -84,7 +80,7 @@ src/
   supabase.js          # Cliente Supabase
   components/          # Componentes UI (Dashboard, pages, modals, layout, etc.)
   hooks/               # Custom hooks (useActivities, useFitnessAnalytics, etc.)
-  services/            # Servicios externos (ai.js = Gemini)
+  services/            # Servicios externos (Strava)
   store/               # Estado global (Zustand)
   utils/               # Motores de cálculo (tssEngine, fitnessStatsEngine, etc.)
   __tests__/

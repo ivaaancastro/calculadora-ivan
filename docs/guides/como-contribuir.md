@@ -42,7 +42,6 @@ npm run build        # build de producción
 Crea un archivo `.env` basado en `.env.example` con:
 - `VITE_SUPABASE_URL`
 - `VITE_SUPABASE_KEY`
-- `VITE_GEMINI_API_KEY`
 
 ---
 Versión: 0.1.0 — 2026-11-05
