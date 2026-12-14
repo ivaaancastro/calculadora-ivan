@@ -1,7 +1,7 @@
 # Spec — B10: marca de Forma
 
 - **ID:** `spec-b10-marca` · **Fecha:** 2026-12-14 · **Autor:** agente (rama `feat/marca`)
-- **Estado:** pendiente (esperando que el usuario elija dirección)
+- **Estado:** aprobada el 2026-12-14 («A, con lo recomendado»): D1 = A · Cuesta, D2 = a, D3 = a, D4 = a, D5 = a. En curso.
 
 ## 1. Objetivo
 Una sola identidad (símbolo, logotipo, iconos, cabecera y vista previa al compartir) en la web y en la PWA.
@@ -15,7 +15,7 @@ iOS/Capacitor y el resto de marketing quedan fuera.
 | `favicon-32x32`, `favicon-64x64`, `apple-touch-icon`, `pwa-192`, `pwa-512` | Otra marca: «F» de neón con anillos sobre fondo casi negro (a 32 px no se distingue) |
 | Manifest (`vite.config.js`) | El mismo PNG de 512 sirve de `any` y `maskable`; `theme_color`/`background_color` `#06080f`, distinto de los tokens (`#000000` / `#f2f2f7`) |
 | `landing/Header.jsx`, `landing/Sections.jsx` (pie) | Icono genérico `Activity` de lucide + «FORMA» en mayúsculas |
-| `dashboard/Navbar.jsx` | Sin logo ni nombre: avatar, pestañas y acciones |
+| `dashboard/Navbar.jsx` | Sin logo: el botón del menú es el avatar con «Forma» escrito y el nombre del usuario (corregido al implementar) |
 | `index.html` | `og:title`/`description` sin `og:image`; `twitter:card` = `summary` |
 | Producción | `/robots.txt` y `/og-image.png` responden 404 |
 | Colores | `src/styles/tokens.css` («Neón profundo»): acción/CTL azul, ATL fucsia, TSB lima; Inter y JetBrains Mono |
@@ -44,14 +44,14 @@ No se ha hecho búsqueda en registros de marcas: son diseños propios, sin copia
 - RF-6: el manifest y `theme-color` usan los colores de `--canvas`.
 
 ## 5. Criterios de aceptación
-- [ ] La pestaña, el icono instalado y las cabeceras muestran el mismo símbolo.
-- [ ] El favicon se reconoce a 16 px con el fichero que de verdad sirve el navegador.
-- [ ] `/robots.txt` y la `og:image` responden 200 en la build.
-- [ ] `npm run verify` en verde y capturas antes/después a 390 y 1440 px, en claro y oscuro.
+- [x] La pestaña, el icono instalado y las cabeceras muestran el mismo símbolo.
+- [x] El favicon se reconoce a 16 px con el fichero que de verdad sirve el navegador.
+- [x] `/robots.txt` y la `og:image` responden 200 en la build.
+- [x] `npm run verify` en verde y capturas antes/después a 390 y 1440 px, en claro y oscuro.
 
-## 6. Decisiones pendientes
+## 6. Decisiones (cerradas)
 
-| # | Decisión | Opciones | Recomendación |
+| # | Decisión | Opciones | Elegido |
 |---|---|---|---|
 | D1 | Dirección | A / B / C | **A · Cuesta** |
 | D2 | Logo en la cabecera de la app | (a) a la izquierda, el avatar pasa a la derecha, como en la lámina · (b) delante del avatar, sin moverlo | **(a)** |

@@ -13,6 +13,7 @@ module.exports = {
       // Tokens de src/styles/tokens.css (spec-rediseno-02-c1). La paleta por defecto
       // de Tailwind se mantiene hasta que todo esté migrado (Capa 6).
       colors,
+      skew: { 9: '9deg' }, // inclinación del nombre de la marca
       // Entrada de los bloques «héroe» y de las fichas (sube 6 px y aparece).
       keyframes: {
         rise: { from: { opacity: '0', transform: 'translateY(6px)' }, to: { opacity: '1', transform: 'none' } },

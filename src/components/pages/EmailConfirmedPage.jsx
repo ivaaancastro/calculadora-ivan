@@ -1,7 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, Activity, ArrowRight } from 'lucide-react';
+import { CheckCircle2, ArrowRight } from 'lucide-react';
 import { Card } from '../ui';
+import { BrandMark } from '../common/BrandMark';
 
 export const EmailConfirmedPage = () => {
   return (
@@ -9,9 +10,7 @@ export const EmailConfirmedPage = () => {
       <main id="main" className="w-full max-w-md">
         <Card variant="panel" className="p-6 sm:p-8 text-center">
           <div className="flex justify-center mb-6">
-            <div className="bg-action-solid text-on-action p-3 rounded-xl">
-              <Activity size={28} strokeWidth={2.5} aria-hidden="true" />
-            </div>
+            <BrandMark size="lg" symbolOnly />
           </div>
           <div className="flex justify-center mb-4 text-positive">
             <CheckCircle2 size={56} strokeWidth={1.5} aria-hidden="true" />

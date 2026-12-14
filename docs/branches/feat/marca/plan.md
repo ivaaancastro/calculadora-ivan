@@ -2,8 +2,8 @@
 
 Un solo PR a `develop`. `tasks.md` se crea tras la aprobación.
 
-1. **Fuente del símbolo:** SVG definitivo de la dirección elegida y logotipo «Forma» convertido a trazados
-   (sin depender de que Inter esté cargada).
+1. **Fuente del símbolo:** SVG definitivo de la dirección elegida (cambio al implementar: el nombre queda como texto en Inter, sin trazados)
+   y geometría única en `brandGeometry.js`.
 2. **Estáticos (`public/`):** `favicon.svg`, PNG de 32 y 64, `apple-touch-icon` 180, `pwa-192`, `pwa-512`,
    `pwa-maskable-512`, `og-image.png`, `robots.txt`. Script reproducible a partir de `generar.mjs`.
    El favicon SVG debe usar la geometría que se lea a 16 px: en la lámina, el PNG de 16 es una variante
