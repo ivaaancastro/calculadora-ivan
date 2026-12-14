@@ -1,6 +1,6 @@
 # Spec — E2E del CI sin contenedor
 
-Estado: **propuesta, pendiente de aprobación** (2026-12-14). Rama: `ci/e2e-sin-contenedor`.
+Estado: **aprobada** (2026-12-14). Rama: `ci/e2e-sin-contenedor`.
 
 ## Problema
 El 2026-12-14, cuatro jobs `e2e-shard` se colgaron en `Initialize containers` hasta agotar los 10 minutos.
