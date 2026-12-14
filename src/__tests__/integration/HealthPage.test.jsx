@@ -27,6 +27,7 @@ const metrics = {
 };
 
 const state = { value: { wellnessMetrics: metrics, loading: false, error: null } };
+vi.mock('../../hooks/queries/useGarminWellnessQuery', () => ({ useGarminWellnessQuery: () => ({ data: false }) }));
 vi.mock('../../hooks/useWellnessInfo', () => ({ useWellnessInfo: () => state.value }));
 vi.mock('recharts', async () => {
     const R = await import('react');

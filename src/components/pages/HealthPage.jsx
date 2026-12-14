@@ -175,7 +175,7 @@ export const HealthPage = ({ activities, settings, currentMetrics }) => {
     return (
         <div data-health="root" className="animate-in fade-in duration-500 pb-20 w-full max-w-content mx-auto px-1 sm:px-0 flex flex-col gap-section md:gap-section-lg">
             <div className="flex flex-col gap-6 md:gap-8">
-                <HealthHeader wellnessMetrics={wellnessMetrics} setActiveTab={setActiveTab} activeTab={activeTab} wellnessLoading={wellnessLoading} apiError={apiError} />
+                <HealthHeader wellnessMetrics={wellnessMetrics} setActiveTab={setActiveTab} activeTab={activeTab} wellnessLoading={wellnessLoading} apiError={apiError} settings={settings} />
                 {activeTab === 'today' && !wellnessLoading && (
                     <HealthHero wellnessMetrics={wellnessMetrics} readinessInfo={readinessInfo} energyBankAmount={energyBankAmount} />
                 )}

@@ -11,6 +11,7 @@ const DAYS = Array.from({ length: 10 }, (_, i) => ({
     date: `2026-06-${String(i + 1).padStart(2, '0')}`, hrv: 60, rhr: 50, sleep: 7.5, readiness: 80,
 }));
 const data = { wellnessData: DAYS, loading: false, error: null, dailyTSS: new Map([['2026-06-10', 50]]) };
+vi.mock('../../hooks/queries/useGarminWellnessQuery', () => ({ useGarminWellnessQuery: () => ({ data: false }) }));
 vi.mock('../../hooks/useWellnessData', () => ({ useWellnessData: () => data }));
 vi.mock('recharts', async () => {
     const R = await import('react');
