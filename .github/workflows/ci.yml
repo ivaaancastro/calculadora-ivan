@@ -58,6 +58,14 @@ jobs:
             echo "::warning::Instalación de Chromium fallida (intento $intento)"
           done
           exit 1
+      # Misma fuente sustituta en cualquier runner (ver .github/fonts.conf).
+      - name: Fijar la fuente sustituta
+        run: |
+          mkdir -p ~/.config/fontconfig
+          cp .github/fonts.conf ~/.config/fontconfig/fonts.conf
+          fc-cache -f
+          fc-match sans-serif
+          fc-match system-ui
       - run: npx playwright test --shard=${{ matrix.shard }}/2
       - uses: actions/upload-artifact@v4
         if: failure()

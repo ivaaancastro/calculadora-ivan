@@ -18,6 +18,8 @@ Los dos proyectos de Playwright (`desktop`, `mobile`) usan solo Chromium.
 - RF-4: se elimina del job `check` la comprobación de versión de la imagen.
 - RF-5: se mantienen los 2 shards, el job resumen `e2e` y el informe en caso de fallo.
 
+- RF-6: la fuente sustituta de las pruebas se fija en `.github/fonts.conf` (las pruebas bloquean Google Fonts).
+
 ## Aceptación
 - CI de la PR en verde con el mismo número de pruebas que antes.
 - Duración total < 4 min en tres ejecuciones seguidas; se anotan los tiempos en la PR.
