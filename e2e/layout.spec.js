@@ -219,6 +219,7 @@ test('cabecera a 320 px: marca, acciones y avatar caben y se pueden tocar', asyn
   ];
   let previousRight = 0;
   for (const target of targets) {
+    await expect(target).toBeVisible(); // boundingBox da null si aún no se ha pintado
     const box = await target.boundingBox();
     expect(box.width).toBeGreaterThanOrEqual(44);
     expect(box.height).toBeGreaterThanOrEqual(44);

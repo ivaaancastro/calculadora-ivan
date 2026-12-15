@@ -48,6 +48,7 @@
 - **Primitivas:** `src/components/ui/` (`npm run lint:ui`, 14). «Centralizar sin unificar»; `className` solo para colocación y espaciado.
 - **Cabecera:** mide exactamente `--nav-h` (60 px); nunca debe crecer.
 - **Verificación (Capa 6, `AGENTS.md` §8 bis):** `npm run verify` en local; el CI rápido (< 4 min: `check` + `e2e` funcional y DOM contra la build en 2 shards, sin capturas ni `style-diff`; `E2E_PREVIEW=1` lo reproduce en local); revisión visual del agente en el navegador integrado (puerto 5180) con capturas antes/después en los PR de diseño.
+- **E2E del CI sin contenedor** (2026-12-14): Chromium se instala en el runner; la descarga de la imagen de `mcr.microsoft.com` se colgaba. No volver a `container:`.
 - Detalle de codemods, volcados, precedencia de `dark:` y trampas conocidas: archivo histórico, secciones «Cómo trabajar con…».
 
 ## 3. Contexto técnico
