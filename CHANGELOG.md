@@ -7,6 +7,9 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Changed — E2E del CI sin contenedor (`ci/e2e-sin-contenedor`)
+- `ci:` los shards de E2E corren en el runner de GitHub e instalan Chromium (límite de 150 s y un reintento); la descarga de la imagen de Playwright se quedaba colgada hasta agotar el job.
+
 ### Changed — Marca de Forma (`feat/marca`, B10)
 - `feat(marca):` un solo símbolo («A · Cuesta») en favicon, iconos de la PWA (con maskable propio), portada, pie, acceso, correo confirmado y cabecera de la app (`common/BrandMark`, tokens `--brand*`). En la cabecera la marca va a la izquierda y enlaza a Inicio; el avatar pasa a la derecha y en móvil solo se ve el símbolo. `og:image` 1200×630, `twitter:card` grande, `robots.txt` y `theme_color` del manifest igualado a `--canvas`. Los ficheros de `public/` salen de `node scripts/brand-assets.mjs`.
 

@@ -76,6 +76,7 @@ for (const [name, width, height, gap] of [['escritorio', 1440, 900, 16], ['móvi
             border: parseFloat(style.borderLeftWidth),
             left: parseFloat(style.paddingLeft),
             cut: value.scrollWidth > value.clientWidth,
+            fit: `${value.textContent} ${value.scrollWidth}/${value.clientWidth} ${getComputedStyle(value).fontSize} inter=${document.fonts.check('700 16px Inter')}`,
           };
         }));
       expect(figures).toHaveLength(3);
@@ -83,7 +84,7 @@ for (const [name, width, height, gap] of [['escritorio', 1440, 900, 16], ['móvi
         expect(f.radius).toBe(0);
         expect(f.border).toBe(i === 0 ? 0 : 1);
         expect(f.left).toBe(i === 0 ? 0 : gap);
-        expect(f.cut).toBe(false);
+        expect(f.cut, f.fit).toBe(false);
       }
     });
   });
