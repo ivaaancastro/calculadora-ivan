@@ -7,6 +7,9 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Fixed — Cifras del detalle cortadas a 320 y 360 px (`fix/cifras-360`)
+- `fix(detalle):` la cifra del héroe pasa de `clamp(22px,6.1vw,28px)` a `clamp(17px,5.4vw,28px)`; «12h 45m» ya no se corta con Inter a 320, 360 y 390 px.
+
 ### Changed — Marca de Forma (`feat/marca`, B10)
 - `feat(marca):` un solo símbolo («A · Cuesta») en favicon, iconos de la PWA (con maskable propio), portada, pie, acceso, correo confirmado y cabecera de la app (`common/BrandMark`, tokens `--brand*`). En la cabecera la marca va a la izquierda y enlaza a Inicio; el avatar pasa a la derecha y en móvil solo se ve el símbolo. `og:image` 1200×630, `twitter:card` grande, `robots.txt` y `theme_color` del manifest igualado a `--canvas`. Los ficheros de `public/` salen de `node scripts/brand-assets.mjs`.
 
