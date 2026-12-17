@@ -7,6 +7,9 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Fixed — Cifras del detalle cortadas a 320 y 360 px (`fix/cifras-360`)
+- `fix(detalle):` la cifra del héroe pasa de `clamp(22px,6.1vw,28px)` a `clamp(17px,5.4vw,28px)`; «12h 45m» ya no se corta con Inter a 320, 360 y 390 px.
+
 ### Changed — E2E del CI sin contenedor (`ci/e2e-sin-contenedor`)
 - `ci:` los shards de E2E corren en el runner de GitHub e instalan Chromium (límite de 150 s y un reintento); la descarga de la imagen de Playwright se quedaba colgada hasta agotar el job.
 
