@@ -90,7 +90,7 @@ export const DetailHero = memo(function DetailHero({ activity, dateStr, metrics,
                                     <div className="min-w-0 h-full flex flex-col justify-between">
                                         <div className="text-2xs font-semibold uppercase tracking-[0.08em] leading-tight text-ink-4">{m.label}</div>
                                         <div className="mt-1.5 flex items-baseline gap-1 min-w-0">
-                                            <span className={`text-[length:clamp(22px,6.1vw,28px)] sm:text-[40px] lg:text-[44px] leading-none font-semibold tracking-[-0.04em] tabular-nums truncate ${m.accent || 'text-ink'}`}>{m.value}</span>
+                                            <span className={`text-[length:clamp(17px,5.4vw,28px)] sm:text-[40px] lg:text-[44px] leading-none font-semibold tracking-[-0.04em] tabular-nums truncate ${m.accent || 'text-ink'}`}>{m.value}</span>
                                             {m.unit && <span className="text-[12px] font-medium text-ink-4 shrink-0">{m.unit}</span>}
                                         </div>
                                     </div>
