@@ -18,9 +18,15 @@
     "test:unit": "vitest run src/__tests__/unit",
     "test:integration": "vitest run src/__tests__/integration",
     "test:coverage": "vitest run --coverage",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "ios:sync": "CAPACITOR_BUILD=1 vite build && cap sync ios",
+    "ios:open": "cap open ios"
   },
   "dependencies": {
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/browser": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/ios": "^9.2.1",
     "@google/generative-ai": "^0.24.1",
     "@supabase/supabase-js": "^2.94.1",
     "@tanstack/react-query": "^5.90.21",
@@ -39,6 +45,7 @@
   },
   "devDependencies": {
     "@babel/parser": "^7.29.13",
+    "@capacitor/cli": "^9.2.1",
     "@eslint/js": "^9.39.1",
     "@playwright/test": "^1.61.1",
     "@testing-library/jest-dom": "^6.9.1",

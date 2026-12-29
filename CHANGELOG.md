@@ -7,6 +7,9 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Added — App de iOS con Capacitor, fase 1 (`feat/ios-capacitor`)
+- `feat(ios):` proyecto de Xcode en `ios/` (Capacitor 9, iOS 16, `com.ivancastro.forma`) con la web empaquetada; scripts `ios:sync` e `ios:open`. La build nativa no incluye service worker. Para compilar hace falta un `.env` con `VITE_SUPABASE_URL` y `VITE_SUPABASE_KEY`. La web de producción no cambia. Spec y plan en `docs/branches/feat/ios-capacitor/`.
+
 ### Changed — E2E con Inter (`ci/e2e-con-inter`)
 - `ci:` los E2E sirven Inter desde `e2e/fixtures/fonts/` (sin red) en lugar de bloquear Google Fonts; las medidas de texto coinciden con producción. Prueba nueva `e2e/fonts.spec.js`.
 
