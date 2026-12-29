@@ -7,6 +7,9 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Fixed
+- **Rutas directas en producción.** `vercel.json` reenvía todas las rutas a la SPA: antes `/strava-callback`, `/email-confirmado` y cualquier otra ruta devolvían 404 al cargarse directamente (el retorno de Strava y el enlace del correo de confirmación fallaban).
+
 ### Added
 - **App de iOS: icono y arranque de la marca.** Icono «A · Cuesta», pantalla de lanzamiento azul y fondo azul mientras carga la web (sin fogonazo blanco). Guía `docs/ios-iphone.md` para instalarla en el iPhone.
 
