@@ -8,6 +8,9 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 ## [Unreleased]
 
 ### Added
+- **App de iOS: icono y arranque de la marca.** Icono «A · Cuesta», pantalla de lanzamiento azul y fondo azul mientras carga la web (sin fogonazo blanco). Guía `docs/ios-iphone.md` para instalarla en el iPhone.
+
+### Added
 - **App de iOS, fase 2: Strava de vuelta a la app.** En la app, conectar Strava abre el navegador del sistema y, al autorizar, la web reenvía el resultado a `forma://strava-callback` y la app canjea el código. Las Edge Functions aceptan el origen `capacitor://localhost`. Sin cambios en la web.
 
 ### Added — App de iOS con Capacitor, fase 1 (`feat/ios-capacitor`)

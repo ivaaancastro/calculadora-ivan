@@ -5,6 +5,8 @@ const config: CapacitorConfig = {
   appId: 'com.ivancastro.forma',
   appName: 'Forma',
   webDir: 'dist',
+  // Azul de la marca: el arranque en frío no deja un fogonazo blanco entre la pantalla de lanzamiento y la web.
+  backgroundColor: '#2457ff',
 };
 
 export default config;

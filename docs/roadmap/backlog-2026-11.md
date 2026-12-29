@@ -1,6 +1,6 @@
 # Backlog 2026-11 — Tablero de seguimiento
 
-Lo mantiene la sesión PM. Última actualización: 2026-12-28.
+Lo mantiene la sesión PM. Última actualización: 2026-12-29.
 **Producción:** las oleadas 1–3 (PR #166–#216) están en `main` desde el 2026-12-01 (release #213, `40a6171`). Los estados «En producción» tienen pendiente la prueba en iPhone real.
 
 Base auditada: `develop` @ `cb595b8` (igual que `main` salvo el merge de la release #165). Auditoría por lectura de código, sin ejecutar la app.
@@ -35,6 +35,7 @@ Base auditada: `develop` @ `cb595b8` (igual que `main` salvo el merge de la rele
 | Pendientes menores de interfaz | 5 | — | PR 1 y 2 en producción; PR 3 (textos a 320 px y hueco del hero) en producción (#247) | `fix/ui-menores` | #233, #235, #237, #242 | `ui-menores` |
 | B9 Integraciones de salud (investigación) | 4 | — | Investigado; decisión: seguir como ahora (2026-12) | `docs/b9-salud-investigacion-2` (última) | #243, #244 | `b9-salud` |
 | B10 Marca (iOS aparte) | 5 | — | Marca «A · Cuesta» en producción (#251) | `feat/marca` | #249 | `b10-marca` |
+| B11 App de iOS (Capacitor) | 5 | B10 | Fases 1 y 2 en `develop` (#260, #261); release a `main` en #262 por aprobar; icono y guía en revisión; falta la prueba en iPhone y en Strava | `feat/ios-capacitor`, `feat/ios-strava`, `feat/ios-assets` | #260, #261, #262 | PM |
 
 ## Estado actual por bloque
 
