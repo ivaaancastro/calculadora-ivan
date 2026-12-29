@@ -4,6 +4,7 @@ import { supabase } from './supabase';
 import { LandingPage } from './components/pages/LandingPage';
 import { EmailConfirmedPage } from './components/pages/EmailConfirmedPage';
 import StravaCallback from './components/common/StravaCallback';
+import NativeLinkHandler from './components/common/NativeLinkHandler';
 import { LoadingState } from './components/ui';
 import { Toaster } from 'react-hot-toast';
 
@@ -45,6 +46,7 @@ function App() {
 
   return (
     <BrowserRouter>
+      <NativeLinkHandler />
       <Routes>
         {/* Strava OAuth callback — must be accessible regardless of auth state */}
         <Route path="/strava-callback" element={<StravaCallback />} />

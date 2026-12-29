@@ -5,6 +5,8 @@
 import React from 'react';
 
 import { Activity } from 'lucide-react';
+import { isNativeApp } from '../../utils/platform';
+import { STRAVA_APP_STATE } from '../../services/stravaApp';
 
 const StravaConnect = () => {
   const handleConnect = () => {
@@ -18,9 +20,16 @@ const StravaConnect = () => {
     const scope = 'read,activity:read_all';
     
     // 3. Construimos la URL mágica de Strava
-    const stravaUrl = `https://www.strava.com/oauth/authorize?client_id=${clientId}&response_type=code&redirect_uri=${redirectUri}&approval_prompt=force&scope=${scope}`;
+    // En la app de iOS, `state` hace que la web reenvíe el resultado al esquema forma://.
+    const native = isNativeApp();
+    const state = native ? `&state=${STRAVA_APP_STATE}` : '';
+    const stravaUrl = `https://www.strava.com/oauth/authorize?client_id=${clientId}&response_type=code&redirect_uri=${redirectUri}&approval_prompt=force&scope=${scope}${state}`;
 
-    // 4. Redirigimos al usuario fuera de nuestra app, hacia Strava
+    // 4. Redirigimos al usuario fuera de nuestra app, hacia Strava (en iOS, en un navegador del sistema)
+    if (native) {
+      import('@capacitor/browser').then(({ Browser }) => Browser.open({ url: stravaUrl }));
+      return;
+    }
     window.location.href = stravaUrl;
   };
 

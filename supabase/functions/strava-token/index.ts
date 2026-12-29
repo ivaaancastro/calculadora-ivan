@@ -21,7 +21,11 @@ const MAX_VALUE_LENGTH = 512; // los códigos y refresh tokens de Strava son cor
 // Orígenes CORS. ALLOWED_ORIGIN admite uno o varios separados por comas.
 const DEFAULT_ALLOWED_ORIGINS = ["http://localhost:5173", "https://localhost:5173", "http://localhost:5180"];
 
+// Origen de la app de iOS (Capacitor): siempre permitido, además de ALLOWED_ORIGIN.
+const NATIVE_APP_ORIGIN = "capacitor://localhost";
+
 function getAllowedOrigin(requestOrigin: string | null): string {
+  if (requestOrigin === NATIVE_APP_ORIGIN) return requestOrigin;
   const envOrigins = (Deno.env.get("ALLOWED_ORIGIN") ?? "")
     .split(",")
     .map((o) => o.trim())

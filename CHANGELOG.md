@@ -7,6 +7,9 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Added
+- **App de iOS, fase 2: Strava de vuelta a la app.** En la app, conectar Strava abre el navegador del sistema y, al autorizar, la web reenvía el resultado a `forma://strava-callback` y la app canjea el código. Las Edge Functions aceptan el origen `capacitor://localhost`. Sin cambios en la web.
+
 ### Added — App de iOS con Capacitor, fase 1 (`feat/ios-capacitor`)
 - `feat(ios):` proyecto de Xcode en `ios/` (Capacitor 9, iOS 16, `com.ivancastro.forma`) con la web empaquetada; scripts `ios:sync` e `ios:open`. La build nativa no incluye service worker. Para compilar hace falta un `.env` con `VITE_SUPABASE_URL` y `VITE_SUPABASE_KEY`. La web de producción no cambia. Spec y plan en `docs/branches/feat/ios-capacitor/`.
 
