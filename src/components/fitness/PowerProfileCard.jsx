@@ -99,7 +99,7 @@ export const PowerProfileCard = ({
                             <ResponsiveContainer width="100%" height="100%">
                                 <LineChart data={ppChartData} margin={{ top: 10, right: 10, left: -20, bottom: 5 }}>
                                     <CartesianGrid strokeDasharray="3 3" stroke={ct.anatomy.grid2} opacity={0.3} vertical={false} />
-                                    <XAxis dataKey="name" {...axisProps(ct, { fill: ct.anatomy.tick, fontWeight: 700 })} />
+                                    <XAxis dataKey="name" padding={{ left: 0, right: 36 }} {...axisProps(ct, { fill: ct.anatomy.tick, fontWeight: 700 })} />
                                     <YAxis {...axisProps(ct, { fill: ct.anatomy.tick, fontWeight: 700 })} />
                                     <RechartsTooltip contentStyle={chartTooltipStyle(ct)} itemStyle={{ color: ct.tooltip.ink }} formatter={(v, name) => [`${v} ${powerUnit === 'w' ? 'W' : 'W/kg'}`, name]} isAnimationActive={false} />
                                     {(powerProfile?.references ?? []).map(({ category: cat }, idx) => (
