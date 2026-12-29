@@ -1,6 +1,11 @@
 # Spec — App de iOS con Capacitor (solo para el iPhone del usuario)
 
-Estado: **pendiente de aprobación**. Fecha: 2026-12-29.
+## Identificación
+- **ID:** `spec-ios-capacitor`
+- **Autor:** Claude (PM técnico)
+- **Fecha:** 2026-12-29
+- **Estado:** en curso (aprobada por el usuario el 2026-12-29: «Aprobado, corrige y empieza la fase 1»)
+- **Carril de verificación:** `fast` (`npm run verify`) + prueba manual en el Simulador de iOS
 
 ## Objetivo
 Tener Forma como app nativa en el iPhone del usuario, reutilizando la web actual (React + Vite) dentro de Capacitor. Sin App Store por ahora.
@@ -31,13 +36,18 @@ Tener Forma como app nativa en el iPhone del usuario, reutilizando la web actual
 ## Diseño técnico
 - Dependencias: `@capacitor/core`, `@capacitor/app`, `@capacitor/browser`, `@capacitor/ios` y `@capacitor/cli` (dev).
 - `capacitor.config.ts` con `appId`, `appName: 'Forma'`, `webDir: 'dist'`.
-- `src/utils/platform.js`: `isNativeApp()` con `Capacitor.isNativePlatform()`.
-- `vite.config.js` / registro del service worker: no registrarlo en nativo.
+- `vite.config.js`: con `CAPACITOR_BUILD=1` (script `ios:sync`) no se añade VitePWA, así que la build nativa no trae service worker.
+- `src/utils/platform.js`: `isNativeApp()` con `Capacitor.isNativePlatform()` (fase 2, donde se usa).
+- `eslint.config.js`: se ignora `ios/` (contiene la web ya compilada).
 - `StravaConnect.jsx`: en nativo, abre `Browser.open` y escucha `appUrlOpen` (`forma://strava-callback?code=…`); el `redirect_uri` registrado en Strava sigue siendo la web, que reenvía al esquema `forma://`.
 - `StravaCallback.jsx`: en la web, si detecta que viene de la app, reenvía a `forma://strava-callback`.
 - `ios/App/App/Info.plist`: `CFBundleURLTypes` con el esquema `forma`.
 - Edge Functions con CORS: comprobar que aceptan el origen `capacitor://localhost`.
 - Scripts: `npm run ios:sync` (build + `cap sync ios`) y `ios:open`.
+
+## Despliegue
+- Fase 1: solo `develop`; no cambia la web de producción.
+- Fase 2: el reenvío de `StravaCallback.jsx` cambia la web, así que llegará a producción con una release `develop` → `main`, que solo se hace con la aprobación explícita del usuario.
 
 ## Riesgos
 - El código de Strava viaja por un esquema propio. Es de un solo uso y el canje exige el secreto en servidor, pero otra app podría reclamar el esquema; riesgo aceptado para uso personal. Se cierra con enlaces universales en la fase App Store.

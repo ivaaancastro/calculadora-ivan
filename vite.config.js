@@ -6,7 +6,8 @@ import { VitePWA } from 'vite-plugin-pwa';
 const config = {
   plugins: [
     react(),
-    ...(process.env.VITEST ? [] : [
+    // La app de iOS (Capacitor) no usa el service worker: la web va dentro del paquete.
+    ...(process.env.VITEST || process.env.CAPACITOR_BUILD ? [] : [
       VitePWA({
         registerType: 'autoUpdate',
         // PERF-2 / D6: recharts y leaflet (los dos trozos más pesados) no van en el precache de la
