@@ -1,6 +1,6 @@
 # Backlog 2026-11 — Tablero de seguimiento
 
-Lo mantiene la sesión PM. Última actualización: 2026-12-14.
+Lo mantiene la sesión PM. Última actualización: 2026-12-28.
 **Producción:** las oleadas 1–3 (PR #166–#216) están en `main` desde el 2026-12-01 (release #213, `40a6171`). Los estados «En producción» tienen pendiente la prueba en iPhone real.
 
 Base auditada: `develop` @ `cb595b8` (igual que `main` salvo el merge de la release #165). Auditoría por lectura de código, sin ejecutar la app.
@@ -83,6 +83,8 @@ Hecho en dos PR. #182: gráficas antes de Impacto y Coach, sin pestaña Detalle 
 - **Existe:** piezas de detección de deporte (`utils/sport.js`, reparto por deporte).
 - **Hecho:** «Carga» y «Más métricas», detección automática por datos, pestañas de Rendimiento y resúmenes por deporte.
 - **CI (resuelto, #204):** el E2E corre contra el build de producción en 2 shards; ~2 min 20 s (antes hasta 5 min 40 s). `E2E_PREVIEW=1` lo reproduce en local.
+- **CI (2026-12-17, en `develop`, #253):** los shards de E2E corren sin contenedor (la descarga de la imagen colgaba el job hasta el límite de 10 min), con Chromium instalado en el runner y la fuente sustituta fijada; CI en ~2 min 15 s.
+- **Detalle (2026-12-17, en `develop`, #254):** la duración ya no se corta a 320 y 360 px. En producción (release #256, 2026-12-17). El E2E sigue midiendo sin Inter.
 
 ### B6 Lenguaje y no repetir
 - **Hecho:** fallos de lenguaje (#202), glosario único (#205), sin repeticiones (#208) y la Forma en panel propio con eje, línea 0 y banda óptima (#211). Revisado en navegador con datos simulados.
