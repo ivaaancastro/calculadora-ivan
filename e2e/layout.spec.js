@@ -219,7 +219,9 @@ test('cabecera a 320 px: marca, acciones y avatar caben y se pueden tocar', asyn
   ];
   let previousRight = 0;
   for (const target of targets) {
-    await expect(target).toBeVisible(); // boundingBox da null si aún no se ha pintado
+    await expect(target).toBeVisible();
+    // boundingBox da null mientras el nodo se vuelve a montar (la sesión llega tras el primer pintado)
+    await expect.poll(async () => (await target.boundingBox())?.width ?? 0).toBeGreaterThanOrEqual(44);
     const box = await target.boundingBox();
     expect(box.width).toBeGreaterThanOrEqual(44);
     expect(box.height).toBeGreaterThanOrEqual(44);
@@ -229,7 +231,9 @@ test('cabecera a 320 px: marca, acciones y avatar caben y se pueden tocar', asyn
   expect(previousRight).toBeLessThanOrEqual(320);
 
   await targets[2].click();
-  const menu = await page.getByRole('button', { name: 'Cerrar Sesión' }).boundingBox();
+  const logout = page.getByRole('button', { name: 'Cerrar Sesión' });
+  await expect(logout).toBeVisible();
+  const menu = await logout.boundingBox();
   expect(menu.x).toBeGreaterThanOrEqual(0);
   expect(menu.x + menu.width).toBeLessThanOrEqual(320);
 });

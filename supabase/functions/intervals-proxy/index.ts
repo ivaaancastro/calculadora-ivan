@@ -18,7 +18,11 @@ const ALLOWED_ENDPOINTS = new Set(["wellness", "athlete", "activities"]);
 // de lo contrario se usa una lista cerrada. Se puede sobrescribir con ALLOWED_ORIGIN.
 const DEFAULT_ALLOWED_ORIGINS = ["http://localhost:5173", "https://localhost:5173"];
 
+// Origen de la app de iOS (Capacitor): siempre permitido, además de ALLOWED_ORIGIN.
+const NATIVE_APP_ORIGIN = "capacitor://localhost";
+
 function getAllowedOrigin(requestOrigin: string | null): string {
+  if (requestOrigin === NATIVE_APP_ORIGIN) return requestOrigin;
   const envOrigin = Deno.env.get("ALLOWED_ORIGIN");
   if (envOrigin) return envOrigin;
   if (requestOrigin && DEFAULT_ALLOWED_ORIGINS.includes(requestOrigin)) {

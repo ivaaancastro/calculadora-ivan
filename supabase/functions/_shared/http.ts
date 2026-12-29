@@ -1,7 +1,11 @@
 // Utilidades comunes de las Edge Functions de Strava: CORS, respuestas JSON y usuario.
 import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 
+// Origen de la app de iOS (Capacitor): siempre permitido, además de ALLOWED_ORIGIN.
+const NATIVE_APP_ORIGIN = "capacitor://localhost";
+
 export function allowedOrigin(requestOrigin: string | null): string {
+  if (requestOrigin === NATIVE_APP_ORIGIN) return requestOrigin;
   const env = (Deno.env.get("ALLOWED_ORIGIN") ?? "").split(",").map((o) => o.trim()).filter(Boolean);
   if (env.length === 0) return requestOrigin ?? "http://localhost:5173";
   return requestOrigin && env.includes(requestOrigin) ? requestOrigin : env[0];
