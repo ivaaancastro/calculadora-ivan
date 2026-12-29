@@ -9,6 +9,9 @@
  *   test.beforeEach(async ({ page }) => { await setupApp(page, { authenticated: true }); });
  */
 
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
 /** Instante fijo de la app en todas las pruebas (mediodía UTC). */
 export const FIXED_NOW = new Date('2026-06-15T12:00:00Z');
 
@@ -267,6 +270,12 @@ function respondRows(route, rows) {
  * potenciómetro se anotan en `state.powerMeterRequests` si existe. Los streams (B8a · P3) se piden en dos
  * pasos: los `id` con streams (`state.streamsIdRequests`) y su contenido (`state.streamsDataRequests`).
  */
+// Inter es la fuente de la app y las medidas de texto dependen de ella: se sirve desde el repo
+// (latín, variable 300–900, OFL) en lugar de bloquear Google Fonts, que dejaba medir con la
+// fuente del sistema, más estrecha. Sin red: el CSS y el archivo se responden desde aquí.
+const INTER_WOFF2 = readFileSync(fileURLToPath(new URL('../fixtures/fonts/inter-latin.woff2', import.meta.url)));
+const INTER_CSS = `@font-face{font-family:'Inter';font-style:normal;font-weight:300 900;font-display:swap;src:url(https://fonts.gstatic.com/e2e/inter-latin.woff2) format('woff2');}`;
+
 export async function mockNetwork(page, state = {}) {
   const activities = state.activities || [...MOCK_ACTIVITIES];
   const profile = { ...MOCK_PROFILE, ...state.profile };
@@ -284,6 +293,14 @@ export async function mockNetwork(page, state = {}) {
     if (url.startsWith(SUPABASE_URL)) return route.fallback();
     return route.abort();
   });
+
+  // Después del bloqueo general: Playwright ejecuta primero el último handler registrado.
+  await page.route('https://fonts.googleapis.com/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'text/css', body: route.request().url().includes('family=Inter') ? INTER_CSS : '' }),
+  );
+  await page.route('https://fonts.gstatic.com/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'font/woff2', headers: { 'access-control-allow-origin': '*' }, body: INTER_WOFF2 }),
+  );
 
   // Playwright ejecuta primero el último handler registrado: lo genérico va antes,
   // lo específico después. Cualquier otra tabla o función → vacío.

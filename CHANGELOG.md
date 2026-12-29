@@ -7,6 +7,9 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Changed — E2E con Inter (`ci/e2e-con-inter`)
+- `ci:` los E2E sirven Inter desde `e2e/fixtures/fonts/` (sin red) en lugar de bloquear Google Fonts; las medidas de texto coinciden con producción. Prueba nueva `e2e/fonts.spec.js`.
+
 ### Fixed — Etiqueta «FTP estimado» cortada (`fix/pulido-ftp-inter`)
 - `fix(rendimiento):` el eje del perfil de potencia deja 36 px a la derecha y «FTP estimado» ya no se sale de la gráfica; prueba E2E nueva en `e2e/fitness-layout.spec.js`.
 
